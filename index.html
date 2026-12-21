@@ -20,8 +20,8 @@ html,body{height:100%}
 body{font-family:Inter,sans-serif;background:#F4F6F9;color:#1a1a1a;font-size:14px}
 button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
 input,select,textarea{font-family:inherit;font-size:14px}
-.app{display:flex;min-height:100vh}
-.sidebar{width:240px;background:#161E2E;color:#fff;display:flex;flex-direction:column;padding:18px 0;position:sticky;top:0;height:100vh;overflow-y:auto}
+.app{display:flex;min-height:100vh;min-height:calc(var(--vh,1vh)*100)}
+.sidebar{width:240px;background:#161E2E;color:#fff;display:flex;flex-direction:column;padding:18px 0;position:sticky;top:0;height:100vh;height:calc(var(--vh,1vh)*100);overflow-y:auto}
 .sidebar h1{font-size:15px;padding:0 18px 14px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:10px;line-height:1.3}
 .sidebar h1 small{display:block;font-weight:400;opacity:.7;font-size:11px;margin-top:3px}
 .nav-group{padding:8px 18px 2px;font-size:10px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.8px;font-weight:600;margin-top:4px}
@@ -130,6 +130,9 @@ details.col>.body{padding:0 15px 15px}
 .esc-tbl td.nc.rn{background:#eeeef8}
 .esc-tbl th.we{background:#EEEFF2}
 .cell{width:30px;height:30px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.cell.FE{background:#dbe7f7;color:#1d4f91}.cell.AT{background:#fde2e2;color:#b42318}.cell.OU{background:#ececec;color:#555}.cell.X{color:#b8c2bd}
+.cell.aj{box-shadow:inset 0 0 0 2px #161E2E}
+.esc-tbl th.esc-dom{background:#e3efe7}.esc-tbl th.esc-hoje{box-shadow:inset 0 -3px 0 #22C984}
 .cell.T{background:#CFD8E8;color:#161E2E}
 .cell.F{background:#fde2cf;color:#a04000}
 .ativ-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:9px;margin-bottom:16px}
@@ -194,7 +197,7 @@ details.col>.body{padding:0 15px 15px}
 .ds label{display:flex;align-items:center;gap:3px;background:#F4F6F9;padding:4px 9px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:500}
 .ds input{width:auto;margin:0}
 @media(max-width:820px){
-  .sidebar{position:fixed;left:-260px;transition:.25s;z-index:50;box-shadow:2px 0 8px rgba(0,0,0,.15)}
+  .sidebar{position:fixed;left:-260px;top:0;bottom:0;height:auto;transition:.25s;z-index:50;box-shadow:2px 0 8px rgba(0,0,0,.15)}
   .sidebar.open{left:0}
   .menu-toggle{display:inline-flex}
   .content{padding:12px}
@@ -414,11 +417,100 @@ body.campo-on .modal{max-height:calc(100% - 40px)!important}
 .gal-item span{font-size:11px;color:#5A6475;padding:5px 8px}
 .gal-item:hover{border-color:#2F5BE0;box-shadow:0 2px 8px rgba(14,17,22,.12)}
 .gal-item.sem img{opacity:.2}
+.gal-cel{position:relative}
+.gal-cel .gal-item{width:100%}
+.gal-ck{position:absolute;top:6px;left:6px;width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.92);border:1px solid #C9CED6;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2}
+.gal-ck input{width:17px;height:17px;margin:0;cursor:pointer;accent-color:#161E2E}
+.gal-cel.on .gal-item{border-color:#161E2E;box-shadow:0 0 0 2px #161E2E}
+.gal-sel{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-4px 0 14px;padding:8px 10px;background:#F2F6F3;border-radius:10px;font-size:13px;color:#161E2E}
+.gal-sel .q{font-weight:700;margin-right:auto}
 .gal-big{background:#0E1116;border-radius:10px;display:flex;align-items:center;justify-content:center;min-height:200px}
-.gal-big img{max-width:100%;max-height:70vh;display:block;border-radius:10px}
+.gal-big img{max-width:100%;max-height:70vh;max-height:calc(var(--vh,1vh)*70);display:block;border-radius:10px}
 
 /* R2 */
 body.r2-portal-mode .app, body.r2-portal-mode #login-screen, body.r2-portal-mode #loading{display:none !important}
+/* R2 2026-12-10 */
+.aparts .apart{flex-direction:column;text-align:center;line-height:1.15;padding:4px;overflow:hidden;overflow-wrap:anywhere;hyphens:auto;min-width:0}
+.aparts.r2-areas{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+.aparts.r2-areas .apart{aspect-ratio:auto;min-height:62px;font-size:12.5px;padding:6px 8px;overflow-wrap:normal;word-break:normal}
+.aparts .apart .r2-qt{font-size:9px;font-weight:700;margin-top:2px;opacity:.85}
+.r2-seg{display:inline-flex;background:#EEEFF2;border-radius:10px;padding:3px;gap:2px}
+.r2-seg button{border:0;background:none;padding:7px 14px;border-radius:8px;font:600 13px Inter,sans-serif;color:#4a5a50;cursor:pointer}
+.r2-seg button.on{background:#fff;color:#161E2E;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.r2-dtop{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.r2-dfaixa{font-size:12px;color:#4A5568}
+.r2-dsec{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#4A5568;margin:14px 0 8px}
+.r2-kpis{margin-bottom:6px}
+.r2-kpi[role=button]{cursor:pointer;transition:transform .12s,border-color .12s}
+.r2-kpi[role=button]:hover{transform:translateY(-2px);border-color:#2F5BE0}
+.r2-kpi-sub{font-size:12px;color:#4A5568;margin-top:4px;min-height:16px}
+.r2-dl{font-weight:700;font-size:12px}
+.r2-dl.bom{color:#2F5BE0}.r2-dl.ruim{color:#c0392b}.r2-dl.eq{color:#4A5568;font-weight:600}
+.r2-dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-top:14px}
+.r2-ct{font-weight:600;color:#161E2E;margin-bottom:12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.r2-leg{margin-left:auto;font-size:11px;font-weight:500;color:#4A5568;display:flex;align-items:center;gap:4px}
+.r2-leg b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-left:6px}
+.r2-leg b.la{background:#e9a23b}.r2-leg b.lc{background:#1FCB86}
+.r2-tl{display:flex;align-items:flex-end;gap:2px;height:150px;padding-top:6px}
+.r2-tlc{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;height:100%}
+.r2-tlc.fut{opacity:.35}
+.r2-tlb{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:1px;border-bottom:1px solid #E2E8F0}
+.r2-tlb span{width:42%;max-width:9px;border-radius:2px 2px 0 0;min-height:0}
+.r2-tlb span.a{background:#e9a23b}.r2-tlb span.c{background:#1FCB86}
+.r2-tlc em{font-style:normal;font-size:10px;color:#4A5568;height:14px;line-height:14px;white-space:nowrap}
+.r2-tl.dia .r2-tlc em{font-size:9px}
+.r2-bl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r2-vz{color:#4A5568;font-size:13px}
+.r2-at{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid #E2E8F0;cursor:pointer}
+.r2-at:last-child{border-bottom:0}
+.r2-at b{color:#161E2E}
+.r2-at-s{font-size:12px;color:#4A5568;margin-top:2px}
+.r2-at-d{text-align:right;font-size:12px;color:#4A5568}
+.r2-atr-tag{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;color:#fff;background:#c0392b;padding:2px 7px;border-radius:8px;margin-top:4px}
+/* prazo vencido: o cartão pisca */
+@keyframes r2Pisca{0%,100%{box-shadow:0 0 0 0 rgba(192,57,43,0);background-color:var(--r2-fundo,#fff)}50%{box-shadow:0 0 0 3px rgba(192,57,43,.45);background-color:#fde8e6}}
+.kcard.r2-atrasado,.cp-card.r2-atrasado,.r2-at.r2-atrasado{animation:r2Pisca 1.6s ease-in-out infinite;border-color:#c0392b}
+.r2-pisca-kpi{animation:r2Pisca 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.kcard.r2-atrasado,.cp-card.r2-atrasado,.r2-at.r2-atrasado,.r2-pisca-kpi{animation:none;background:#fde8e6}}
+/* novo chamado */
+.r2-novo-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.r2-novo-bar .r2-prazos{font-size:12px;color:#4A5568}
+.r2-nc .r2-seg{margin-bottom:12px}
+.r2-nc-fotos{display:flex;flex-wrap:wrap;gap:8px}
+.r2-nc-th{position:relative;width:72px;height:72px;border-radius:8px;overflow:hidden;border:1px solid #E2E8F0}
+.r2-nc-th img{width:100%;height:100%;object-fit:cover}
+.r2-nc-th button{position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;line-height:1}
+.r2-nc-add{width:72px;height:72px;border:1.5px dashed #b9c9bd;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#2F5BE0;cursor:pointer;font-size:11px}
+.r2-nc-add i{font-size:22px}
+.r2-nc-dica{font-size:12px;color:#4A5568;margin-top:12px;display:flex;gap:6px;align-items:flex-start}
+/* escala: cabeçalho legível em telas menores */
+.esc-tbl th{white-space:nowrap;min-width:26px}
+.esc-tbl th.nc{min-width:150px;max-width:190px}
+/* tema noturno */
+html.r2-noite .r2-seg{background:#1c2a24}
+html.r2-noite .r2-seg button{color:#a9b8b0}
+html.r2-noite .r2-seg button.on{background:#2a3b33;color:#e6efe9}
+html.r2-noite .r2-ct,html.r2-noite .r2-at b{color:#cfe3d6}
+html.r2-noite .r2-at{border-color:#2a3b33}
+html.r2-noite .r2-tlb{border-color:#2a3b33}
+html.r2-noite .kcard.r2-atrasado,html.r2-noite .cp-card.r2-atrasado,html.r2-noite .r2-at.r2-atrasado{--r2-fundo:#16211c}
+@keyframes r2PiscaN{0%,100%{box-shadow:0 0 0 0 rgba(231,76,60,0)}50%{box-shadow:0 0 0 3px rgba(231,76,60,.6)}}
+html.r2-noite .kcard.r2-atrasado,html.r2-noite .cp-card.r2-atrasado,html.r2-noite .r2-at.r2-atrasado,html.r2-noite .r2-pisca-kpi{animation-name:r2PiscaN}
+.r2-ck-ord{display:inline-flex;gap:2px}.r2-ck-ord .btn{padding:4px 6px}.r2-ck-ord .btn[disabled]{opacity:.35;cursor:default}.r2-ck-dica{font-size:12px;color:#4A5568;margin:0 0 8px;display:flex;align-items:center;gap:5px}
+.r2-ck-quem{font-size:11px;color:#4A5568;margin-top:2px}
+</style>
+
+<style id="r2-nav">
+.cp-volt{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);color:#fff;
+  font:700 12px/1 inherit;padding:6px 10px 6px 6px;border-radius:999px;margin-bottom:8px;cursor:pointer}
+.cp-volt i{font-size:15px}
+</style>
+
+<style id="r2-dez07">
+.r2p-chips{display:flex;flex-wrap:wrap;gap:6px}
+.r2p-chip{display:inline-flex;align-items:center;gap:4px;background:#EEF2F6;border:1px solid #D5DCE5;border-radius:999px;padding:4px 6px 4px 11px;font-size:13px}
+.r2p-chip button{border:0;background:none;color:#4A5568;font-size:16px;line-height:1;cursor:pointer;padding:0 3px}
+.r2p-chip button:hover{color:#c0392b}
 </style>
 
 <style id="prumo-demo">
@@ -432,40 +524,6 @@ body.campo-on #demo-faixa{bottom:78px}
 @media print{#demo-faixa{display:none}}
 </style>
 
-<style id="escala2">
-.esc2 th .dsem{font-size:9px;font-weight:400;color:#4A5568;display:block}
-.esc2 th.fer{background:#FFF1C9!important}
-.esc2 th.cob{box-shadow:inset 0 -3px 0 #C0392B;color:#A3261B}
-.esc2 th.hj{background:#DCE5FC!important}
-.esc2 th.tot,.esc2 td.tot{min-width:30px;font-weight:700;background:#F4F6F9;font-size:11px}
-.esc2 .esc-sub{font-size:10px;color:#4A5568;font-weight:400}
-.esc2 .esc-sub b{color:#2F5BE0;font-weight:600}
-.esc2 .esc-grupo{padding:4px 10px;font-weight:700;font-size:11px;text-transform:uppercase;background:#F5F6F7;color:#161E2E;letter-spacing:.5px;text-align:left}
-.esc2 .esc-grupo span{font-weight:400;text-transform:none;color:#4A5568;letter-spacing:0;margin-left:6px}
-.cell.A{font-size:10px}
-.cell.AU{background:#E2E8F0;color:#161E2E;font-size:10px}
-.cell.aj{box-shadow:inset 0 0 0 2px #2F5BE0}
-.cell.ed{cursor:pointer}
-.cell.ed:hover{filter:brightness(.93);box-shadow:inset 0 0 0 2px #161E2E}
-.esc-alertas{background:#FFF4E5;border:1px solid #F3C98B;border-radius:10px;padding:10px 14px;margin-bottom:10px;font-size:13px;color:#7A4A00}
-.esc-alertas ul{margin:6px 0 0 18px;padding:0}
-.esc-alertas li{margin:2px 0}
-.esc-leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:#4A5568;align-items:center}
-.esc-leg span{display:inline-flex;align-items:center;gap:5px}
-.esc-leg i.cell{width:24px;height:20px;font-style:normal;font-size:10px;border-radius:4px;display:inline-flex}
-.esc-ferq{display:inline-block;width:18px;height:14px;background:#FFF1C9;border:1px solid #E0B44C;border-radius:3px}
-.esc-aus-l{display:flex;flex-direction:column;gap:8px;margin-top:10px}
-.esc-aus{display:flex;align-items:center;gap:10px;border:1px solid #E2E8F0;border-radius:8px;padding:8px 10px}
-.esc-aus .tag{font-size:11px;font-weight:600;padding:3px 8px;border-radius:20px;white-space:nowrap}
-.esc-aus .i{flex:1;min-width:0}
-.esc-aus .i b{display:block;font-size:13px}
-.esc-aus .i small{color:#4A5568;font-size:12px}
-.esc-opc{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.esc-reg{font-size:11px;font-weight:600;color:#2F5BE0;margin:2px 0 4px}
-.r2p-fora{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.r2p-fora div{border:1px solid #E2E8F0;border-radius:10px;padding:8px 12px;font-size:13px;min-width:190px}
-.r2p-fora small{display:block;color:#4A5568;font-size:11.5px;margin-top:2px}
-</style>
 </head>
 <body>
 <script>if(!(new URLSearchParams(location.search)).get('hotel'))document.body.classList.add('r2-portal-mode');</script>
@@ -476,7 +534,7 @@ body.campo-on #demo-faixa{bottom:78px}
         <svg viewBox="0 0 80 120" width="20" height="30" aria-hidden="true"><circle cx="46" cy="38" r="24" fill="none" stroke="#fff" stroke-width="9"/><line x1="22" y1="14" x2="22" y2="92" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M10 96 H34 L22 116 Z" fill="#1FCB86"/></svg>
       </div>
       <h1 class="r2-hnome" style="font-size:18px;font-weight:700;color:#161E2E">Grupo Vale Verde</h1>
-      <p style="font-size:13px;color:#4A5568;margin-top:4px">Prumo · Sistema de Manutenção</p>
+      <p style="font-size:13px;color:#4A5568;margin-top:4px">Prumo Hotel</p>
     </div>
     <div style="margin-bottom:14px">
       <label style="display:block;font-size:12px;color:#4A5568;font-weight:500;margin-bottom:4px">Usuario</label>
@@ -494,6 +552,19 @@ body.campo-on #demo-faixa{bottom:78px}
     <button onclick="fazerLogin()" style="width:100%;padding:12px;background:#161E2E;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer">
       Entrar
     </button>
+    <div id="login-rede" style="display:none;margin-top:18px;padding-top:16px;border-top:1px solid #E2E8F0">
+      <div style="font-size:13px;color:#161E2E;font-weight:600;margin-bottom:10px">Acesso do Prumo Controle</div>
+      <div style="margin-bottom:10px">
+        <label style="display:block;font-size:12px;color:#4A5568;font-weight:500;margin-bottom:4px">Login</label>
+        <input id="login-rede-lg" autocomplete="username" style="width:100%;padding:10px;border:1px solid #E2E8F0;border-radius:8px;font-size:14px">
+      </div>
+      <div style="margin-bottom:14px">
+        <label style="display:block;font-size:12px;color:#4A5568;font-weight:500;margin-bottom:4px">Senha</label>
+        <input id="login-rede-pw" type="password" autocomplete="current-password" style="width:100%;padding:10px;border:1px solid #E2E8F0;border-radius:8px;font-size:14px">
+      </div>
+      <button id="login-rede-bt" onclick="fazerLoginRede()" style="width:100%;padding:12px;background:#0E1116;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer">Entrar como gerência da rede</button>
+    </div>
+    <div style="text-align:center;margin-top:14px"><a href="#" id="login-rede-lk" onclick="loginRedeAlternar();return false;" style="font-size:13px;color:#161E2E">Entrar com o acesso do Prumo Controle</a></div>
   </div>
 </div>
 
@@ -502,9 +573,18 @@ body.campo-on #demo-faixa{bottom:78px}
   <div id="ldmsg">Carregando sistema...</div>
 </div>
 <div class="app">
+  <script>
+/* altura real da tela: em alguns celulares o app Prumo calcula o "vh" errado (menu lateral cortado) */
+(function(){
+  function aj(){ var h=window.innerHeight||document.documentElement.clientHeight; if(h>100) document.documentElement.style.setProperty('--vh',(h/100)+'px'); }
+  aj(); window.addEventListener('resize',aj); window.addEventListener('orientationchange',function(){setTimeout(aj,300);});
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') setTimeout(aj,50); });
+  window.addEventListener('load',aj); setTimeout(aj,1000);
+})();
+</script>
   <div id="sb-overlay" onclick="toggleSb()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:49"></div>
   <aside id="sidebar" class="sidebar">
-    <h1><span class="r2-hnome">Vale Verde</span> <small>Prumo · Sistema de Manutenção</small></h1>
+    <h1><span class="r2-hnome">Vale Verde</span> <small>Prumo Hotel</small></h1>
     <nav id="nav"></nav>
   </aside>
   <div class="main">
@@ -559,7 +639,7 @@ var R2_NOME = R2_INFO ? R2_INFO.nome : 'Grupo Vale Verde';
 function R2K(k){ return 'r2_' + R2_HOTEL + '_' + k; }
 /* Versao publicada. A cada publicacao este numero muda; quem estiver com a
    versao antiga em cache recarrega sozinho. */
-var R2_VERSAO = '2026-12-02.d3';
+var R2_VERSAO = '2026-12-21.1';
 function r2VerificarVersao(){
   if(location.protocol==='file:') return;
   var url=location.href.split('#')[0];
@@ -846,7 +926,7 @@ async function getAll(){
     var dias=[],doms=[];
     try{dias=JSON.parse(m.diasFolga||'[]');}catch(e){}
     try{doms=JSON.parse(m.domingosFolga||'[]');}catch(e){}
-    return {id:m.id,nome:m.nome,cargo:m.cargo,turno:m.turno,diasFolga:dias,domingosFolga:doms,status:m.status};
+    return {id:m.id,nome:m.nome,cargo:m.cargo,turno:m.turno,diasFolga:dias,domingosFolga:doms,status:m.status,usuario_id:m.usuario_id||''};
   });
 
   // Parse config
@@ -860,7 +940,7 @@ async function getAll(){
     chamados:    chamados||[],
     equipe:      equipeP,
     lembretes:   lembretes||[],
-    checklistItens: ckItens||[],
+    checklistItens: r2CkOrdenar(ckItens||[]),
     checklist:   ck||[],
     usuarios:    usuarios||[],
     registrosAtividades: ativs||[],
@@ -984,7 +1064,7 @@ async function saveEquipe(d){
     var m=lista[j];
     await sbPost('equipe',{id:m.id||uid(),nome:m.nome||'',cargo:m.cargo||'',
       turno:m.turno||'manha',diasFolga:JSON.stringify(m.diasFolga||[]),
-      domingosFolga:JSON.stringify(m.domingosFolga||[]),status:m.status||'ativo'});
+      domingosFolga:JSON.stringify(m.domingosFolga||[]),status:m.status||'ativo',usuario_id:m.usuario_id||null});
   }
   return {ok:true};
 }
@@ -994,7 +1074,7 @@ async function saveChecklistItens(d){
   var existentes=await sbGet('checklist_itens?select=id');
   for(var i=0;i<existentes.length;i++) await sbDelete('checklist_itens?id=eq.'+existentes[i].id);
   var itens=d.itens||[];
-  for(var j=0;j<itens.length;j++) await sbPost('checklist_itens',{id:itens[j].id||uid(),tipo:itens[j].tipo,texto:itens[j].texto});
+  for(var j=0;j<itens.length;j++) await sbPost('checklist_itens',{id:itens[j].id||uid(),tipo:itens[j].tipo,texto:itens[j].texto,ordem:j+1});
   return {ok:true};
 }
 async function saveChecklistEstado(d){
@@ -1537,18 +1617,9 @@ function renderCh() {
   var todos=ST.data.chamados||[];
   var pord={Urgente:0,Alta:1,Media:2,Baixa:3};
 
-  return '<details class="col"><summary><i class="ti ti-plus"></i> Novo Chamado <i class="ti ti-chevron-right arr"></i></summary>'+
-    '<div class="body"><div class="form-grid">'+
-    '<div><label>Tipo de local</label><select id="ch-tp" onchange="onTpLocal()"><option value="apartamento">Apartamento</option><option value="comum">Area comum</option></select></div>'+
-    '<div><label>Local</label><select id="ch-lc">'+ST.data.apartamentos.map(function(a){return '<option>'+a+'</option>';}).join('')+'</select></div>'+
-    '<div><label>Area tecnica</label><select id="ch-ar">'+cfg.areasTecnicas.map(function(a){return '<option>'+esc(a)+'</option>';}).join('')+'</select></div>'+
-    '<div><label>Prioridade</label><select id="ch-pr"><option>Baixa</option><option selected>Media</option><option>Alta</option><option>Urgente</option></select></div>'+
-    '<div><label>Tecnico responsavel</label><select id="ch-tec"><option value="">Sem atribuicao</option>'+
-      (ST.data.equipe||[]).map(function(e){return '<option value="'+esc(e.nome)+'">'+esc(e.nome)+'</option>';}).join('')+
-    '</select></div>'+
-    '</div><div style="margin-top:9px"><label>Descricao</label><textarea id="ch-ds"></textarea></div>'+
-    '<div style="margin-top:10px"><button class="btn" onclick="criarCh()"><i class="ti ti-plus"></i> Criar chamado</button></div></div></details>'+
-
+  var pz=r2Prazos();
+  return '<div class="r2-novo-bar"><button class="btn" onclick="r2NovoChamado()"><i class="ti ti-plus"></i> Novo chamado</button>'+
+    '<div class="r2-prazos"><i class="ti ti-clock"></i> Prazos: Urgente '+pz.Urgente+' h · Alta '+pz.Alta+' h · Média '+pz.Media+' h · Baixa '+pz.Baixa+' h. Depois disso o cartão pisca.</div></div>'+
     renderKanban(todos);
 }
 
@@ -1578,7 +1649,7 @@ function renderKanban(todos) {
     }
     itens.forEach(function(ch){
       var tempo=ch.criadoEm?tempoDecorrido(ch.criadoEm):'';
-      html+='<div class="kcard prio-'+esc(ch.prioridade)+'" data-kid="'+ch.id+'" onclick="abrirKcardEl(this)">'+
+      html+='<div class="kcard prio-'+esc(ch.prioridade)+(r2Atrasado(ch)?' r2-atrasado':'')+'" data-kid="'+ch.id+'" onclick="abrirKcardEl(this)">'+
         '<div class="klocal"><i class="ti ti-door"></i> '+esc(ch.local||'-')+'</div>'+
         '<div class="karea">'+esc(ch.areaTecnica||'')+'</div>'+
         (ch.descricao?'<div class="kdesc">'+esc(ch.descricao)+'</div>':'')+
@@ -1586,7 +1657,7 @@ function renderKanban(todos) {
           '<span class="badge p-'+esc(ch.prioridade)+'">'+esc(ch.prioridade)+'</span>'+
           (ch.tecnico?'<span class="ktec"><i class="ti ti-user"></i> '+esc(ch.tecnico)+'</span>':'')+
           (tempo?'<span class="ktime">'+tempo+'</span>':'')+
-        '</div>'+
+        '</div>'+r2PrazoBadge(ch)+
         '<div style="font-size:11px;color:#4A5568;margin-top:5px;line-height:1.5">'+
           (ch.criadoPor?'<span><i class="ti ti-flag" style="font-size:10px"></i> '+esc(ch.criadoPor)+'</span>':'')+
           (ch.concluidoPor?'<span style="margin-left:8px;color:#2F5BE0"><i class="ti ti-check" style="font-size:10px"></i> '+esc(ch.concluidoPor)+'</span>':'')+
@@ -1763,7 +1834,7 @@ function renderBuscaCh(){
   lista.innerHTML=info+tblChConcluidos(filtrados.slice(0,100));
 }
 function onTpLocal(){var t=document.getElementById('ch-tp').value,l=document.getElementById('ch-lc'),o=t==='apartamento'?ST.data.apartamentos:ST.data.config.areasComuns;l.innerHTML=o.map(function(x){return '<option>'+esc(x)+'</option>';}).join('');}
-function criarCh(){if(!reqUser())return;call('addChamado',{tipoLocal:document.getElementById('ch-tp').value,local:document.getElementById('ch-lc').value,areaTecnica:document.getElementById('ch-ar').value,prioridade:document.getElementById('ch-pr').value,descricao:document.getElementById('ch-ds').value,criadoPor:ST.user},reload);}
+function criarCh(){if(!reqUser())return;call('addChamado',{tipoLocal:document.getElementById('ch-tp').value,local:document.getElementById('ch-lc').value,areaTecnica:document.getElementById('ch-ar').value,prioridade:document.getElementById('ch-pr').value,descricao:document.getElementById('ch-ds').value,tecnico:(document.getElementById('ch-tec')||{}).value||null,criadoPor:ST.user},reload);}
 function togChEl(el){togCh(el.getAttribute('data-chid'));}
 function togCh(id){if(!reqUser())return;call('toggleChamado',{id:id,concluidoPor:ST.user},reload);}
 function delCh(id){if(!checkPerm('excluir_chamado'))return;if(!confirm('Excluir chamado?'))return;call('deleteChamado',{id:id},reload);}
@@ -1908,7 +1979,7 @@ function renderAptsStatus(ch){
     var prog=ch.filter(function(c){return c.status==='Programado'&&String(c.local)===String(n);});
     var cls=urg?' urgente':ab.length?' aberto':prog.length?' programado':'';
     return '<div class="apart'+cls+'" data-apt="'+n+'" onclick="verAptEl(this)">'+n+
-      (prog.length?'<div style="font-size:8px;margin-top:2px">prog.</div>':'')+
+      (prog.length?'<div class="r2-qt">prog.</div>':'')+
     '</div>';
   }).join('')+'</div>'+
   '<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:#4A5568">'+
@@ -1964,7 +2035,7 @@ function renderAptsProg(ch){
   '<div class="aparts">'+ST.data.apartamentos.map(function(n){
     var prog=progs.filter(function(x){return x.tipoLocal==='apartamento'&&String(x.local)===String(n);});
     return '<div class="apart'+(prog.length?' programado':'')+'" data-apt="'+esc(n)+'" data-tipo="apartamento" onclick="abrirProgEl(this)">'+
-      esc(n)+(prog.length?'<div style="font-size:8px;margin-top:1px">'+prog.length+'x</div>':'')+
+      esc(n)+(prog.length?'<div class="r2-qt">'+prog.length+'x</div>':'')+
     '</div>';
   }).join('')+'</div>';
 
@@ -1974,10 +2045,10 @@ function renderAptsProg(ch){
   if(areasComuns.length){
     gradeAreas='<div style="font-size:13px;font-weight:700;color:#161E2E;margin:20px 0 8px"><i class="ti ti-map-pin"></i> Areas Comuns</div>'+
     '<div style="font-size:12px;color:#4A5568;margin-bottom:10px">Clique em uma area comum para programar uma manutencao</div>'+
-    '<div class="aparts">'+areasComuns.map(function(n){
+    '<div class="aparts r2-areas">'+areasComuns.map(function(n){
       var prog=progs.filter(function(x){return x.tipoLocal!=='apartamento'&&String(x.local)===String(n);});
-      return '<div class="apart'+(prog.length?' programado':'')+'" data-apt="'+esc(n)+'" data-tipo="comum" onclick="abrirProgEl(this)">'+
-        esc(n)+(prog.length?'<div style="font-size:8px;margin-top:1px">'+prog.length+'x</div>':'')+
+      return '<div class="apart'+(prog.length?' programado':'')+'" data-apt="'+esc(r2Cap(n))+'" data-tipo="comum" onclick="abrirProgEl(this)">'+
+        esc(r2Cap(n))+(prog.length?'<div class="r2-qt">'+prog.length+'x</div>':'')+
       '</div>';
     }).join('')+'</div>';
   }
@@ -2251,8 +2322,55 @@ function ckRef(t){
 }
 function ckKey(tipo,ref){return R2K('ck_'+tipo+'_'+ref);}
 function ckLoad(tipo,ref){
-  try{return JSON.parse(localStorage.getItem(ckKey(tipo,ref))||'{}');}catch(e){return {};}
+  // estado do banco (vale para todos os aparelhos) + marcações deste aparelho ainda a caminho
+  var est={};
+  (ST.data&&ST.data.checklist||[]).forEach(function(r){
+    if(r.tipo===tipo&&String(r.data||'').slice(0,10)===ref){
+      var c=r.concluido===true||r.concluido==='sim'||r.concluido==='true';
+      est[r.itemId]={c:c,p:c?(r.concluidoPor||''):'',t:c?(r.concluidoEm||''):''};
+    }
+  });
+  var pend=r2CkPend(tipo,ref), agora=Date.now();
+  Object.keys(pend).forEach(function(id){ if(agora-(pend[id].m||0)<10*60000) est[id]={c:pend[id].c,p:pend[id].p,t:pend[id].t}; });
+  return est;
 }
+function r2CkPKey(tipo,ref){ return R2K('ckp_'+tipo+'_'+ref); }
+function r2CkPend(tipo,ref){ try{ return JSON.parse(localStorage.getItem(r2CkPKey(tipo,ref))||'{}'); }catch(e){ return {}; } }
+function r2CkMarcar(tipo,ref,id,chk){
+  var agora=new Date().toISOString(), v={c:!!chk,p:chk?ST.user:'',t:chk?agora:'',m:Date.now()};
+  var pend=r2CkPend(tipo,ref); pend[id]=v;
+  try{ localStorage.setItem(r2CkPKey(tipo,ref),JSON.stringify(pend)); }catch(e){}
+  // atualiza a cópia em memória do banco, para a tela já refletir
+  var l=ST.data.checklist||(ST.data.checklist=[]), r=l.find(function(x){return x.tipo===tipo&&String(x.data||'').slice(0,10)===ref&&x.itemId===id;});
+  if(!r){ r={tipo:tipo,itemId:id,data:ref}; l.push(r); }
+  r.concluido=chk?'sim':'nao'; r.concluidoPor=v.p; r.concluidoEm=v.t||null;
+  campoEnfileirar('checklist',{tipo:tipo,itemId:id,data:ref,concluido:!!chk,concluidoPor:v.p,concluidoEm:v.t||null});
+}
+// busca no banco o checklist atual (diário, semanal e mensal) para ver o que os colegas marcaram
+var R2CK_BUSCA=0;
+async function r2CkAtualizar(forcar){
+  if(!forcar&&Date.now()-R2CK_BUSCA<20000) return;
+  R2CK_BUSCA=Date.now();
+  try{
+    var refs=['diario','semanal','mensal'].map(function(t){return ckRef(t);});
+    var rows=await sbGet('checklist?select=*&data=in.('+refs.map(encodeURIComponent).join(',')+')');
+    if(!Array.isArray(rows)) return;
+    var antes=JSON.stringify((ST.data.checklist||[]).filter(function(r){return refs.indexOf(String(r.data||'').slice(0,10))>=0;}).map(function(r){return r.itemId+r.tipo+r.concluido;}).sort());
+    ST.data.checklist=(ST.data.checklist||[]).filter(function(r){return refs.indexOf(String(r.data||'').slice(0,10))<0;}).concat(rows);
+    var depois=JSON.stringify(rows.map(function(r){return r.itemId+r.tipo+r.concluido;}).sort());
+    if(antes!==depois){
+      if(ST.page==='checklists'&&typeof render==='function'&&!document.querySelector('#mroot .modal')) render();
+      if(typeof CAMPO!=='undefined'&&CAMPO.aba==='checklist'&&typeof campoRender==='function') campoRender();
+    }
+  }catch(e){}
+}
+setInterval(function(){
+  try{
+    if(document.visibilityState!=='visible'||!ST.data) return;
+    var naTela=ST.page==='checklists'||(typeof CAMPO!=='undefined'&&CAMPO.aba==='checklist');
+    if(naTela) r2CkAtualizar();
+  }catch(e){}
+},5000);
 function ckSalvar(tipo,ref,estado){
   try{localStorage.setItem(ckKey(tipo,ref),JSON.stringify(estado));}catch(e){}
   call('saveChecklistLote',{lista:Object.keys(estado).map(function(id){
@@ -2264,7 +2382,7 @@ function renderCk() {
   var tipos=[['diario','Diario'],['semanal','Semanal'],['mensal','Mensal']];
   var itens=(ST.data.checklistItens||[]).filter(function(i){return i.tipo===ST.ckTab;});
   var ref=ckRef(ST.ckTab);
-  var est=ckLoad(ST.ckTab,ref);
+  var est=ckLoad(ST.ckTab,ref); r2CkAtualizar();
   function done(id){return !!(est[id]&&est[id].c);}
   var tot=itens.length, fet=itens.filter(function(i){return done(i.id);}).length;
   var pct=tot?Math.round(fet*100/tot):0;
@@ -2275,11 +2393,13 @@ function renderCk() {
   '<div class="card">'+
   '<div class="progress"><span style="width:'+pct+'%"></span></div>'+
   '<div id="ck-info" style="font-size:12px;color:#4A5568;margin-bottom:9px">'+fet+' de '+tot+' ('+pct+'%) - '+ref+'</div>'+
-  (itens.length?itens.map(function(it){
+  (isAdmin()&&itens.length>1?'<div class="r2-ck-dica"><i class="ti ti-arrows-sort"></i> Use as setas para mudar a ordem dos itens (só ADM).</div>':'')+
+  (itens.length?itens.map(function(it,ix){
     var d=done(it.id);
     return '<div class="ck-item'+(d?' done':'')+'" data-iid="'+it.id+'">'+
       '<input type="checkbox"'+(d?' checked':'')+' data-ckid="'+it.id+'" onchange="togCkEl(this)">'+
-      '<div class="txt">'+esc(it.texto)+'</div>'+
+      '<div class="txt">'+esc(it.texto)+(d&&est[it.id].p?'<div class="r2-ck-quem"><i class="ti ti-user-check"></i> '+esc(est[it.id].p)+(est[it.id].t?' · '+new Date(est[it.id].t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'')+'</div>':'')+'</div>'+
+      (isAdmin()&&itens.length>1?'<span class="r2-ck-ord"><button class="btn sm sec" title="Subir" aria-label="Subir item" '+(ix===0?'disabled':'')+' onclick="r2CkMover(\''+it.id+'\',-1)"><i class="ti ti-chevron-up"></i></button><button class="btn sm sec" title="Descer" aria-label="Descer item" '+(ix===itens.length-1?'disabled':'')+' onclick="r2CkMover(\''+it.id+'\',1)"><i class="ti ti-chevron-down"></i></button></span>':'')+
       (isAdmin()?'<button class="btn sm sec" data-ckid="'+it.id+'" onclick="editCkItemEl(this)" title="Editar item"><i class="ti ti-pencil"></i></button>':'')+
       '<button class="btn sm danger" data-ckid="'+it.id+'" onclick="delCkItemEl(this)"><i class="ti ti-trash"></i></button>'+
     '</div>';
@@ -2342,33 +2462,8 @@ function togCk(id,chk){
     if(cb) cb.checked=!chk;
     return;
   }
-  var ref=ckRef(ST.ckTab);
-  // Ler estado atual do localStorage
-  var est=ckLoad(ST.ckTab,ref);
-  if(chk){
-    est[id]={c:true,p:ST.user,t:new Date().toISOString()};
-  } else {
-    delete est[id];
-  }
-  // Salvar de volta no localStorage IMEDIATAMENTE
-  try{localStorage.setItem(ckKey(ST.ckTab,ref),JSON.stringify(est));}catch(e){}
-  // Atualizar visual sem re-render
-  var row=document.querySelector('[data-iid="'+id+'"]');
-  if(row) row.classList.toggle('done',chk);
-  var itens=ST.data.checklistItens.filter(function(i){return i.tipo===ST.ckTab;});
-  var fet=Object.keys(est).filter(function(k){return est[k]&&est[k].c;}).length;
-  // Contar apenas itens que existem
-  var fet2=itens.filter(function(i){return est[i.id]&&est[i.id].c;}).length;
-  var pct=itens.length?Math.round(fet2*100/itens.length):0;
-  var pb=document.querySelector('.progress span');
-  if(pb) pb.style.width=pct+'%';
-  var pi=document.getElementById('ck-info');
-  if(pi) pi.textContent=fet2+' de '+itens.length+' ('+pct+'%) - '+ref;
-  // Salvar no servidor em background (nao bloqueia UI)
-  call('saveChecklistLote',{lista:Object.keys(est).map(function(k){
-    return {tipo:ST.ckTab,itemId:k,data:ref,concluido:est[k].c,
-            concluidoPor:est[k].p||'',concluidoEm:est[k].t||''};
-  })},null,null);
+  r2CkMarcar(ST.ckTab,ckRef(ST.ckTab),id,chk);
+  render();
 }
 
 function renderCal() {
@@ -2567,42 +2662,6 @@ function enviarPedido(){
 }
 
 
-function renderEqConteudo() {
-  var lista=ST.data.equipe||[];
-  return '<div class="between" style="margin-bottom:12px"><div style="color:#4A5568;font-size:13px">'+lista.length+' colaborador(es)</div>'+(isSupervisor()?'<button class="btn" onclick="abrirEqForm()"><i class="ti ti-user-plus"></i> Adicionar</button>':'')+' </div>'+
-    (lista.length?'<div class="eq-grid">'+lista.map(function(c){
-      var tc=c.turno==='manha'?'tb-manha':c.turno==='tarde'?'tb-tarde':'tb-noite';
-      var dias=c.diasFolga||[],doms=c.domingosFolga||[];
-      return '<div class="colab"><div class="ac"><button class="btn sm sec" onclick="abrirEqForm(\''+c.id+'\')"><i class="ti ti-pencil"></i></button><button class="btn sm danger" onclick="delColab(\''+c.id+'\')"><i class="ti ti-trash"></i></button></div>'+
-        '<div class="nome">'+esc(c.nome||'')+'</div>'+
-        '<div class="meta">'+esc(c.cargo||'-')+' - <span class="tb-badge '+tc+'">'+esc(c.turno||'-')+'</span></div>'+
-        '<div class="folgas">'+dias.map(function(d){return '<span class="fp">'+DIAS[d]+'</span>';}).join('')+doms.map(function(n){return '<span class="fp" style="background:#CFD8E8;color:#23345C">'+n+'o Dom</span>';}).join('')+(!dias.length&&!doms.length?'<span style="color:#4A5568;font-size:12px">Sem dia fixo</span>':'')+'</div></div>';
-    }).join('')+'</div>':'<div class="card" style="color:#4A5568;text-align:center;padding:28px">Nenhum colaborador.</div>');
-}
-function abrirEqForm(id){
-  var eq=ST.data.equipe||[], ed=null;
-  for(var i=0;i<eq.length;i++){if(eq[i].id===id){ed=eq[i];break;}}
-  var m=ed||{nome:'',cargo:'',turno:'manha',diasFolga:[],domingosFolga:[],status:'ativo'};
-  var dh=DIAS.map(function(d,i){return '<label><input type="checkbox" data-dia="'+i+'"'+((m.diasFolga||[]).indexOf(i)>=0?' checked':'')+'>'+d+'</label>';}).join('');
-  var dmh=[1,2,3,4,5].map(function(n){return '<label><input type="checkbox" data-dom="'+n+'"'+((m.domingosFolga||[]).indexOf(n)>=0?' checked':'')+'>'+n+'o</label>';}).join('');
-  openModal(ed?'Editar colaborador':'Novo colaborador',
-    '<div class="form-grid"><div><label>Nome</label><input id="en" value="'+esc(m.nome||'')+'"></div><div><label>Cargo</label><input id="ec" value="'+esc(m.cargo||'')+'"></div>'+
-    '<div><label>Turno</label><select id="et">'+['manha','tarde','noite'].map(function(t){return '<option'+(m.turno===t?' selected':'')+'>'+t+'</option>';}).join('')+'</select></div></div>'+
-    '<div style="margin-top:10px"><label>Dias fixos de folga</label><div class="ds">'+dh+'</div></div>'+
-    '<div style="margin-top:10px"><label>Domingos do mes</label><div class="ds">'+dmh+'</div></div>',
-    [{l:'Cancelar',c:'sec',f:closeModal},{l:'Salvar',c:'',f:function(){
-      var n=document.getElementById('en').value.trim();if(!n){alert('Informe o nome');return;}
-      var dias=[],doms=[];
-      document.querySelectorAll('[data-dia]').forEach(function(el){if(el.checked)dias.push(Number(el.getAttribute('data-dia')));});
-      document.querySelectorAll('[data-dom]').forEach(function(el){if(el.checked)doms.push(Number(el.getAttribute('data-dom')));});
-      var novo={id:ed?ed.id:'',nome:n,cargo:document.getElementById('ec').value,turno:document.getElementById('et').value,diasFolga:dias,domingosFolga:doms,status:'ativo'};
-      var lista=ST.data.equipe.slice();
-      if(ed){lista=lista.map(function(x){return x.id===ed.id?Object.assign({},x,novo):x;});}else{lista.push(novo);}
-      call('saveEquipe',{lista:lista},function(){closeModal();reload();});
-    }}]);
-}
-function delColab(id){if(!confirm('Excluir?'))return;call('saveEquipe',{lista:ST.data.equipe.filter(function(x){return x.id!==id;})},reload);}
-
 function renderEsc() {
   // Abas: Equipe | Escala
   var escTab=ST.escTab||'escala';
@@ -2618,40 +2677,376 @@ function setEscTab(el){
   ST.escTab=id.indexOf('equipe')>=0?'equipe':'escala';
   render();
 }
+/* ==== ESCALA DE FOLGA: 5x2 fixa, 5x2 aleatoria e 12x36 ====
+ * Guardado em config.escala (por hotel):
+ *  membros: {id:{regime:'fixa'|'aleatoria'|'12x36', p12inicio:'AAAA-MM-DD', p12turno:'dia'|'noite', ficaSemDom:0-6}}
+ *  minimos: {manha:[7], tarde:[7], noite:[7]}   (indice 0 = domingo)
+ *  geradas: {id:['AAAA-MM-DD',...]}   folgas sorteadas da 5x2 aleatoria
+ *  ajustes: {'AAAA-MM-DD':{id:'T'|'F'|'FE'|'AT'|'OU'}}
+ * Semana: domingo a sabado. 5x2: 2 folgas por semana; 1 domingo por mes (domingo + 1 dia naquela semana).
+ * 12x36 de dia conta na manha e na tarde; de noite conta na noite. */
+var ESC_TURNOS=['manha','tarde','noite'];
+var ESC_TURNO_NOME={manha:'Manhã',tarde:'Tarde',noite:'Noite'};
+var ESC_AJ_NOME={T:'Trabalho',F:'Folga',FE:'Férias',AT:'Atestado',OU:'Outro afastamento'};
+
+function escCfg(){
+  var c=JSON.parse(JSON.stringify((ST.data.config&&ST.data.config.escala)||{}));
+  return {membros:c.membros||{},minimos:c.minimos||{},geradas:c.geradas||{},ajustes:c.ajustes||{}};
+}
+function escSalvar(e,cb){
+  // guarda so os ultimos ~4 meses de folgas sorteadas e ajustes
+  var lim=addDays(todayISO(),-130);
+  var g={};Object.keys(e.geradas||{}).forEach(function(id){g[id]=(e.geradas[id]||[]).filter(function(d){return d>=lim;});});
+  var a={};Object.keys(e.ajustes||{}).forEach(function(d){if(d>=lim&&Object.keys(e.ajustes[d]||{}).length)a[d]=e.ajustes[d];});
+  var novo={membros:e.membros||{},minimos:e.minimos||{},geradas:g,ajustes:a};
+  ST.data.config.escala=novo;
+  call('saveConfig',{config:{escala:novo}},function(){if(cb)cb();});
+}
+function escRegime(c,e){var m=(e||escCfg()).membros[c.id]||{};return m.regime||'fixa';}
+function escDow(iso){return new Date(iso+'T00:00:00').getDay();}
+function escNumDomingo(iso){return Math.ceil(Number(iso.slice(8,10))/7);}
+function escDomingoDaSemana(iso){return addDays(iso,-escDow(iso));}
+function escDomingosDoMes(y,m){var r=[],nd=new Date(y,m+1,0).getDate();for(var d=1;d<=nd;d++){var iso=y+'-'+pad(m+1)+'-'+pad(d);if(escDow(iso)===0)r.push(iso);}return r;}
+
+/* Estado de uma pessoa num dia, antes dos ajustes: 'T', 'F' ou '' (fora do 12x36) */
+function escBase(c,iso,e){
+  var reg=escRegime(c,e), mb=e.membros[c.id]||{};
+  if(reg==='12x36'){
+    if(!mb.p12inicio||iso<mb.p12inicio) return '';
+    var dias=Math.round((new Date(iso+'T00:00:00')-new Date(mb.p12inicio+'T00:00:00'))/86400000);
+    return dias%2===0?'T':'F';
+  }
+  if(reg==='aleatoria') return (e.geradas[c.id]||[]).indexOf(iso)>=0?'F':'T';
+  // 5x2 fixa
+  var dw=escDow(iso), dom=(c.domingosFolga||[])[0], fixos=(c.diasFolga||[]).filter(function(x){return x>0;});
+  if(dw===0) return (dom&&escNumDomingo(iso)===dom)?'F':'T';
+  if(fixos.indexOf(dw)<0) return 'T';
+  var sd=escDomingoDaSemana(iso);
+  if(dom&&escNumDomingo(sd)===dom){
+    var fica=(mb.ficaSemDom!=null&&fixos.indexOf(mb.ficaSemDom)>=0)?mb.ficaSemDom:fixos.slice().sort()[0];
+    return dw===fica?'F':'T';
+  }
+  return 'F';
+}
+function escEstado(c,iso,e){
+  var aj=(e.ajustes[iso]||{})[c.id];
+  if(aj) return aj;
+  return escBase(c,iso,e);
+}
+function escTurnosDe(c,e){
+  if(escRegime(c,e)==='12x36') return ((e.membros[c.id]||{}).p12turno==='noite')?['noite']:['manha','tarde'];
+  return [c.turno||'manha'];
+}
+function escMinimo(e,turno,dw){var v=(e.minimos[turno]||[])[dw];return Number(v)||0;}
+function escAtivos(){return (ST.data.equipe||[]).filter(function(c){return (c.status||'ativo')==='ativo';});}
+function escCobertura(iso,e,eq){
+  var r={manha:0,tarde:0,noite:0};
+  eq.forEach(function(c){if(escEstado(c,iso,e)==='T') escTurnosDe(c,e).forEach(function(t){r[t]++;});});
+  return r;
+}
+
+/* ---- Gerar a escala aleatoria do mes ---- */
+function escEmbaralhar(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function escGerarMes(y,m,e){
+  var eq=escAtivos(), ale=eq.filter(function(c){return escRegime(c,e)==='aleatoria';});
+  if(!ale.length) return {n:0};
+  var doms=escDomingosDoMes(y,m);
+  var semanas=doms.slice();
+  var dia1=y+'-'+pad(m+1)+'-01';
+  if(escDow(dia1)!==0) semanas.unshift(escDomingoDaSemana(dia1));
+  // apaga o que ja tinha sido sorteado nessas semanas (a primeira so se for do proprio mes)
+  ale.forEach(function(c){
+    var lst=e.geradas[c.id]||[];
+    e.geradas[c.id]=lst.filter(function(d){
+      var sd=escDomingoDaSemana(d);
+      if(sd===semanas[0]&&sd<dia1){
+        return true; // semana que comeca no mes anterior: mantem o que ja existe
+      }
+      return semanas.indexOf(sd)<0;
+    });
+  });
+  function folga(c,iso){if(!e.geradas[c.id])e.geradas[c.id]=[];if(e.geradas[c.id].indexOf(iso)<0)e.geradas[c.id].push(iso);}
+  function sobra(iso,turno){return escCobertura(iso,e,eq)[turno]-escMinimo(e,turno,escDow(iso));}
+  function afastado(c,iso){var a=(e.ajustes[iso]||{})[c.id];return a==='FE'||a==='AT'||a==='OU';}
+  // 1. um domingo do mes para cada pessoa, onde sobra mais gente no turno dela
+  var domDe={};
+  escEmbaralhar(ale.slice()).forEach(function(c){
+    var t=escTurnosDe(c,e)[0], melhor=null, mv=-1e9;
+    escEmbaralhar(doms.slice()).forEach(function(d){
+      if(afastado(c,d)) return;
+      var v=sobra(d,t); if(v>mv){mv=v;melhor=d;}
+    });
+    if(melhor){domDe[c.id]=melhor;folga(c,melhor);}
+  });
+  // 2. completa 2 folgas por semana, de segunda a sabado, onde sobra mais gente
+  semanas.forEach(function(sd){
+    escEmbaralhar(ale.slice()).forEach(function(c){
+      var t=escTurnosDe(c,e)[0], dias=[];
+      for(var k=0;k<7;k++) dias.push(addDays(sd,k));
+      if(dias.some(function(d){return afastado(c,d);})) return;
+      var ja=dias.filter(function(d){return escEstado(c,d,e)==='F';}).length;
+      var falta=2-ja;
+      var cand=escEmbaralhar(dias.slice(1)).filter(function(d){return escEstado(c,d,e)!=='F';});
+      // nao deixa passar de 6 dias seguidos: conta quantos dias ja vem trabalhando antes da semana
+      var run=0,x=addDays(sd,-1);
+      while(run<7&&escEstado(c,x,e)==='T'){run++;x=addDays(x,-1);}
+      var temGeradoAntes=(e.geradas[c.id]||[]).some(function(g){return g<sd;});
+      if(!temGeradoAntes) run=0;
+      function primeiraFolga(){for(var k=0;k<7;k++){if(escEstado(c,dias[k],e)==='F')return k;}return 7;}
+      while(falta>0&&cand.length){
+        var limite=6-run, pf=primeiraFolga(), lista=cand;
+        if(pf>limite){var dentro=cand.filter(function(d){return dias.indexOf(d)<=limite;});if(dentro.length)lista=dentro;}
+        lista.sort(function(a,b){return sobra(b,t)-sobra(a,t);});
+        var d=lista[0]; cand.splice(cand.indexOf(d),1); folga(c,d); falta--;
+      }
+    });
+  });
+  return {n:ale.length};
+}
+
+/* tenta varias vezes e fica com a escala que tem menos avisos */
+function escGerarMelhor(y,m){
+  var melhor=null, mv=1e9, n=0;
+  for(var i=0;i<40;i++){
+    var e=escCfg(), r=escGerarMes(y,m,e); n=r.n; if(!n) break;
+    var v=escAvisos(y,m,e).length;
+    if(v<mv){mv=v;melhor=e;} if(v===0) break;
+  }
+  return {n:n,e:melhor};
+}
+
+/* ---- Avisos para o lider ---- */
+function escAvisos(y,m,e){
+  var eq=escAtivos(), av=[], nd=new Date(y,m+1,0).getDate();
+  var dia1=y+'-'+pad(m+1)+'-01', diaN=y+'-'+pad(m+1)+'-'+pad(nd);
+  var doms=escDomingosDoMes(y,m);
+  // cobertura minima
+  for(var d=1;d<=nd;d++){
+    var iso=y+'-'+pad(m+1)+'-'+pad(d), cob=escCobertura(iso,e,eq), dw=escDow(iso);
+    ESC_TURNOS.forEach(function(t){var mi=escMinimo(e,t,dw);if(mi&&cob[t]<mi)av.push({t:'cob',txt:'Dia '+d+' ('+DIAS[dw]+'), '+ESC_TURNO_NOME[t]+': '+cob[t]+' de '+mi+' pessoas no mínimo'});});
+  }
+  eq.forEach(function(c){
+    var reg=escRegime(c,e), mb=e.membros[c.id]||{};
+    if(reg==='12x36'){
+      if(!mb.p12inicio) av.push({t:'cad',txt:c.nome+': 12x36 sem a data do primeiro plantão'});
+      // dois plantoes seguidos por causa de ajuste
+      for(var d2=1;d2<nd;d2++){
+        var a=y+'-'+pad(m+1)+'-'+pad(d2), b=addDays(a,1);
+        if(escEstado(c,a,e)==='T'&&escEstado(c,b,e)==='T'){av.push({t:'reg',txt:c.nome+': plantões seguidos em '+d2+' e '+(d2+1)});break;}
+      }
+      return;
+    }
+    if(reg==='fixa'){
+      var fx=(c.diasFolga||[]).filter(function(x){return x>0;});
+      if(fx.length!==2||!(c.domingosFolga||[]).length) av.push({t:'cad',txt:c.nome+': folga fixa incompleta (escolha 2 dias da semana e 1 domingo)'});
+    }
+    if(reg==='aleatoria'&&!(e.geradas[c.id]||[]).some(function(d){return d>=dia1&&d<=diaN;})) av.push({t:'cad',txt:c.nome+': escala aleatória ainda não gerada para este mês'});
+    // domingos de folga no mes
+    var df=doms.filter(function(d){return escEstado(c,d,e)==='F';}).length;
+    var afast=doms.filter(function(d){var s=escEstado(c,d,e);return s==='FE'||s==='AT'||s==='OU';}).length;
+    if(!afast&&df!==1) av.push({t:'reg',txt:c.nome+': '+df+' domingos de folga no mês (o certo é 1)'});
+    // 2 folgas por semana (semana de domingo a sabado), ignorando semanas com afastamento
+    var sd=escDomingoDaSemana(dia1);
+    while(sd<=diaN){
+      var dias=[];for(var k=0;k<7;k++)dias.push(addDays(sd,k));
+      var est=dias.map(function(x){return escEstado(c,x,e);});
+      if(!est.some(function(s){return s==='FE'||s==='AT'||s==='OU';})){
+        var nf=est.filter(function(s){return s==='F';}).length;
+        if(nf!==2) av.push({t:'reg',txt:c.nome+': '+nf+' folga(s) na semana de '+sd.slice(8,10)+'/'+sd.slice(5,7)+' (o certo são 2)'});
+      }
+      sd=addDays(sd,7);
+    }
+    // mais de 6 dias seguidos trabalhando
+    var seq=0,ini=dia1;
+    for(var x=ini;x<=diaN;x=addDays(x,1)){
+      if(escEstado(c,x,e)==='T'){seq++;if(seq===7&&x>=dia1){av.push({t:'reg',txt:c.nome+': 7 dias seguidos trabalhando até '+x.slice(8,10)+'/'+x.slice(5,7)});}}else seq=0;
+    }
+  });
+  return av;
+}
+
+/* ---- Tela: Equipe ---- */
+function escRegimeTxt(c,e){
+  var reg=escRegime(c,e), mb=e.membros[c.id]||{};
+  if(reg==='12x36') return '12x36 '+(mb.p12turno==='noite'?'noite':'dia');
+  if(reg==='aleatoria') return '5x2 aleatória';
+  return '5x2 fixa';
+}
+function renderEqConteudo() {
+  var lista=ST.data.equipe||[], e=escCfg();
+  return '<div class="between" style="margin-bottom:12px"><div style="color:#4A5568;font-size:13px">'+lista.length+' colaborador(es)</div>'+(isSupervisor()?'<button class="btn" onclick="abrirEqForm()"><i class="ti ti-user-plus"></i> Adicionar</button>':'')+' </div>'+
+    (lista.length?'<div class="eq-grid">'+lista.map(function(c){
+      var reg=escRegime(c,e), mb=e.membros[c.id]||{};
+      var tc=c.turno==='manha'?'tb-manha':c.turno==='tarde'?'tb-tarde':'tb-noite';
+      var turnoTxt=reg==='12x36'?(mb.p12turno==='noite'?'noite':'dia'):(c.turno||'-');
+      var dias=(c.diasFolga||[]).filter(function(x){return x>0;}),doms=c.domingosFolga||[];
+      var folgasHtml='';
+      if(reg==='fixa') folgasHtml=dias.map(function(d){return '<span class="fp">'+DIAS[d]+'</span>';}).join('')+doms.slice(0,1).map(function(n){return '<span class="fp" style="background:#CFD8E8;color:#23345C">'+n+'º Dom</span>';}).join('')+(!dias.length&&!doms.length?'<span style="color:#4A5568;font-size:12px">Folgas não definidas</span>':'');
+      else if(reg==='aleatoria') folgasHtml='<span style="color:#4A5568;font-size:12px">Folgas sorteadas na escala do mês</span>';
+      else folgasHtml='<span style="color:#4A5568;font-size:12px">'+(mb.p12inicio?'Primeiro plantão em '+mb.p12inicio.split('-').reverse().join('/'):'Falta a data do primeiro plantão')+'</span>';
+      return '<div class="colab">'+(isSupervisor()?'<div class="ac"><button class="btn sm sec" onclick="abrirEqForm(\''+c.id+'\')"><i class="ti ti-pencil"></i></button><button class="btn sm danger" onclick="delColab(\''+c.id+'\')"><i class="ti ti-trash"></i></button></div>':'')+
+        '<div class="nome">'+esc(c.nome||'')+'</div>'+
+        '<div class="meta">'+esc(c.cargo||'-')+' - <span class="tb-badge '+tc+'">'+esc(turnoTxt)+'</span> <span class="tb-badge" style="background:#EEEFF2;color:#161E2E">'+esc(escRegimeTxt(c,e))+'</span></div>'+
+        (function(){ var u=(ST.data.usuarios||[]).find(function(x){return x.id===c.usuario_id;}); return '<div class="meta" style="margin-top:2px">'+(u?'<i class="ti ti-bell-ringing"></i> Alertas na conta '+esc(u.nome):'<span style="color:#b45309"><i class="ti ti-bell-off"></i> Sem conta ligada: não recebe chamados direcionados</span>')+'</div>'; })()+
+        '<div class="folgas">'+folgasHtml+'</div></div>';
+    }).join('')+'</div>':'<div class="card" style="color:#4A5568;text-align:center;padding:28px">Nenhum colaborador.</div>');
+}
+function abrirEqForm(id){
+  var eq=ST.data.equipe||[], ed=null, e=escCfg();
+  for(var i=0;i<eq.length;i++){if(eq[i].id===id){ed=eq[i];break;}}
+  var m=ed||{nome:'',cargo:'',turno:'manha',diasFolga:[],domingosFolga:[],status:'ativo'};
+  var mb=(ed&&e.membros[ed.id])||{}, reg=ed?escRegime(ed,e):'fixa';
+  var fixos=(m.diasFolga||[]).filter(function(x){return x>0;});
+  var dh=[1,2,3,4,5,6].map(function(i){return '<label><input type="checkbox" data-dia="'+i+'"'+(fixos.indexOf(i)>=0?' checked':'')+' onchange="escFormAtualiza()">'+DIAS[i]+'</label>';}).join('');
+  var dom=(m.domingosFolga||[])[0]||'';
+  openModal(ed?'Editar colaborador':'Novo colaborador',
+    '<div class="form-grid"><div><label>Nome</label><input id="en" value="'+esc(m.nome||'')+'"></div><div><label>Cargo</label><input id="ec" value="'+esc(m.cargo||'')+'"></div>'+
+    '<div><label>Escala</label><select id="ereg" onchange="escFormAtualiza()">'+
+      [['fixa','5x2 com folga fixa'],['aleatoria','5x2 aleatória (o sistema monta)'],['12x36','12x36']].map(function(o){return '<option value="'+o[0]+'"'+(reg===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></div>'+
+    '<div id="ew-turno"><label>Turno</label><select id="et">'+ESC_TURNOS.map(function(t){return '<option value="'+t+'"'+(m.turno===t?' selected':'')+'>'+ESC_TURNO_NOME[t]+'</option>';}).join('')+'</select></div>'+
+    '<div id="ew-p12t"><label>Plantão</label><select id="ep12t"><option value="dia"'+(mb.p12turno!=='noite'?' selected':'')+'>Dia (conta na manhã e na tarde)</option><option value="noite"'+(mb.p12turno==='noite'?' selected':'')+'>Noite</option></select></div>'+
+    '<div id="ew-p12i"><label>Primeiro plantão</label><input type="date" id="ep12i" value="'+esc(mb.p12inicio||'')+'"></div>'+
+    '<div><label>Conta no sistema (recebe os alertas)</label><select id="eu"><option value="">Sem conta</option>'+(ST.data.usuarios||[]).slice().sort(function(a,b){return String(a.nome).localeCompare(String(b.nome));}).map(function(u){return '<option value="'+esc(u.id)+'"'+(m.usuario_id===u.id?' selected':'')+'>'+esc(u.nome)+'</option>';}).join('')+'</select></div></div>'+
+    '<div style="font-size:12px;color:#4A5568;margin-top:6px">Chamado direcionado a este técnico toca só no celular em que essa conta entrou.</div>'+
+    '<div id="ew-fixa">'+
+      '<div style="margin-top:10px"><label>Dias fixos de folga (escolha 2)</label><div class="ds">'+dh+'</div></div>'+
+      '<div class="form-grid" style="margin-top:10px"><div><label>Domingo de folga no mês</label><select id="edom">'+[1,2,3,4].map(function(n){return '<option value="'+n+'"'+(Number(dom)===n?' selected':'')+'>'+n+'º domingo</option>';}).join('')+'</select></div>'+
+      '<div><label>Na semana do domingo, folga também na</label><select id="efica"></select></div></div>'+
+      '<div style="font-size:12px;color:#4A5568;margin-top:6px">Na semana do domingo de folga a pessoa folga o domingo e mais um dia, somando 2 folgas na semana.</div>'+
+    '</div>'+
+    '<div id="ew-ale" style="margin-top:10px;font-size:12px;color:#4A5568">As folgas desta pessoa são sorteadas pelo botão "Gerar escala" na aba Escala de Folga, respeitando o mínimo de pessoas por turno.</div>',
+    [{l:'Cancelar',c:'sec',f:closeModal},{l:'Salvar',c:'',f:function(){
+      var n=document.getElementById('en').value.trim();if(!n){alert('Informe o nome');return;}
+      var rg=document.getElementById('ereg').value;
+      var dias=[];document.querySelectorAll('[data-dia]').forEach(function(el){if(el.checked)dias.push(Number(el.getAttribute('data-dia')));});
+      if(rg==='fixa'&&dias.length!==2){alert('Na folga fixa, escolha exatamente 2 dias da semana.');return;}
+      var p12i=document.getElementById('ep12i').value, p12t=document.getElementById('ep12t').value;
+      if(rg==='12x36'&&!p12i){alert('Informe a data do primeiro plantão.');return;}
+      var turno=rg==='12x36'?(p12t==='noite'?'noite':'manha'):document.getElementById('et').value;
+      var novoId=ed?ed.id:uid();
+      var novo={id:novoId,nome:n,cargo:document.getElementById('ec').value,turno:turno,
+        diasFolga:rg==='fixa'?dias:[],domingosFolga:rg==='fixa'?[Number(document.getElementById('edom').value)]:[],
+        status:'ativo',usuario_id:document.getElementById('eu').value||''};
+      var lista=ST.data.equipe.slice();
+      if(ed){lista=lista.map(function(x){return x.id===ed.id?Object.assign({},x,novo):x;});}else{lista.push(novo);}
+      var ef=document.getElementById('efica');
+      var e2=escCfg(); e2.membros[novoId]={regime:rg,p12inicio:rg==='12x36'?p12i:'',p12turno:rg==='12x36'?p12t:'',ficaSemDom:(rg==='fixa'&&ef&&ef.value!=='')?Number(ef.value):null};
+      call('saveEquipe',{lista:lista},function(){escSalvar(e2,function(){closeModal();reload();});});
+    }}]);
+  ST._escFica=mb.ficaSemDom;
+  escFormAtualiza();
+}
+function escFormAtualiza(){
+  var rg=(document.getElementById('ereg')||{}).value||'fixa';
+  function vis(id,on){var el=document.getElementById(id);if(el)el.style.display=on?'':'none';}
+  vis('ew-turno',rg!=='12x36');vis('ew-p12t',rg==='12x36');vis('ew-p12i',rg==='12x36');vis('ew-fixa',rg==='fixa');vis('ew-ale',rg==='aleatoria');
+  var sel=document.getElementById('efica');if(!sel)return;
+  var atual=sel.value!==''?Number(sel.value):ST._escFica;
+  var dias=[];document.querySelectorAll('[data-dia]').forEach(function(el){if(el.checked)dias.push(Number(el.getAttribute('data-dia')));});
+  sel.innerHTML=dias.length?dias.map(function(d){return '<option value="'+d+'"'+(d===atual?' selected':'')+'>'+DIAS[d]+'</option>';}).join(''):'<option value="">Escolha os 2 dias</option>';
+}
+function delColab(id){if(!confirm('Excluir?'))return;call('saveEquipe',{lista:ST.data.equipe.filter(function(x){return x.id!==id;})},reload);}
+
+/* ---- Tela: Escala do mes ---- */
 function renderEscConteudo() {
-  var y=ST.escY,m=ST.escM,nd=new Date(y,m+1,0).getDate(),eq=ST.data.equipe||[];
+  var y=ST.escY,m=ST.escM,nd=new Date(y,m+1,0).getDate(),eq=escAtivos(),e=escCfg(),sup=isSupervisor();
   var h='<div class="cal-hdr"><button class="btn sec sm" onclick="escNav(-1)"><i class="ti ti-chevron-left"></i></button><h3 style="color:#161E2E">'+MESES[m]+' '+y+'</h3><button class="btn sec sm" onclick="escNav(1)"><i class="ti ti-chevron-right"></i></button></div>';
-  h+='<div class="between" style="margin-bottom:9px">'+
-    '<div style="font-size:12px;color:#4A5568">Ordenado por turno.</div>'+
-    '<button class="btn sec sm" onclick="imprimirEscala()"><i class="ti ti-printer"></i> Imprimir</button>'+
+  var temAle=eq.some(function(c){return escRegime(c,e)==='aleatoria';});
+  h+='<div class="between" style="margin-bottom:9px;flex-wrap:wrap;gap:6px">'+
+    '<div style="font-size:12px;color:#4A5568">Semana de domingo a sábado.'+(sup?' Toque num dia para ajustar (folga, férias, atestado).':'')+'</div>'+
+    '<div style="display:flex;gap:6px;flex-wrap:wrap">'+
+    (sup&&temAle?'<button class="btn sm" onclick="escGerarClique()"><i class="ti ti-arrows-shuffle"></i> Gerar escala</button>':'')+
+    (sup?'<button class="btn sec sm" onclick="escMinimosForm()"><i class="ti ti-users-group"></i> Mínimo por turno</button>':'')+
+    '<button class="btn sec sm" onclick="imprimirEscala()"><i class="ti ti-printer"></i> Imprimir</button></div>'+
     '</div>';
   if(!eq.length) return h+'<div class="card" style="color:#4A5568">Cadastre a equipe primeiro.</div>';
-  var eqOrd=eq.slice().sort(function(a,b){var ta={manha:0,tarde:1,noite:2};return (ta[a.turno]!=null?ta[a.turno]:9)-(ta[b.turno]!=null?ta[b.turno]:9)||String(a.nome).localeCompare(String(b.nome));});
+  var ordT={manha:0,tarde:1,noite:2};
+  var eqOrd=eq.slice().sort(function(a,b){var ta=escTurnosDe(a,e)[0],tb=escTurnosDe(b,e)[0];return (ordT[ta]-ordT[tb])||String(a.nome).localeCompare(String(b.nome));});
+  var isos=[];for(var d=1;d<=nd;d++)isos.push(y+'-'+pad(m+1)+'-'+pad(d));
+  var hoje=todayISO();
   h+='<div class="esc-wrap"><table class="esc-tbl"><thead><tr><th class="nc">Colaborador</th>';
-  for(var d=1;d<=nd;d++){
-    var dw=new Date(y,m,d).getDay();
-    h+='<th'+(dw===0||dw===6?' class="we"':'')+'>'+d+'<br><span style="font-size:9px;font-weight:400;color:#4A5568">'+DIAS[dw]+'</span></th>';
-  }
-  h+='</tr></thead><tbody>';
+  isos.forEach(function(iso,i){var dw=escDow(iso);h+='<th class="'+(dw===0?'we esc-dom':dw===6?'we':'')+(iso===hoje?' esc-hoje':'')+'">'+(i+1)+'<br><span style="font-size:9px;font-weight:400;color:#4A5568">'+DIAS[dw]+'</span></th>';});
+  h+='<th>Folgas</th></tr></thead><tbody>';
   var ta='';
   eqOrd.forEach(function(c){
-    var turno=c.turno||'manha', tc=turno==='manha'?'rm':turno==='tarde'?'rt':'rn';
-    if(turno!==ta){
-      if(ta!=='') h+='<tr><td colspan="'+(nd+1)+'" style="height:2px;background:#E2E8F0;padding:0"></td></tr>';
-      h+='<tr><td colspan="'+(nd+1)+'" style="padding:4px 10px;font-weight:700;font-size:11px;text-transform:uppercase;background:#F5F6F7;color:#161E2E;letter-spacing:.5px">'+turno+'</td></tr>';
-      ta=turno;
+    var turno=escTurnosDe(c,e)[0], tc=turno==='manha'?'rm':turno==='tarde'?'rt':'rn';
+    var grupo=escRegime(c,e)==='12x36'?(turno==='noite'?'noite':'manha'):turno;
+    if(grupo!==ta){
+      if(ta!=='') h+='<tr><td colspan="'+(nd+2)+'" style="height:2px;background:#E2E8F0;padding:0"></td></tr>';
+      h+='<tr><td colspan="'+(nd+2)+'" style="padding:4px 10px;font-weight:700;font-size:11px;background:#F4F6F9;color:#161E2E;text-align:left">'+ESC_TURNO_NOME[grupo]+'</td></tr>';
+      ta=grupo;
     }
-    h+='<tr><td class="nc '+tc+'">'+esc(c.nome||'')+'<div style="font-size:10px;color:#4A5568">'+esc(c.cargo||'')+'</div></td>';
-    for(var dd=1;dd<=nd;dd++){
-      var dw=new Date(y,m,dd).getDay(), fd=c.diasFolga||[], fm=c.domingosFolga||[];
-      var folga=fd.indexOf(dw)>=0||(dw===0&&fm.length&&fm.indexOf(Math.ceil(dd/7))>=0);
-      h+='<td><div class="cell '+(folga?'F':'T')+'">'+(folga?'F':'T')+'</div></td>';
-    }
-    h+='</tr>';
+    var nf=0;
+    h+='<tr><td class="nc '+tc+'">'+esc(c.nome||'')+'<div style="font-size:10px;color:#4A5568">'+esc(escRegimeTxt(c,e))+'</div></td>';
+    isos.forEach(function(iso){
+      var s=escEstado(c,iso,e), aj=((e.ajustes[iso]||{})[c.id])?' aj':'';
+      if(s==='F')nf++;
+      var txt=s===''?'-':s;
+      h+='<td><div class="cell '+(s||'X')+aj+'"'+(sup?' style="cursor:pointer" onclick="escAjusteForm(\''+c.id+'\',\''+iso+'\')"':'')+' title="'+esc((ESC_AJ_NOME[s]||'')+(aj?' (ajuste)':''))+'">'+txt+'</div></td>';
+    });
+    h+='<td style="font-weight:600;font-size:12px;padding:0 6px">'+nf+'</td></tr>';
   });
-  h+='</tbody></table></div><div style="margin-top:8px;font-size:12px;color:#4A5568">T = Trabalho | F = Folga</div>';
+  // cobertura por turno
+  h+='<tr><td colspan="'+(nd+2)+'" style="height:2px;background:#E2E8F0;padding:0"></td></tr>';
+  ESC_TURNOS.filter(function(t){return eq.some(function(c){return escTurnosDe(c,e).indexOf(t)>=0;})||(e.minimos[t]||[]).some(function(v){return Number(v)>0;});}).forEach(function(t){
+    h+='<tr><td class="nc" style="font-size:11px;color:#161E2E">Pessoas na '+ESC_TURNO_NOME[t].toLowerCase()+'</td>';
+    isos.forEach(function(iso){
+      var n=escCobertura(iso,e,eq)[t], mi=escMinimo(e,t,escDow(iso)), baixo=mi&&n<mi;
+      h+='<td style="font-size:11px;font-weight:600;'+(baixo?'background:#fde2e2;color:#b42318':'color:#4a5751')+'" title="Mínimo: '+mi+'">'+n+(mi?'<span style="font-weight:400;font-size:9px">/'+mi+'</span>':'')+'</td>';
+    });
+    h+='<td></td></tr>';
+  });
+  h+='</tbody></table></div>'+
+    '<div style="margin-top:8px;font-size:12px;color:#4A5568">T = Trabalho | F = Folga | FE = Férias | AT = Atestado | OU = Outro afastamento | Borda escura = ajuste do líder</div>';
+  var av=escAvisos(y,m,e);
+  if(av.length){
+    h+='<div class="card esc-avisos" style="margin-top:12px"><div style="font-weight:700;color:#b45309;margin-bottom:6px"><i class="ti ti-alert-triangle"></i> '+av.length+' aviso(s) nesta escala</div>'+
+      av.slice(0,40).map(function(a){return '<div style="font-size:12px;padding:2px 0">'+esc(a.txt)+'</div>';}).join('')+(av.length>40?'<div style="font-size:12px;color:#4A5568">e mais '+(av.length-40)+'.</div>':'')+'</div>';
+  } else {
+    h+='<div style="margin-top:12px;font-size:12px;color:#23345C"><i class="ti ti-circle-check"></i> Escala sem avisos neste mês.</div>';
+  }
   return h;
 }
+function escGerarClique(){
+  var y=ST.escY,m=ST.escM;
+  if(!confirm('Gerar as folgas da escala aleatória de '+MESES[m]+' '+y+'?\n\nAs folgas sorteadas antes para este mês serão refeitas. Ajustes feitos à mão (férias, atestado, trocas) continuam valendo.'))return;
+  var r=escGerarMelhor(y,m);
+  if(!r.n){alert('Ninguém da equipe está na escala aleatória.');return;}
+  escSalvar(r.e,function(){render();});
+}
+function escMinimosForm(){
+  var e=escCfg();
+  var cab='<tr><th></th>'+DIAS.map(function(d){return '<th style="font-size:11px;padding:4px">'+d+'</th>';}).join('')+'</tr>';
+  var lin=ESC_TURNOS.map(function(t){return '<tr><td style="font-size:12px;padding-right:6px">'+ESC_TURNO_NOME[t]+'</td>'+[0,1,2,3,4,5,6].map(function(dw){return '<td><input type="number" min="0" max="20" data-min="'+t+'-'+dw+'" value="'+escMinimo(e,t,dw)+'" style="width:44px;text-align:center"></td>';}).join('')+'</tr>';}).join('');
+  openModal('Mínimo de pessoas por turno',
+    '<div style="font-size:12px;color:#4A5568;margin-bottom:8px">Quantas pessoas precisam estar trabalhando em cada turno, em cada dia da semana. Quem faz 12x36 de dia conta na manhã e na tarde. Use 0 para não controlar.</div>'+
+    '<div style="overflow-x:auto"><table>'+cab+lin+'</table></div>',
+    [{l:'Cancelar',c:'sec',f:closeModal},{l:'Salvar',c:'',f:function(){
+      var mins={manha:[0,0,0,0,0,0,0],tarde:[0,0,0,0,0,0,0],noite:[0,0,0,0,0,0,0]};
+      document.querySelectorAll('[data-min]').forEach(function(el){var p=el.getAttribute('data-min').split('-');mins[p[0]][Number(p[1])]=Math.max(0,Number(el.value)||0);});
+      var e2=escCfg();e2.minimos=mins;escSalvar(e2,function(){closeModal();render();});
+    }}]);
+}
+function escAjusteForm(id,iso){
+  var c=(ST.data.equipe||[]).find(function(x){return x.id===id;});if(!c)return;
+  var e=escCfg(), atual=(e.ajustes[iso]||{})[id]||'', base=escBase(c,iso,e);
+  var ops=[['','Seguir a escala ('+(ESC_AJ_NOME[base]||'sem plantão')+')'],['T','Trabalho'],['F','Folga'],['FE','Férias'],['AT','Atestado'],['OU','Outro afastamento']];
+  openModal(c.nome+', '+iso.split('-').reverse().join('/')+' ('+DIAS[escDow(iso)]+')',
+    '<label>Neste dia</label><select id="eaj">'+ops.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===atual?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>'+
+    '<div class="form-grid" style="margin-top:10px"><div><label>Aplicar até (opcional, para férias)</label><input type="date" id="eajate" min="'+iso+'"></div></div>'+
+    '<div style="font-size:12px;color:#4A5568;margin-top:6px">Para trocar uma folga de dia, marque Trabalho no dia antigo e Folga no dia novo.</div>',
+    [{l:'Cancelar',c:'sec',f:closeModal},{l:'Salvar',c:'',f:function(){
+      var v=document.getElementById('eaj').value, ate=document.getElementById('eajate').value||iso;
+      if(ate<iso)ate=iso;
+      var e2=escCfg(), n=0;
+      for(var d=iso;d<=ate&&n<120;d=addDays(d,1),n++){
+        if(!e2.ajustes[d])e2.ajustes[d]={};
+        if(v)e2.ajustes[d][id]=v; else delete e2.ajustes[d][id];
+      }
+      escSalvar(e2,function(){closeModal();render();});
+    }}]);
+}
+
 function imprimirEscala(){
   var conteudo=document.getElementById('content').innerHTML;
   var win=window.open('','_blank');
@@ -2662,6 +3057,7 @@ function imprimirEscala(){
     '.esc-tbl th{background:#f0f0f0;font-weight:600}'+
     '.esc-tbl th.nc,.esc-tbl td.nc{text-align:left;min-width:130px;position:static}'+
     '.cell.T{background:#CFD8E8}.cell.F{background:#fde2cf}'+
+    '.cell.FE{background:#dbe7f7}.cell.AT{background:#fde2e2}.cell.OU{background:#ececec}.esc-avisos{border:1px solid #f0d9b5;padding:8px;margin-top:10px}'+
     '.cell{width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:600;margin:auto}'+
     '.th.we{background:#EEEFF2}'+
     '@media print{button{display:none}}'+
@@ -3060,7 +3456,7 @@ function gerarRelatorioHTML(){
       cpm.map(function(c){return tblRow([esc(c.nome||''),esc(c.tipo||'-'),c.quantidade||1,'<span class="badge '+(c.status==='Comprado'?'concluido':'aberto')+'">'+esc(c.status)+'</span>',esc(c.solicitado_por||'-')]);}).join('')+
       '</tbody></table>':'')+
 
-    '<div class="rodape">'+esc(R2_NOME)+' &mdash; Prumo · Sistema de Manutenção &mdash; '+mesNome+' &mdash; Gerado em '+geradoEm+'</div>'+
+    '<div class="rodape">'+esc(R2_NOME)+' &mdash; Prumo Hotel &mdash; '+mesNome+' &mdash; Gerado em '+geradoEm+'</div>'+
   '</body></html>';
 
   // Abrir em nova aba
@@ -4068,7 +4464,8 @@ function renderConfPontuacoes(cfg){
     {k:'chamado_urgente',  l:'Concluir chamado Urgente', icon:'ti-checks',        def:35},
     {k:'atividade',        l:'Registrar atividade',      icon:'ti-repeat',        def:3},
     {k:'quiz',             l:'Quiz - por acerto',        icon:'ti-pencil-check',  def:5},
-    {k:'reaberto',         l:'Penalidade - reabrir',     icon:'ti-alert-triangle',def:-15}
+    {k:'reaberto',         l:'Penalidade - reabrir',     icon:'ti-alert-triangle',def:-15},
+    {k:'foto',             l:'Foto enviada (chamado ou área Fotos)', icon:'ti-camera', def:1}
   ];
   return '<div class="card">'+
     '<div class="between" style="margin-bottom:16px">'+
@@ -4098,7 +4495,7 @@ function ajustarPts(id,delta){
   if(el) el.value=Number(el.value)+delta;
 }
 function salvarPontuacoes(){
-  var campos=['chamado_aberto','chamado_baixa','chamado_media','chamado_alta','chamado_urgente','atividade','quiz','reaberto'];
+  var campos=['chamado_aberto','chamado_baixa','chamado_media','chamado_alta','chamado_urgente','atividade','quiz','reaberto','foto'];
   var pts={};
   campos.forEach(function(k){
     var el=document.getElementById('pts-'+k);
@@ -4487,8 +4884,8 @@ function campoRender(){
   var tit={chamados:['Chamados','Toque em um chamado para ver e concluir'],checklist:['Checklist','Marque o que já foi verificado'],atividades:['Atividades','Registre com 1 toque'],fotos:['Enviar fotos','As fotos vão para o Drive na pasta do mês e do local'],mais:['Mais','Perfil e opções'],apts:['Apartamentos','Status, programação e projetos'],novo:['Novo chamado','Preencha e envie, mesmo sem internet']}[a];
   var acao=a==='apts'?'<button class="cp-hbtn" onclick="campoAba(\'mais\')"><i class="ti ti-arrow-left"></i> Voltar</button>':a==='chamados'?'<button class="cp-hbtn" onclick="campoAba(\'novo\')"><i class="ti ti-plus"></i> Novo</button>':a==='novo'?'<button class="cp-hbtn" onclick="campoAba(\'chamados\')"><i class="ti ti-x"></i> Cancelar</button>':'';
   var hero=a==='inicio'
-    ?'<div class="cp-hk">'+hotel+'</div><div class="cp-ht">Olá, '+esc(campoPrimeiroNome())+'</div><div class="cp-hs">Manutenção · '+esc(data)+'</div>'
-    :'<div class="cp-hk">'+hotel+'</div><div class="cp-hrow"><div class="cp-ht">'+tit[0]+'</div>'+acao+'</div>';
+    ?r2VoltarHtml()+'<div class="cp-hk">'+hotel+'</div><div class="cp-ht">Olá, '+esc(campoPrimeiroNome())+'</div><div class="cp-hs">Manutenção · '+esc(data)+'</div>'
+    :r2VoltarHtml()+'<div class="cp-hk">'+hotel+'</div><div class="cp-hrow"><div class="cp-ht">'+tit[0]+'</div>'+acao+'</div>';
   var corpo=a==='apts'?campoApts():a==='novo'?campoNovo():a==='atividades'?campoAtividades():a==='checklist'?campoChecklist():a==='mais'?campoMais():a==='fotos'?campoFotosAv():a==='chamados'?campoChamados():campoInicio();
   root.innerHTML=
     '<header class="cp-hero'+(a==='inicio'?'':' cp-hero-c')+'"><span id="campo-status" class="cp-st"></span>'+hero+'</header>'+
@@ -4510,11 +4907,12 @@ function campoCardChamado(c){
       '<label class="cp-ab pri"><i class="ti ti-camera"></i> Concluir com foto<input type="file" accept="image/*" capture="environment" style="display:none" onchange="campoFinalizar(\''+id+'\',this.files&&this.files[0])"></label>'+
       '<button class="cp-ab sec" onclick="campoFinalizar(\''+id+'\',null)">Concluído sem foto <i class="ti ti-check"></i></button></div>';
   }
-  return '<div class="cp-card cp-ch'+(c.prioridade==='Urgente'&&c.status!=='Concluido'?' urg':'')+'" onclick="campoDetalhe(\''+id+'\')">'+
+  return '<div class="cp-card cp-ch'+(c.prioridade==='Urgente'&&c.status!=='Concluido'?' urg':'')+(r2Atrasado(c)?' r2-atrasado':'')+'" data-cpid="'+id+'" onclick="campoDetalhe(\''+id+'\')">'+
     '<div class="cp-row"><b class="cp-loc">'+esc(c.local||'-')+'</b>'+campoBadgeP(c.prioridade)+'</div>'+
     '<div class="cp-area">'+esc(c.areaTecnica||'')+(c.tecnico?' · '+esc(c.tecnico):'')+'</div>'+
     (c.descricao?'<div class="cp-desc">'+esc(String(c.descricao).slice(0,140))+'</div>':'')+
     '<div class="cp-meta">'+st+'<span><i class="ti ti-user"></i> '+esc(c.criadoPor||'-')+'</span><span><i class="ti ti-clock"></i> '+tempoDecorrido(c.criadoEm)+'</span>'+(nf?'<span><i class="ti ti-camera"></i> '+nf+'</span>':'')+(c._pend?'<span style="color:#9a5b00"><i class="ti ti-cloud-upload"></i> a enviar</span>':'')+'</div>'+
+    r2PrazoBadge(c)+
     (c.status==='Concluido'&&c.concluidoPor?'<div class="cp-area" style="margin-top:6px">Concluído por '+esc(c.concluidoPor)+' · '+fmtDT(c.concluidoEm)+'</div>':'')+
     acoes+'</div>';
 }
@@ -4698,6 +5096,7 @@ function campoNovo(){
       :'<div class="cp-aviso">Nenhum '+(n.tipo==='apartamento'?'apartamento':'área comum')+' cadastrado. Peça ao administrador para cadastrar em Configurações.</div>')+
     '<label>Área técnica</label>'+chips(tec,'area',n.area)+
     '<label>Prioridade</label>'+chips(['Baixa','Media','Alta','Urgente'],'prio',n.prio)+
+    ((ST.data.equipe||[]).length?'<label>Direcionar para (opcional)</label><select id="cp-tec" class="cp-escolha" onchange="CAMPO.novo.tec=this.value"><option value="">Toda a equipe</option>'+(ST.data.equipe||[]).map(function(e){return '<option value="'+esc(e.nome)+'"'+(n.tec===e.nome?' selected':'')+'>'+esc(e.nome)+'</option>';}).join('')+'</select>':'')+
     '<label>Descrição</label><textarea id="cp-desc" rows="3" placeholder="O que está acontecendo?" oninput="CAMPO.novo.desc=this.value">'+esc(n.desc)+'</textarea>'+
     '<label>Fotos</label><div class="cp-fotos">'+CAMPO.fotosNovo.map(function(u,i){return '<div class="cp-th"><img src="'+u+'" alt="Foto"><button onclick="CAMPO.fotosNovo.splice('+i+',1);campoRender()" aria-label="Remover foto">×</button></div>';}).join('')+
       '<label class="cp-addf"><i class="ti ti-camera-plus"></i><input type="file" accept="image/*" capture="environment" multiple style="display:none" onchange="campoFotoNova(this)"></label></div>'+
@@ -4710,11 +5109,12 @@ async function campoFotoNova(inp){
 }
 function campoEnviarNovo(){
   var n=CAMPO.novo; var loc=(document.getElementById('cp-local')||{}).value||n.local;
+  n.tec=(document.getElementById('cp-tec')||{}).value||n.tec||'';
   n.local=String(loc||'').trim(); n.desc=((document.getElementById('cp-desc')||{}).value||n.desc||'').trim();
   if(!n.local){ alert('Informe o '+(n.tipo==='apartamento'?'apartamento':'local')+'.'); return; }
   if(!n.area){ alert('Escolha a área técnica.'); return; }
   var id=uid(), agora=new Date().toISOString();
-  var chamado={id:id,titulo:'',tipoLocal:n.tipo,local:n.local,areaTecnica:n.area,prioridade:n.prio,descricao:n.desc,status:'Aberto',criadoEm:agora,criadoPor:ST.user,reaberturas:0,tecnico:null,fotos:'[]'};
+  var chamado={id:id,titulo:'',tipoLocal:n.tipo,local:n.local,areaTecnica:n.area,prioridade:n.prio,descricao:n.desc,status:'Aberto',criadoEm:agora,criadoPor:ST.user,reaberturas:0,tecnico:n.tec||null,fotos:'[]'};
   var pts={usuario_id:ST.user,usuario_nome:ST.user,tipo:'chamado_aberto',descricao:'Chamado aberto - '+n.local+' ('+n.area+')',pontos:campoPts('chamado_aberto',3),referencia:id};
   ST.data.chamados.unshift(Object.assign({},chamado,{_pend:true,_fotosPend:CAMPO.fotosNovo.length}));
   campoEnfileirar('novoChamado',{chamado:chamado,pts:pts});
@@ -4752,8 +5152,7 @@ function campoRegAtiv(nm){
 function campoChecklist(){
   var t=CAMPO.ckTipo, ref=ckRef(t);
   var itens=(ST.data.checklistItens||[]).filter(function(i){return i.tipo===t;});
-  var est=ckLoad(t,ref);
-  (ST.data.checklist||[]).forEach(function(r){ if(r.tipo===t&&r.data===ref&&!(r.itemId in est)) est[r.itemId]={c:r.concluido==='sim',p:r.concluidoPor,t:r.concluidoEm}; });
+  var est=ckLoad(t,ref); r2CkAtualizar();
   var feitos=itens.filter(function(i){return est[i.id]&&est[i.id].c;}).length, pct=itens.length?Math.round(feitos*100/itens.length):0;
   return '<div class="cp-seg">'+[['diario','Diário'],['semanal','Semanal'],['mensal','Mensal']].map(function(x){return '<button class="'+(t===x[0]?'on':'')+'" onclick="CAMPO.ckTipo=\''+x[0]+'\';campoRender()">'+x[1]+'</button>';}).join('')+'</div>'+
     '<div class="cp-card cp-pcard"><div class="cp-row"><span><b>'+feitos+' de '+itens.length+'</b><small>itens verificados</small></span><strong>'+pct+'%</strong></div><div class="cp-prog"><span style="width:'+pct+'%"></span></div></div>'+
@@ -4764,11 +5163,8 @@ function campoChecklist(){
 }
 function campoTogCk(id){
   var t=CAMPO.ckTipo, ref=ckRef(t), est=ckLoad(t,ref);
-  (ST.data.checklist||[]).forEach(function(r){ if(r.tipo===t&&r.data===ref&&!(r.itemId in est)) est[r.itemId]={c:r.concluido==='sim',p:r.concluidoPor,t:r.concluidoEm}; });
   var novo=!(est[id]&&est[id].c);
-  est[id]=novo?{c:true,p:ST.user,t:new Date().toISOString()}:{c:false,p:'',t:''};
-  try{ localStorage.setItem(ckKey(t,ref),JSON.stringify(est)); }catch(e){}
-  campoEnfileirar('checklist',{tipo:t,itemId:id,data:ref,concluido:novo,concluidoPor:novo?ST.user:'',concluidoEm:novo?est[id].t:null});
+  r2CkMarcar(t,ref,id,novo);
   if(navigator.vibrate) navigator.vibrate(30);
   campoRender();
 }
@@ -4911,13 +5307,36 @@ function abrirDriveHotel(){
 }
 
 /* ---------- Galeria de fotos do Drive (Gestao) ---------- */
-var GAL = {dados:null, mes:'', local:'', origem:'', carregando:false, erro:''};
+var GAL = {dados:null, mes:'', local:'', origem:'', carregando:false, erro:'', sel:{}};
+function galVisiveis(){
+  var d=GAL.dados||{locais:[]};
+  return (d.locais||[]).filter(function(l){return !GAL.local||l.nome===GAL.local;}).reduce(function(a,l){ return a.concat(galFiltraOrigem(l)); },[]);
+}
+function galQtdSel(){ return Object.keys(GAL.sel).length; }
+function galMarcar(id,on){ if(on) GAL.sel[id]=1; else delete GAL.sel[id]; render(); }
+function galMarcarTodas(){ galVisiveis().forEach(function(f){ GAL.sel[f.id]=1; }); render(); }
+function galDesmarcarTodas(){ GAL.sel={}; render(); }
+/* baixa os arquivos originais direto do Drive, um por vez */
+function galBaixar(ids){
+  ids=(ids||Object.keys(GAL.sel)).filter(Boolean);
+  if(!ids.length){ alert('Selecione ao menos uma foto.'); return; }
+  if(ids.length>40&&!confirm('Baixar '+ids.length+' fotos? O navegador pode pedir para permitir vários downloads.')) return;
+  ids.forEach(function(id,i){
+    setTimeout(function(){
+      var f=document.createElement('iframe'); f.style.display='none';
+      f.src='https://drive.google.com/uc?export=download&id='+encodeURIComponent(id);
+      document.body.appendChild(f);
+      setTimeout(function(){ try{ f.remove(); }catch(e){} },120000);
+    }, i*700);
+  });
+  if(typeof toast==='function') try{ toast(ids.length+' foto(s) sendo baixada(s)'); }catch(e){}
+}
 function galCarregar(mes){
   if(!window.R2_DRIVE_URL||R2_DRIVE_URL.indexOf('https://')!==0){ GAL.erro='Pasta do Drive não configurada.'; render(); return; }
   GAL.carregando=true; GAL.erro=''; if(ST.page==='drive') render();
   fetch(R2_DRIVE_URL,{method:'POST',body:JSON.stringify({acao:'galeria',token:r2Token(),hotel:R2_NOME,mes:mes||''})})
     .then(function(r){return r.json();})
-    .then(function(j){ if(!j||!j.ok) throw new Error((j&&j.erro)||'resposta inválida'); GAL.dados=j; GAL.mes=j.mes||''; if(GAL.local&&!(j.locais||[]).some(function(l){return l.nome===GAL.local;})) GAL.local=''; })
+    .then(function(j){ if(!j||!j.ok) throw new Error((j&&j.erro)||'resposta inválida'); GAL.dados=j; GAL.sel={}; GAL.mes=j.mes||''; if(GAL.local&&!(j.locais||[]).some(function(l){return l.nome===GAL.local;})) GAL.local=''; })
     .catch(function(e){ GAL.erro='Não foi possível carregar as fotos ('+e.message+').'; })
     .then(function(){ GAL.carregando=false; if(ST.page==='drive') render(); });
 }
@@ -4950,6 +5369,11 @@ function renderGaleria(){
       '<button class="btn sec" onclick="galCarregar(GAL.mes)"'+(GAL.carregando?' disabled':'')+'><i class="ti ti-refresh"></i> Atualizar</button>'+
       '<button class="btn sec" onclick="abrirDriveHotel()"><i class="ti ti-brand-google-drive"></i> Abrir no Drive</button>'+
     '</div></div>';
+  var nSel=galQtdSel();
+  if(total&&!GAL.erro) topo+='<div class="gal-sel"><span class="q">'+(nSel?nSel+' foto(s) selecionada(s)':'Marque as fotos para baixar')+'</span>'+
+    '<button class="btn sec" onclick="galMarcarTodas()"><i class="ti ti-checks"></i> Selecionar todas</button>'+
+    '<button class="btn sec" onclick="galDesmarcarTodas()"'+(nSel?'':' disabled')+'><i class="ti ti-square"></i> Desmarcar todas</button>'+
+    '<button class="btn" onclick="galBaixar()"'+(nSel?'':' disabled')+'><i class="ti ti-download"></i> Baixar'+(nSel?' ('+nSel+')':'')+'</button></div>';
   var corpo;
   if(GAL.erro) corpo='<div style="padding:30px;text-align:center;color:#c0392b">'+esc(GAL.erro)+'</div>';
   else if(GAL.carregando&&!GAL.dados) corpo='<div style="padding:40px;text-align:center;color:#4A5568">Carregando fotos do Drive...</div>';
@@ -4957,9 +5381,11 @@ function renderGaleria(){
   else corpo=locais.map(function(l){
     return '<div class="gal-grupo"><div class="gal-tit">'+esc(l.nome)+' <span>'+l.fotos.length+'</span></div><div class="gal-grid">'+
       l.fotos.map(function(f){
-        return '<button class="gal-item" data-id="'+esc(f.id)+'" data-loc="'+esc(l.nome)+'" onclick="galVer(this.getAttribute(\'data-loc\'),this.getAttribute(\'data-id\'))">'+
+        var on=!!GAL.sel[f.id];
+        return '<div class="gal-cel'+(on?' on':'')+'"><label class="gal-ck" title="Selecionar para baixar"><input type="checkbox" data-id="'+esc(f.id)+'"'+(on?' checked':'')+' onchange="galMarcar(this.getAttribute(\'data-id\'),this.checked)"></label>'+
+          '<button class="gal-item" data-id="'+esc(f.id)+'" data-loc="'+esc(l.nome)+'" onclick="galVer(this.getAttribute(\'data-loc\'),this.getAttribute(\'data-id\'))">'+
           '<img src="'+galThumb(f.id,400)+'" loading="lazy" alt="Foto '+esc(l.nome)+'" onerror="this.parentNode.classList.add(\'sem\')">'+
-          '<span>'+esc(fmtDT(galData(f)))+(galDeChamado(f)?' · chamado':' · FOTOS')+'</span></button>';
+          '<span>'+esc(fmtDT(galData(f)))+(galDeChamado(f)?' · chamado':' · FOTOS')+'</span></button></div>';
       }).join('')+'</div></div>';
   }).join('');
   return '<div class="card">'+topo+corpo+'</div>';
@@ -4975,7 +5401,8 @@ function galVer(loc,id){
     (f.desc?'<div style="font-size:13px;color:#5A6475;margin-top:8px">'+esc(f.desc)+'</div>':'')+
     '<div style="display:flex;gap:8px;justify-content:space-between;margin-top:10px;flex-wrap:wrap">'+
       '<div style="display:flex;gap:8px">'+nav(ant,'ti-chevron-left','Anterior')+nav(prox,'ti-chevron-right','Próxima')+'</div>'+
-      '<a class="btn sec" href="https://drive.google.com/file/d/'+encodeURIComponent(f.id)+'/view" target="_blank" rel="noopener"><i class="ti ti-external-link"></i> Abrir no Drive</a>'+
+      '<div style="display:flex;gap:8px"><button class="btn sec" data-id="'+esc(f.id)+'" onclick="galBaixar([this.getAttribute(\'data-id\')])"><i class="ti ti-download"></i> Baixar</button>'+
+      '<a class="btn sec" href="https://drive.google.com/file/d/'+encodeURIComponent(f.id)+'/view" target="_blank" rel="noopener"><i class="ti ti-external-link"></i> Abrir no Drive</a></div>'+
     '</div>',
     [{l:'Fechar',c:'sec',f:closeModal}]);
 }
@@ -5006,6 +5433,9 @@ function init(){
   buildNav();
   var senhaEl=document.getElementById('login-senha');
   if(senhaEl) senhaEl.onkeydown=function(e){if(e.key==='Enter')fazerLogin();};
+  var rpw=document.getElementById('login-rede-pw'), rlg=document.getElementById('login-rede-lg');
+  if(rpw) rpw.onkeydown=function(e){if(e.key==='Enter')fazerLoginRede();};
+  if(rlg) rlg.onkeydown=function(e){if(e.key==='Enter'&&rpw)rpw.focus();};
   r2ConferirSessao().then(function(info){ if(info) r2Entrar(info); else r2MostrarLogin(); });
 }
 
@@ -5065,6 +5495,41 @@ async function r2MostrarLogin(){
 }
 function popularLoginSelect(){ r2MostrarLogin(); }
 
+/* acesso do Prumo Controle vale em todos os hoteis da rede, tambem na tela de login de cada hotel */
+function loginRedeAlternar(){
+  var b=document.getElementById('login-rede'), lk=document.getElementById('login-rede-lk'); if(!b) return;
+  var abrir=b.style.display==='none';
+  b.style.display=abrir?'block':'none';
+  if(lk) lk.textContent=abrir?'Entrar com o usuário do hotel':'Entrar com o acesso do Prumo Controle';
+  if(abrir){ var i=document.getElementById('login-rede-lg'); if(i) setTimeout(function(){i.focus();},30); }
+}
+async function fazerLoginRede(){
+  var lgEl=document.getElementById('login-rede-lg'), pwEl=document.getElementById('login-rede-pw'), bt=document.getElementById('login-rede-bt');
+  var erro=document.getElementById('login-erro');
+  function msg(t){ erro.style.display='block'; erro.textContent=t; }
+  var lg=(lgEl.value||'').trim(), pw=pwEl.value;
+  if(!lg||!pw){ msg('Informe o login e a senha do Prumo Controle.'); return; }
+  msg('Entrando...'); bt.disabled=true;
+  try{
+    var rr=await fetch(SUPA_URL+'/rest/v1/rpc/r2_portal_entrar',{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_login:lg,p_senha:pw})});
+    var tx=await rr.text(), r=null; try{ r=tx?JSON.parse(tx):null; }catch(x){}
+    if(!rr.ok) throw new Error((r&&r.message)||tx.slice(0,160));
+    if(!r||!r.ok){
+      pwEl.value='';
+      if(r&&r.erro==='bloqueado') msg('Muitas tentativas erradas. Tente de novo às '+r2Hora(r.ate)+' ou peça a outro administrador para desbloquear.');
+      else msg('Login ou senha do Prumo Controle incorretos.'+(r&&r.restantes&&r.restantes<=2?' Restam '+r.restantes+' tentativa(s) antes de bloquear por 15 minutos.':''));
+      bt.disabled=false; return;
+    }
+    var sess={login:r.login,nome:r.nome||r.login,token:r.token,expira:Date.parse(r.expira)||Date.now()+30*864e5};
+    try{ localStorage.setItem('r2_portal_sessao',JSON.stringify(sess)); }catch(x){}
+    erro.style.display='none'; pwEl.value=''; bt.disabled=false;
+    r2Entrar({tipo:'portal',nome:sess.nome,_token:r.token});
+  }catch(e){
+    bt.disabled=false;
+    msg(r2SemRede(e)?'Sem conexão com o servidor. Verifique a internet e tente de novo.':'Não foi possível entrar: '+e.message);
+  }
+}
+
 async function fazerLogin(){
   var uid=document.getElementById('login-user').value, senhaEl=document.getElementById('login-senha'), senha=senhaEl.value;
   var erro=document.getElementById('login-erro');
@@ -5092,6 +5557,8 @@ async function fazerLogin(){
 function fazerLogout(){
   try{ if(typeof r2PushDesativar==='function') r2PushDesativar(); }catch(e){}
   var tk=r2TokenHotel(), eraPortal=R2_SESSAO&&R2_SESSAO.tipo==='portal';
+  // acesso da rede aberto direto no endereco do hotel: sair encerra o acesso da rede neste aparelho
+  if(eraPortal&&window.parent===window){ tk=tk||R2_SESSAO._token||r2TokenPortal(); try{ localStorage.removeItem('r2_portal_sessao'); }catch(e){} }
   if(tk) r2Rpc('r2_logout',{p_token:tk}).catch(function(){});
   try{ localStorage.removeItem(R2K('sessao')); localStorage.removeItem(R2K('sessao_info')); localStorage.removeItem(R2K('lg_user')); }catch(e){}
   R2_SESSAO=null;
@@ -5688,7 +6155,14 @@ var R2_ACENTOS={
   incendio:'incêndio',extintor:'extintor',piscina:'piscina',caldeira:'caldeira',elevador:'elevador',
   lavanderia:'lavanderia',cozinha:'cozinha',recepcao:'recepção',governanca:'governança',
   restaurante:'restaurante',estacionamento:'estacionamento',jardim:'jardim',telhado:'telhado',
-  hospede:'hóspede',hospedes:'hóspedes'
+  hospede:'hóspede',hospedes:'hóspedes',
+  salao:'salão',saloes:'salões',refeitorio:'refeitório',vestiario:'vestiário',vestiarios:'vestiários',escritorio:'escritório',
+  deposito:'depósito',saguao:'saguão',terraco:'terraço',patio:'pátio',porao:'porão',sotao:'sótão',auditorio:'auditório',
+  ginasio:'ginásio',maquina:'máquina',maquinas:'máquinas',agua:'água',caixas:'caixas',eletronica:'eletrônica',eletronico:'eletrônico',
+  mecanica:'mecânica',mecanico:'mecânico',hidraulica:'hidráulica',marcenaria:'marcenaria',alvenaria:'alvenaria',
+  equipamento:'equipamento',ceramica:'cerâmica',vidracaria:'vidraçaria',serralheria:'serralheria',pintura:'pintura',
+  calefacao:'calefação',aquecimento:'aquecimento',ventilacao:'ventilação',exaustao:'exaustão',acessibilidade:'acessibilidade',
+  manutencao:'manutenção',atribuicao:'atribuição',comum:'comum',predio:'prédio'
 };
 // so palavras que mudam (as iguais ficaram na lista acima so por conferencia)
 Object.keys(R2_ACENTOS).forEach(function(k){ if(R2_ACENTOS[k]===k) delete R2_ACENTOS[k]; });
@@ -5703,17 +6177,17 @@ function r2Acentuar(t){
     return a+r;
   });
 }
-var R2_SEM_ACENTO={SCRIPT:1,STYLE:1,TEXTAREA:1,OPTION:1,SELECT:1,INPUT:1,CODE:1,PRE:1,NOSCRIPT:1};
+var R2_SEM_ACENTO={SCRIPT:1,STYLE:1,TEXTAREA:1,SELECT:1,INPUT:1,CODE:1,PRE:1,NOSCRIPT:1};
 function r2AcentuarNo(raiz){
   if(!raiz) return;
-  if(raiz.nodeType===3){ var p=raiz.parentNode; if(p&&!R2_SEM_ACENTO[p.nodeName]&&!(p.closest&&p.closest('[contenteditable],[data-sem-acento]'))){ var n=r2Acentuar(raiz.nodeValue); if(n!==raiz.nodeValue) raiz.nodeValue=n; } return; }
+  if(raiz.nodeType===3){ var p=raiz.parentNode; if(p&&p.nodeName==='OPTION'&&!p.hasAttribute('value')) p.setAttribute('value',p.textContent); if(p&&!R2_SEM_ACENTO[p.nodeName]&&!(p.closest&&p.closest('[contenteditable],[data-sem-acento]'))){ var n=r2Acentuar(raiz.nodeValue); if(n!==raiz.nodeValue) raiz.nodeValue=n; } return; }
   if(raiz.nodeType!==1||R2_SEM_ACENTO[raiz.nodeName]) return;
   if(raiz.closest&&raiz.closest('[contenteditable],[data-sem-acento]')) return;
   var w=document.createTreeWalker(raiz,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
     var p=n.parentNode; if(!p||R2_SEM_ACENTO[p.nodeName]) return NodeFilter.FILTER_REJECT;
     return /[a-z]{2}/i.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT; }});
   var lista=[], n; while((n=w.nextNode())) lista.push(n);
-  lista.forEach(function(t){ var v=r2Acentuar(t.nodeValue); if(v!==t.nodeValue) t.nodeValue=v; });
+  lista.forEach(function(t){ var v=r2Acentuar(t.nodeValue); if(v!==t.nodeValue){ var op=t.parentNode; if(op&&op.nodeName==='OPTION'&&!op.hasAttribute('value')) op.setAttribute('value',op.textContent); t.nodeValue=v; } });
   raiz.querySelectorAll('[placeholder],[title]').forEach(function(e){
     ['placeholder','title'].forEach(function(a){ var v=e.getAttribute(a); if(v){ var x=r2Acentuar(v); if(x!==v) e.setAttribute(a,x); } });
   });
@@ -6166,11 +6640,12 @@ body.r2-portal-mode #r2p{display:block}
   .r2p-bnav button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;color:#4A5568;font:600 11px Inter,sans-serif;border-radius:10px;cursor:pointer}
   .r2p-bnav button i{font-size:22px}
   .r2p-bnav button.on{color:#161E2E;background:#EEF1F6}
-  #r2p-sheet{position:fixed;inset:0;z-index:950}
+  #r2p-sheet{position:fixed;inset:0;z-index:950;display:flex;flex-direction:column;justify-content:flex-end}
   #r2p-sheet .r2p-sh-fundo{position:absolute;inset:0;background:rgba(14,17,22,.45);opacity:0;transition:opacity .2s}
-  #r2p-sheet .r2p-sh{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;padding:8px 10px calc(14px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .22s ease-out;max-height:85vh;overflow:auto}
+  #r2p-sheet .r2p-sh{position:relative;flex:0 0 auto;background:#fff;border-radius:18px 18px 0 0;padding:8px 10px calc(14px + env(safe-area-inset-bottom));max-height:calc(100% - 48px);overflow-y:auto;-webkit-overflow-scrolling:touch;animation:r2pShSobe .2s ease-out}
+  @keyframes r2pShSobe{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
   #r2p-sheet.on .r2p-sh-fundo{opacity:1}
-  #r2p-sheet.on .r2p-sh{transform:none}
+  
   .r2p-sh-alca{width:40px;height:4px;border-radius:2px;background:#D5DCE5;margin:4px auto 10px}
   .r2p-sh button{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:11px 10px;border-radius:10px;text-align:left;cursor:pointer;font-family:Inter,sans-serif}
   .r2p-sh button.on,.r2p-sh button:active{background:#EEF1F6}
@@ -6405,9 +6880,11 @@ function r2pLerSessao(){
 }
 
 function r2PortalInit(){
-  // dentro do app Prumo com um hotel escolhido: abre direto o sistema do hotel (sem a barra da regional nem o Dashboard)
+  // dentro do app Prumo com um hotel escolhido: abre direto o sistema do hotel (sem a barra da regional nem o Prumo Controle)
   try{
     var hs=(location.hash||'').replace('#','');
+    // app Prumo: sem hotel no endereco = entrou com o codigo da rede (Prumo Controle); com hotel = codigo de um hotel
+    if(window.PrumoApp&&window.top===window){ try{ if(!hs) localStorage.setItem('r2_app_rede','1'); else localStorage.removeItem('r2_app_rede'); }catch(e){} }
     if(window.PrumoApp&&window.top===window&&hs&&R2_HOTEIS.some(function(h){return h.slug===hs;})){
       location.replace('./index.html?hotel='+encodeURIComponent(hs)); // sem a moldura do endereco proprio: o app ja e a moldura
       return;
@@ -6429,6 +6906,7 @@ function r2pIr(v, semHistorico){
   document.getElementById('r2p-homev').style.display = v==='home'?'block':'none';
   document.getElementById('r2p-dashv').style.display = v==='dashboard'?'block':'none';
   var fr=document.getElementById('r2p-frame'), ifr=document.getElementById('r2p-if');
+  if(hotel&&window.PrumoApp&&window.top===window){ location.href='./index.html?hotel='+encodeURIComponent(hotel.slug); return; }
   if(hotel){
     var alvo=location.pathname+'?hotel='+encodeURIComponent(hotel.slug);
     if(ifr.getAttribute('data-hotel')!==hotel.slug){ try{ifr.contentWindow.location.replace(alvo);}catch(e){ifr.src=alvo;} ifr.setAttribute('data-hotel',hotel.slug); }
@@ -6450,7 +6928,7 @@ function r2pIr(v, semHistorico){
 function r2pRenderNav(hotel){
   var nav=document.getElementById('r2p-nav');
   if(R2P.view==='home'){nav.innerHTML='';return;}
-  var nome=hotel?hotel.nome:'Dashboard do Grupo';
+  var nome=hotel?hotel.nome:'Prumo Controle';
   nav.innerHTML='<button class="r2p-voltar" onclick="r2pIr(\'home\')" title="Voltar ao menu de hotéis">'+
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>VOLTAR</button>'+
     '<span class="r2p-atual">'+r2pEsc(nome)+'</span>'+
@@ -6474,7 +6952,7 @@ function r2pLoginModal(){
     '<div class="r2p-modal" onclick="if(event.target===this)r2pFecharModal()"><div class="box">'+
       '<div style="text-align:center;margin-bottom:20px">'+
         '<div class="r2p-mark" style="margin:0 auto 10px;width:52px;height:52px;background:#0E1116;color:#B8F0D6">'+R2P_ICO.lock.replace(/^/,'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">')+'</svg></div>'+
-        '<div style="font-size:17px;font-weight:700;color:#0E1116">Gerente de Manutenção</div>'+
+        '<div style="font-size:17px;font-weight:700;color:#0E1116">Painel da rede</div>'+
         '<div style="font-size:13px;color:#4A5568;margin-top:3px">Acesso único a todos os hotéis da R2</div>'+
       '</div>'+
       '<label>Login</label><input id="r2p-lg" autocomplete="username">'+
@@ -6584,6 +7062,8 @@ async function r2pCarregar(){
     R2P.dados={chamados:res[0],ativs:res[1],gastos:res[2],lancs:res[3],cfg:res[4],usuarios:res[5],pontos:res[6],prev:res[7]||[],ini:ini,fim:fim,em:new Date()};
     try{ R2P.uso=await r2pRpc('r2_uso_banco',{}); }catch(e){ R2P.uso={erro:e.message}; }
     try{ R2P.usoFotos=await r2pRpc('r2_uso_fotos',{}); }catch(e){ R2P.usoFotos=null; }
+    try{ R2P.usoAreas=await r2pRpc('r2_uso_areas',{}); }catch(e){ R2P.usoAreas=null; }
+    try{ var ig=await r2pGet('r2_rede_config?select=valor&chave=eq.palavras_ignoradas'); R2P.ignorar=(ig&&ig[0])?JSON.parse(ig[0].valor):[]; }catch(e){ R2P.ignorar=R2P.ignorar||[]; }
   }catch(e){R2P.erro=e.message;}
   R2P.carregando=false;
   if(R2P.view==='dashboard') r2pRenderDash();
@@ -6721,6 +7201,7 @@ function r2pPalavras(chs){
       if(w.length<3||/^\d+$/.test(w))return;
       var k=w.normalize('NFD').replace(/[̀-ͯ]/g,'');
       if(R2P_STOP.indexOf(w)>=0||R2P_STOP.indexOf(k)>=0)return;
+      if(r2pIgnorada(k))return;
       cont[k]=(cont[k]||0)+1; forma[k]=forma[k]||{}; forma[k][w]=(forma[k][w]||0)+1;
     });
   });
@@ -6758,7 +7239,7 @@ function r2pMais(){
   ].map(function(a){return '<button onclick="r2pMaisFechar();r2pSetAba(\''+a[0]+'\');window.scrollTo(0,0)"'+(R2P.aba===a[0]?' class="on"':'')+'><i class="ti '+a[1]+'"></i><div><b>'+a[2]+'</b><span>'+a[3]+'</span></div></button>';}).join('')+
   '<div class="r2p-sh-sep"></div>'+
   [['r2pHoteisGerir()','ti-building-plus','Hotéis','Adicionar, editar ou excluir'],
-   ['r2pAcessos()','ti-key','Acessos','Quem entra no Dashboard'],
+   ['r2pAcessos()','ti-key','Acessos','Quem entra no Prumo Controle'],
    ['r2pPDF()','ti-file-type-pdf','Baixar PDF da tela','Imprime a aba aberta'],
    ['r2pInstalar()','ti-device-mobile-down','Instalar no celular','Ícone na tela inicial'],
    ['r2pSair()','ti-logout','Sair','Encerrar a sessão']
@@ -6766,7 +7247,9 @@ function r2pMais(){
   var d=document.createElement('div'); d.id='r2p-sheet';
   d.innerHTML='<div class="r2p-sh-fundo" onclick="r2pMaisFechar()"></div><div class="r2p-sh"><div class="r2p-sh-alca"></div>'+it+'</div>';
   document.body.appendChild(d);
-  requestAnimationFrame(function(){ d.classList.add('on'); });
+  d.classList.add('on');
+  // celular/app: limita a altura pela janela real (no app Android o 'vh' pode vir errado)
+  try{ var sh=d.querySelector('.r2p-sh'), alt=window.innerHeight||document.documentElement.clientHeight; if(alt>200) sh.style.maxHeight=(alt-48)+'px'; }catch(e){}
 }
 function r2pMaisFechar(){ var d=document.getElementById('r2p-sheet'); if(d) d.remove(); }
 var R2P_INST=null;
@@ -6775,10 +7258,10 @@ function r2pInstalar(){
   var pai=null; try{ if(window.parent!==window&&/dashboard\.html/.test(window.parent.location.pathname)) pai=window.parent; }catch(e){}
   if(pai&&pai.R2P_INST){ pai.R2P_INST.prompt(); pai.R2P_INST=null; return; }
   var url=new URL('dashboard.html',location.href).href, ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
-  if(pai){ r2pModal('Instalar o Dashboard no celular','<div style="font-size:14px;line-height:1.55">Você já está no endereço do Dashboard. '+(ios?'No <b>Safari</b>, toque em <b>Compartilhar</b> e escolha <b>Adicionar à Tela de Início</b>.':'No <b>Chrome</b>, toque no menu <b>⋮</b> e escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.')+'</div>'); return; }
-  r2pModal('Instalar o Dashboard no celular',
+  if(pai){ r2pModal('Instalar o Prumo Controle no celular','<div style="font-size:14px;line-height:1.55">Você já está no endereço do Prumo Controle. '+(ios?'No <b>Safari</b>, toque em <b>Compartilhar</b> e escolha <b>Adicionar à Tela de Início</b>.':'No <b>Chrome</b>, toque no menu <b>⋮</b> e escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.')+'</div>'); return; }
+  r2pModal('Instalar o Prumo Controle no celular',
     '<div style="font-size:14px;line-height:1.55">'+
-    '<p style="margin:0 0 10px">O Dashboard tem um endereço próprio para virar um ícone na tela inicial, com o nome <b>Dashboard</b>:</p>'+
+    '<p style="margin:0 0 10px">O Prumo Controle tem um endereço próprio para virar um ícone na tela inicial, com o nome <b>Prumo Controle</b>:</p>'+
     '<div style="background:#F4F5F7;border:1px solid #D5DCE5;border-radius:8px;padding:9px 11px;font-size:13px;word-break:break-all;margin-bottom:12px">'+r2pEsc(url)+'</div>'+
     '<ol style="margin:0 0 14px 18px;padding:0">'+
     (ios?'<li>Abra o endereço no <b>Safari</b>.</li><li>Toque em <b>Compartilhar</b> (quadrado com seta).</li><li>Escolha <b>Adicionar à Tela de Início</b>.</li>'
@@ -6805,7 +7288,7 @@ function r2pRenderDash(){
   var bnav='<nav class="r2p-bnav r2p-noprint">'+[['geral','Visão geral','ti-layout-dashboard'],['ranking','Ranking','ti-trophy'],['graficos','Gráficos','ti-chart-bar']].map(function(a){
       return '<button class="'+(R2P.aba===a[0]?'on':'')+'" onclick="r2pSetAba(\''+a[0]+'\');window.scrollTo(0,0)"><i class="ti '+a[2]+'"></i><span>'+a[1]+'</span></button>';}).join('')+
     '<button class="'+(maisAbas[R2P.aba]?'on':'')+'" onclick="r2pMais()"><i class="ti ti-dots"></i><span>Mais</span></button></nav>';
-  var titulo='<div class="r2p-h"><h2><i class="ti ti-layout-dashboard"></i> Dashboard do Grupo Vale Verde</h2><small>'+r2pEsc((R2P.f.hotel?r2pHotelNome(R2P.f.hotel):'Todos os hotéis')+' · '+r2pPerNome())+'</small></div>';
+  var titulo='<div class="r2p-h"><h2><i class="ti ti-layout-dashboard"></i> Prumo Controle · Grupo Vale Verde</h2><small>'+r2pEsc((R2P.f.hotel?r2pHotelNome(R2P.f.hotel):'Todos os hotéis')+' · '+r2pPerNome())+'</small></div>';
   var cab='<div class="r2p-printhead">Manutenção · Grupo Vale Verde — '+r2pEsc((R2P.f.hotel?r2pHotelNome(R2P.f.hotel):'Todos os hotéis')+' · '+r2pPerNome())+' — gerado em '+new Date().toLocaleString('pt-BR')+'</div>';
   if(R2P.erro){ el.innerHTML=cab+titulo+filtros+'<div class="r2p-card" style="border-color:#c0392b"><h3 style="color:#c0392b"><i class="ti ti-alert-triangle"></i> Não foi possível carregar</h3><div style="font-size:13px;color:#4A5568">'+r2pEsc(R2P.erro)+'</div></div>'+bnav; return; }
   if(!R2P.dados){ el.innerHTML=cab+titulo+filtros+abasH+'<div class="r2p-card"><div class="r2p-empty">Carregando indicadores...</div></div>'+bnav; return; }
@@ -6891,8 +7374,33 @@ function r2pSecPalavras(){
   var chs=r2pChSel();
   return '<div class="r2p-card"><h3><i class="ti ti-temperature"></i> Termômetro de palavras dos chamados</h3>'+
     '<div style="font-size:12px;color:#4A5568;margin-bottom:10px">Palavras mais usadas no título e na descrição dos chamados abertos no período ('+r2pEsc(r2pPerNome().toLowerCase())+'). Palavras comuns como "de", "para", "apto" são ignoradas.</div>'+
-    r2pTermometro(r2pPalavras(chs))+'</div>';
+    r2pTermometro(r2pPalavras(chs))+'</div>'+r2pCardIgnoradas();
 }
+function r2pSemAcento(w){ return String(w||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim(); }
+function r2pIgnorada(k){ var L=R2P.ignorar||[]; for(var i=0;i<L.length;i++){ if(r2pSemAcento(L[i])===k) return true; } return false; }
+function r2pCardIgnoradas(){
+  var L=(R2P.ignorar||[]).slice().sort(function(a,b){return a.localeCompare(b);});
+  return '<div class="r2p-card r2p-noprint"><h3><i class="ti ti-filter-off"></i> Palavras ignoradas</h3>'+
+    '<div style="font-size:12px;color:#4A5568;margin-bottom:10px">Palavras que não ajudam a entender os problemas (ex.: hóspede, água). Elas somem do termômetro para todos os hotéis. Acentos e maiúsculas não importam.</div>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><input id="r2p-ign" placeholder="Digite uma ou mais palavras, separadas por vírgula" style="flex:1;min-width:220px;padding:9px 11px;border:1px solid #d5ddd7;border-radius:8px" onkeydown="if(event.key===\'Enter\')r2pIgnAdd()">'+
+    '<button class="r2p-btn" onclick="r2pIgnAdd()"><i class="ti ti-plus"></i> Ignorar</button></div>'+
+    (L.length?'<div class="r2p-chips">'+L.map(function(w){return '<span class="r2p-chip">'+r2pEsc(w)+'<button title="Voltar a contar" onclick="r2pIgnDel(\''+r2pEsc(w).replace(/'/g,"\\'")+'\')">&times;</button></span>';}).join('')+'</div>'
+      :'<div style="font-size:13px;color:#4A5568">Nenhuma palavra ignorada ainda.</div>')+
+    '<div id="r2p-ign-msg" style="font-size:12px;margin-top:8px"></div></div>';
+}
+async function r2pIgnSalvar(lista){
+  var m=document.getElementById('r2p-ign-msg');
+  try{ await r2pRpc('r2_rede_config_salvar',{p_chave:'palavras_ignoradas',p_valor:JSON.stringify(lista)}); R2P.ignorar=lista; r2pRenderDash(); }
+  catch(e){ if(m){ m.style.color='#c0392b'; m.textContent='Não foi possível salvar: '+e.message; } }
+}
+function r2pIgnAdd(){
+  var el=document.getElementById('r2p-ign'); if(!el) return;
+  var L=(R2P.ignorar||[]).slice(), novos=el.value.split(/[,;\n]+/).map(function(w){return w.trim().toLowerCase();}).filter(function(w){return w.length>=2;});
+  novos.forEach(function(w){ if(!L.some(function(x){return r2pSemAcento(x)===r2pSemAcento(w);})) L.push(w); });
+  if(L.length===(R2P.ignorar||[]).length){ el.value=''; return; }
+  r2pIgnSalvar(L);
+}
+function r2pIgnDel(w){ r2pIgnSalvar((R2P.ignorar||[]).filter(function(x){return x!==w;})); }
 
 function r2pSecGraficos(){
   var chs=r2pChSel(), por=r2pResumo(), Hs=r2pHoteisSel();
@@ -7100,7 +7608,7 @@ async function r2pAparExcluir(i){
 function r2pSecBanco(){
   var d=new Date(); d.setFullYear(d.getFullYear()-1);
   var def=d.toISOString().slice(0,10);
-  return r2pCardBanco()+
+  return r2pCardBanco()+r2pCardBackup()+
   '<div class="r2p-card r2p-noprint"><h3><i class="ti ti-trash"></i> Limpeza de dados antigos</h3>'+
     '<div style="font-size:13px;color:#4A5568;margin-bottom:12px">Apaga registros antigos para liberar espaço. Apartamentos, áreas, usuários, equipe e configurações nunca são apagados por aqui. <b style="color:#c0392b">A exclusão é definitiva: o plano grátis não tem backup.</b></div>'+
     '<div class="r2p-limp">'+
@@ -7156,7 +7664,7 @@ async function r2pLimparExec(tipo,hotel,ate,n){
 function r2pPDF(){
   if(!R2P.dados){alert('Aguarde carregar os dados.');return;}
   var t=document.title;
-  document.title='Dashboard - '+(R2P.f.hotel?r2pHotelNome(R2P.f.hotel):'Todos os hoteis')+' - '+r2pPerNome()+' - '+new Date().toISOString().slice(0,10);
+  document.title='Prumo Controle - '+(R2P.f.hotel?r2pHotelNome(R2P.f.hotel):'Todos os hoteis')+' - '+r2pPerNome()+' - '+new Date().toISOString().slice(0,10);
   document.body.classList.add('r2p-imprimindo');
   setTimeout(function(){ window.print(); setTimeout(function(){document.body.classList.remove('r2p-imprimindo');document.title=t;},500); },100);
 }
@@ -7413,15 +7921,15 @@ function r2pRelPDF(){
 
 
 
-/* ---------- Tela de login do Dashboard ---------- */
+/* ---------- Tela de login do Prumo Controle ---------- */
 function r2pRenderLoginDash(){
   document.getElementById('r2p-dash').innerHTML=
     '<div style="min-height:calc(100vh - 160px);display:flex;align-items:center;justify-content:center">'+
     '<div class="r2p-card" style="width:100%;max-width:400px;padding:30px 28px;margin:0">'+
       '<div style="text-align:center;margin-bottom:22px">'+
         '<div class="r2p-mark" style="margin:0 auto 12px;width:56px;height:56px;background:#0E1116;color:#B8F0D6"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+R2P_ICO.dash+'</svg></div>'+
-        '<div style="font-size:19px;font-weight:700;color:#0E1116">Dashboard do Grupo Vale Verde</div>'+
-        '<div style="font-size:13px;color:#4A5568;margin-top:4px">Acesso exclusivo do Gerente de Manutenção</div>'+
+        '<div style="font-size:19px;font-weight:700;color:#0E1116">Prumo Controle · Grupo Vale Verde</div>'+
+        '<div style="font-size:13px;color:#4A5568;margin-top:4px">Acesso exclusivo do Painel da rede</div>'+
       '</div>'+
       '<div class="r2p-form">'+
       '<label>Login</label><input id="r2p-lg" autocomplete="username" onkeydown="if(event.key===\'Enter\')document.getElementById(\'r2p-pw\').focus()">'+
@@ -7434,7 +7942,7 @@ function r2pRenderLoginDash(){
   setTimeout(function(){var i=document.getElementById('r2p-lg');if(i)i.focus();},50);
 }
 
-/* ---------- Gestao de acessos do Dashboard ---------- */
+/* ---------- Gestao de acessos do Prumo Controle ---------- */
 async function r2pRpc(fn,args){
   var r=await fetch(SUPA_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'Content-Type':'application/json','x-r2-sessao':r2pTk()},body:JSON.stringify(args)});
   var t=await r.text(); var j=null; try{j=t?JSON.parse(t):null;}catch(e){}
@@ -7448,7 +7956,7 @@ function r2pModal(tit,corpo){
 }
 function r2pAcessos(){
   if(!R2P.senhaMem){
-    r2pModal('Confirme sua senha','<div style="font-size:13px;color:#4A5568;margin-bottom:12px">Para gerenciar os acessos do Dashboard, confirme a senha de <b>'+r2pEsc(R2P.sessao.login)+'</b>.</div>'+
+    r2pModal('Confirme sua senha','<div style="font-size:13px;color:#4A5568;margin-bottom:12px">Para gerenciar os acessos do Prumo Controle, confirme a senha de <b>'+r2pEsc(R2P.sessao.login)+'</b>.</div>'+
       '<label>Senha</label><input id="r2p-cf" type="password" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')r2pConfirmarSenha()">'+
       '<div class="r2p-err" id="r2p-cfer"></div><button class="r2p-btn" style="width:100%;justify-content:center;padding:11px" onclick="r2pConfirmarSenha()">Continuar</button>');
     setTimeout(function(){var i=document.getElementById('r2p-cf');if(i)i.focus();},50);
@@ -7464,11 +7972,11 @@ async function r2pConfirmarSenha(){
 async function r2pListarAcessos(msg){
   var lista=[];
   try{ lista=await r2pRpc('r2_portal_contas_listar',{p_login:R2P.sessao.login,p_senha:R2P.senhaMem})||[]; }
-  catch(e){ R2P.senhaMem=null; if(/negado/.test(e.message)){ r2pAcessos(); return; } r2pModal('Acessos do Dashboard','<div class="r2p-err" style="display:block">'+r2pEsc(e.message)+'</div>'); return; }
+  catch(e){ R2P.senhaMem=null; if(/negado/.test(e.message)){ r2pAcessos(); return; } r2pModal('Acessos do Prumo Controle','<div class="r2p-err" style="display:block">'+r2pEsc(e.message)+'</div>'); return; }
   R2P.contas=lista;
-  r2pModal('Acessos do Dashboard',
+  r2pModal('Acessos do Prumo Controle',
     (msg?'<div style="background:#E3E9F2;color:#161E2E;border-radius:8px;padding:9px 12px;font-size:13px;margin-bottom:12px">'+r2pEsc(msg)+'</div>':'')+
-    '<div style="font-size:13px;color:#4A5568;margin-bottom:12px">Contas que entram no Dashboard e acessam todos os hotéis como administrador.</div>'+
+    '<div style="font-size:13px;color:#4A5568;margin-bottom:12px">Contas que entram no Prumo Controle e acessam todos os hotéis como administrador.</div>'+
     '<table class="r2p-tbl"><thead><tr><th>Login</th><th>Nome</th><th>Situação</th><th></th></tr></thead><tbody>'+
     lista.map(function(c,i){
       var eu=String(c.login).toUpperCase()===String(R2P.sessao.login).toUpperCase();
@@ -7501,7 +8009,7 @@ function r2pFormConta(i){
   var eu=c&&String(c.login).toUpperCase()===String(R2P.sessao.login).toUpperCase();
   r2pModal(c?'Editar acesso':'Novo acesso',
     '<label>Login</label><input id="r2p-cl" value="'+r2pEsc(c?c.login:'')+'" '+(c?'disabled style="background:#F2F4F8"':'')+' autocomplete="off">'+
-    '<label>Nome</label><input id="r2p-cn" value="'+r2pEsc(c?(c.nome||''):'')+'" placeholder="Ex: Gerente de Manutenção">'+
+    '<label>Nome</label><input id="r2p-cn" value="'+r2pEsc(c?(c.nome||''):'')+'" placeholder="Ex: Painel da rede">'+
     '<label>'+(c?'Nova senha':'Senha')+'</label><input id="r2p-cs" type="password" autocomplete="new-password" placeholder="'+(c?'Deixe em branco para manter a atual':'Defina a senha')+'">'+
     '<label>Confirmar senha</label><input id="r2p-cs2" type="password" autocomplete="new-password">'+
     (eu?'':'<label style="display:flex;align-items:center;gap:8px;margin-bottom:14px"><input id="r2p-ca" type="checkbox" style="width:auto;margin:0" '+(!c||c.ativo?'checked':'')+'> Acesso ativo</label>')+
@@ -7529,7 +8037,7 @@ async function r2pSalvarConta(i){
 }
 async function r2pExcluirConta(i){
   var c=R2P.contas[i];
-  r2pModal('Excluir acesso','<div style="font-size:14px;margin-bottom:16px">Excluir o acesso <b>'+r2pEsc(c.login)+'</b> do Dashboard? Essa pessoa não conseguirá mais entrar.</div>'+
+  r2pModal('Excluir acesso','<div style="font-size:14px;margin-bottom:16px">Excluir o acesso <b>'+r2pEsc(c.login)+'</b> do Prumo Controle? Essa pessoa não conseguirá mais entrar.</div>'+
     '<div class="r2p-err" id="r2p-xer"></div>'+
     '<div style="display:flex;gap:8px"><button class="r2p-btn" style="background:#EEF2F6;color:#161E2E" onclick="r2pListarAcessos()">Cancelar</button>'+
     '<button class="r2p-btn" style="background:#c0392b" onclick="r2pConfirmaExcluir('+i+')">Excluir</button></div>');
@@ -7543,6 +8051,74 @@ async function r2pConfirmaExcluir(i){
 /* ---------- Controle de memoria do Supabase ---------- */
 function r2pMB(b){ var mb=(Number(b)||0)/1048576; return mb<10?mb.toFixed(2).replace('.',','):mb.toFixed(1).replace('.',','); }
 function r2pTam(b){ b=Number(b)||0; if(b<1048576){ var kb=b/1024; return (kb<10?kb.toFixed(1):Math.round(kb)).toString().replace('.',',')+' KB'; } return r2pMB(b)+' MB'; }
+function r2pAreasHtml(barra,tot){
+  var u=R2P.usoAreas;
+  if(!u||!u.areas) return '<div class="r2p-empty">Carregando...</div>';
+  var L=u.areas.map(function(a){return {rot:a.area,b:Number(a.bytes)||0};});
+  L.push({rot:'Estrutura do Supabase (fixa)',b:Number(u.sistema_bytes)||0,sis:true});
+  L.sort(function(a,b){return b.b-a.b;});
+  var max=Math.max.apply(null,L.map(function(x){return x.b;}).concat([1]));
+  return L.map(function(x){var pc=tot?(x.b*100/tot):0;
+    return barra(r2pEsc(x.rot),x.b,max,r2pTam(x.b)+' <span style="font-weight:400;color:#4A5568">· '+pc.toFixed(pc<10?1:0).replace('.',',')+'%</span>',x.sis?'#9AA5A0':'#161E2E');}).join('');
+}
+function r2pPrevisaoHtml(tot,lim){
+  var u=R2P.usoAreas, H=(u&&u.historico)||[];
+  var txt;
+  if(H.length<7){ txt='Previsão de crescimento: o sistema começou a medir agora; em alguns dias aparece quando o banco chegaria a 80%.'; }
+  else{
+    var a=H[0], b=H[H.length-1], dias=Math.max(1,(new Date(b.dia)-new Date(a.dia))/86400000), porDia=(Number(b.bytes)-Number(a.bytes))/dias;
+    var alvo=lim*0.8, falta=alvo-tot;
+    if(porDia<=1024) txt='Previsão de crescimento: o banco ficou estável nos últimos '+Math.round(dias)+' dias.';
+    else if(falta<=0) txt='O banco já passou de 80% do limite.';
+    else { var d=falta/porDia, anos=d/365;
+      txt='Previsão de crescimento: cerca de '+r2pTam(porDia*30)+' por mês. No ritmo atual, chega a 80% do limite '+(anos>=2?'em uns '+Math.round(anos)+' anos':anos>=1?'em pouco mais de 1 ano':'em uns '+Math.max(1,Math.round(d/30))+' meses')+'.'; }
+  }
+  return '<div style="margin-top:12px;background:#F2F4F8;border-radius:8px;padding:9px 12px;font-size:13px;color:#161E2E"><i class="ti ti-trending-up"></i> '+txt+'</div>';
+}
+function r2pCardBackup(){
+  var B=R2P.backup||{};
+  var cab='<h3><i class="ti ti-archive"></i> Backup anual por hotel</h3>'+
+    '<div style="font-size:13px;color:#4A5568;margin-bottom:12px">Todo 1º de janeiro o sistema guarda uma cópia completa de cada hotel no armazenamento de arquivos do Supabase (1 GB grátis), separada por ano. Senhas não entram. Use "Gerar agora" para criar ou atualizar a cópia do ano atual.</div>';
+  if(!B.lista&&!B.carregando&&!B.erro){ r2pBackupListar(); }
+  var corpo;
+  if(B.erro) corpo='<div class="r2p-err" style="display:block">'+r2pEsc(B.erro)+'</div>';
+  else if(!B.lista) corpo='<div class="r2p-empty">Carregando...</div>';
+  else if(!B.lista.length) corpo='<div class="r2p-empty">Nenhum backup ainda.</div>';
+  else{
+    var anos={}; B.lista.forEach(function(a){var y=a.caminho.split('/')[0];(anos[y]=anos[y]||[]).push(a);});
+    corpo=Object.keys(anos).sort().reverse().map(function(y){
+      return '<div style="margin-bottom:10px"><div style="font-size:12px;font-weight:700;color:#4A5568;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">'+y+'</div>'+
+        anos[y].map(function(a){var slug=a.caminho.split('/')[1].replace('.json.gz','');
+          return '<div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #EEF2F6;font-size:13px"><span style="flex:1">'+r2pEsc(r2pHotelNome(slug))+'</span>'+
+            '<span style="color:#4A5568">'+r2pTam(a.bytes)+' · '+new Date(a.em).toLocaleDateString('pt-BR')+'</span>'+
+            '<button class="r2p-btn sm r2p-btn-out" onclick="r2pBackupBaixar(\''+a.caminho+'\')"><i class="ti ti-download"></i> Baixar</button></div>';}).join('')+'</div>';
+    }).join('');
+  }
+  return '<div class="r2p-card r2p-noprint">'+cab+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="r2p-btn" '+(B.gerando?'disabled':'')+' onclick="r2pBackupGerar()"><i class="ti ti-player-play"></i> '+(B.gerando?'Gerando...':'Gerar agora ('+new Date().getFullYear()+')')+'</button>'+
+    (B.msg?'<span style="font-size:13px;align-self:center;color:#2F5BE0">'+r2pEsc(B.msg)+'</span>':'')+'</div>'+corpo+'</div>';
+}
+async function r2pBackupApi(corpo){
+  var r=await fetch(SUPA_URL+'/functions/v1/r2-backup',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'x-r2-sessao':r2pTk()},body:JSON.stringify(corpo)});
+  var j=await r.json().catch(function(){return {};}); if(!r.ok||!j.ok) throw new Error(j.erro||('erro '+r.status)); return j;
+}
+async function r2pBackupListar(){
+  R2P.backup=R2P.backup||{}; R2P.backup.carregando=true;
+  try{ var j=await r2pBackupApi({acao:'listar'}); R2P.backup.lista=j.arquivos||[]; R2P.backup.erro=''; }
+  catch(e){ R2P.backup.erro='Não foi possível listar os backups: '+e.message; }
+  R2P.backup.carregando=false; if(R2P.view==='dashboard'&&R2P.aba==='banco') r2pRenderDash();
+}
+async function r2pBackupGerar(){
+  R2P.backup=R2P.backup||{}; R2P.backup.gerando=true; R2P.backup.msg=''; r2pRenderDash();
+  try{ var j=await r2pBackupApi({acao:'gerar',hotel:R2P.f.hotel||null}); var tot=(j.arquivos||[]).reduce(function(s,a){return s+a.bytes;},0);
+    R2P.backup.msg='Pronto: '+(j.arquivos||[]).length+' hotel(is), '+r2pTam(tot)+'.'; R2P.backup.lista=null; }
+  catch(e){ R2P.backup.msg=''; R2P.backup.erro='Falha ao gerar: '+e.message; }
+  R2P.backup.gerando=false; r2pRenderDash();
+}
+async function r2pBackupBaixar(caminho){
+  try{ var j=await r2pBackupApi({acao:'baixar',caminho:caminho}); window.open(j.url,'_blank'); }
+  catch(e){ alert('Não foi possível baixar: '+e.message); }
+}
 function r2pCardBanco(){
   var u=R2P.uso;
   var cab='<h3><i class="ti ti-database"></i> Uso do banco de dados (Supabase)</h3>';
@@ -7554,7 +8130,7 @@ function r2pCardBanco(){
   var alerta=pct>=90?'<div style="margin-top:12px;background:#fde2e1;border:1px solid #c0392b;color:#c0392b;border-radius:8px;padding:9px 12px;font-size:13px"><b>Atenção:</b> o banco passou de 90% do limite grátis. Planeje limpar registros antigos ou mudar de plano.</div>':
     pct>=80?'<div style="margin-top:12px;background:#FFF1DB;border:1px solid #e6a100;color:#9a5b00;border-radius:8px;padding:9px 12px;font-size:13px">O banco passou de 80% do limite grátis. Fique de olho.</div>':'';
   var dados=(u.tabelas||[]).reduce(function(s,t){return s+(Number(t.bytes)||0);},0);
-  var nomeT={r2_chamados:'Chamados',r2_registros_atividades:'Atividades',r2_pontos:'Pontos (ranking)',r2_checklist:'Checklist',r2_checklist_itens:'Itens de checklist',r2_config:'Configurações',r2_usuarios:'Usuários',r2_equipe:'Equipe',r2_lembretes:'Lembretes',r2_compras:'Compras',r2_treinamentos:'Treinamentos',r2_quiz_perguntas:'Quiz (perguntas)',r2_quiz_respostas:'Quiz (respostas)',r2_gastos:'Orçamentos',r2_lancamentos_gastos:'Lançamentos de gastos',r2_projetos:'Projetos',r2_projetos_aptos:'Projetos por apto',r2_hoteis:'Hotéis',r2_portal_contas:'Acessos do Dashboard'};
+  var nomeT={r2_chamados:'Chamados',r2_registros_atividades:'Atividades',r2_pontos:'Pontos (ranking)',r2_checklist:'Checklist',r2_checklist_itens:'Itens de checklist',r2_config:'Configurações',r2_usuarios:'Usuários',r2_equipe:'Equipe',r2_lembretes:'Lembretes',r2_compras:'Compras',r2_treinamentos:'Treinamentos',r2_quiz_perguntas:'Quiz (perguntas)',r2_quiz_respostas:'Quiz (respostas)',r2_gastos:'Orçamentos',r2_lancamentos_gastos:'Lançamentos de gastos',r2_projetos:'Projetos',r2_projetos_aptos:'Projetos por apto',r2_hoteis:'Hotéis',r2_portal_contas:'Acessos do Prumo Controle'};
   var tabs=(u.tabelas||[]).slice(0,8);
   var maxT=Math.max.apply(null,tabs.map(function(t){return Number(t.bytes)||0;}).concat([1]));
   var nomeH={};R2_HOTEIS.forEach(function(x){nomeH[x.slug]=x.nome.replace('Vale Verde ','');});
@@ -7578,10 +8154,11 @@ function r2pCardBanco(){
     '<div class="r2p-two" style="margin-top:16px">'+
       '<div><div style="font-size:12px;font-weight:700;color:#4A5568;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">Por hotel</div>'+
         R2_HOTEIS.map(function(x){var o=hot[x.slug]||{bytes:0,linhas:0};return barra(r2pEsc(nomeH[x.slug]),Number(o.bytes)||0,maxH,r2pTam(o.bytes)+' <span style="font-weight:400;color:#4A5568">· '+(Number(o.linhas)||0)+' reg.</span>');}).join('')+'</div>'+
-      '<div><div style="font-size:12px;font-weight:700;color:#4A5568;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">Maiores tabelas</div>'+
-        tabs.map(function(t){return barra(r2pEsc(nomeT[t.tabela]||t.tabela),Number(t.bytes)||0,maxT,r2pTam(t.bytes),'#161E2E');}).join('')+'</div>'+
+      '<div><div style="font-size:12px;font-weight:700;color:#4A5568;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">Memória por área</div>'+
+        r2pAreasHtml(barra,tot)+'</div>'+
     '</div>'+
-    '<div style="font-size:11px;color:#4A5568;margin-top:10px">Plano grátis do Supabase: 500 MB de banco. O projeto pausa após 7 dias sem uso e não tem backup automático.</div>'+
+    r2pPrevisaoHtml(tot,lim)+
+    '<div style="font-size:11px;color:#4A5568;margin-top:10px">Plano grátis do Supabase: 500 MB de banco. Proteção: cópia diária dos últimos 7 dias + uma por semana do último mês, auditoria de 60 dias e backup anual por hotel (abaixo).</div>'+
   '</div>';
 }
 
@@ -7613,11 +8190,11 @@ function r2pHoteisLista(msg){
   }
   r2pModal('Hotéis do Grupo',
     (msg?'<div class="r2p-ok" style="margin:0 0 12px">'+msg+'</div>':'')+
-    '<div style="font-size:13px;color:#4A5568;margin-bottom:12px">Todos os hotéis usam o mesmo banco. Ao adicionar um hotel, ele ganha na hora o sistema de manutenção limpo, o usuário <b>ADM</b> com a senha que você definir e passa a aparecer no menu e no Dashboard.</div>'+
+    '<div style="font-size:13px;color:#4A5568;margin-bottom:12px">Todos os hotéis usam o mesmo banco. Ao adicionar um hotel, ele ganha na hora o sistema de manutenção limpo, o usuário <b>ADM</b> com a senha que você definir e passa a aparecer no menu e no Prumo Controle.</div>'+
     '<div style="max-height:40vh;overflow:auto"><table class="r2p-tbl"><thead><tr><th>Hotel</th><th>Endereço</th><th>Situação</th><th></th></tr></thead><tbody>'+
     vivos.map(linha).join('')+'</tbody></table></div>'+
     (lix.length?'<div class="r2p-lix"><div class="r2p-lix-t"><i class="ti ti-trash"></i> Lixeira ('+lix.length+')</div>'+
-      '<div style="font-size:12px;color:#4A5568;margin-bottom:8px">Hotéis na lixeira saem do menu e do Dashboard, mas nenhum dado foi apagado. Restaurar devolve tudo como estava.</div>'+
+      '<div style="font-size:12px;color:#4A5568;margin-bottom:8px">Hotéis na lixeira saem do menu e do Prumo Controle, mas nenhum dado foi apagado. Restaurar devolve tudo como estava.</div>'+
       '<table class="r2p-tbl"><tbody>'+lix.map(linhaLix).join('')+'</tbody></table></div>':'')+
     '<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="r2p-btn" onclick="r2pHotelForm(-1)"><i class="ti ti-building-plus"></i> Adicionar hotel</button>'+
     '<button class="r2p-btn r2p-btn-out" onclick="r2pHotelBackups()"><i class="ti ti-database-export"></i> Cópias de segurança</button></div>');
@@ -7648,14 +8225,14 @@ async function r2pHotelExcluir(i){
   var tot=0, itens=Object.keys(res).map(function(k){tot+=res[k];return '<li><span>'+r2pEsc(R2P_TAB_NOME[k]||k)+'</span><b>'+res[k]+'</b></li>';}).join('');
   var aviso=def?
     '<div class="r2p-alerta forte"><i class="ti ti-alert-octagon"></i><div><b>Exclusão definitiva.</b> Os '+tot+' registros abaixo serão apagados do banco e o hotel deixa de existir. Antes de apagar, o sistema baixa uma cópia no seu computador e guarda outra no banco. Só dá para trazer o hotel de volta por essas cópias.</div></div>':
-    '<div class="r2p-alerta"><i class="ti ti-info-circle"></i><div><b>O hotel vai para a lixeira.</b> Ele sai do menu, do Dashboard e o site dele para de abrir para a equipe. Nenhum registro é apagado e dá para restaurar a qualquer momento. Uma cópia de segurança é baixada no seu computador e outra fica no banco.</div></div>';
+    '<div class="r2p-alerta"><i class="ti ti-info-circle"></i><div><b>O hotel vai para a lixeira.</b> Ele sai do menu, do Prumo Controle e o site dele para de abrir para a equipe. Nenhum registro é apagado e dá para restaurar a qualquer momento. Uma cópia de segurança é baixada no seu computador e outra fica no banco.</div></div>';
   r2pModal(def?'Excluir de vez: '+r2pEsc(h.nome):'Excluir '+r2pEsc(h.nome),
     aviso+
     '<div style="font-size:12px;font-weight:700;color:#4A5568;text-transform:uppercase;letter-spacing:.5px;margin:14px 0 6px">O que existe nesse hotel</div>'+
     (itens?'<ul class="r2p-cont">'+itens+'</ul>':'<div style="font-size:13px;color:#4A5568">Nenhum registro.</div>')+
     '<label style="margin-top:14px">Para confirmar, digite o nome do hotel: <b>'+r2pEsc(h.nome)+'</b></label>'+
     '<input id="r2p-xn" autocomplete="off" oninput="r2pXChecar()" placeholder="'+r2pEsc(h.nome)+'">'+
-    '<label>Sua senha do Dashboard</label><input id="r2p-xs" type="password" autocomplete="current-password" oninput="r2pXChecar()">'+
+    '<label>Sua senha do Prumo Controle</label><input id="r2p-xs" type="password" autocomplete="current-password" oninput="r2pXChecar()">'+
     '<label>Motivo (opcional)</label><input id="r2p-xm" maxlength="200" placeholder="Ex: hotel saiu da regional">'+
     (def?'<label style="display:flex;align-items:flex-start;gap:8px;margin:4px 0 12px;font-weight:400"><input id="r2p-xc" type="checkbox" style="width:auto;margin:3px 0 0" onchange="r2pXChecar()"> Entendo que os dados serão apagados do banco e que a volta só é possível pela cópia de segurança.</label>':'')+
     '<div class="r2p-err" id="r2p-xer"></div>'+
@@ -7759,7 +8336,7 @@ function r2pHotelForm(i){
     '<label>Identificador (usado no endereço e no banco)</label><input id="r2p-hs" value="'+r2pEsc(h?h.slug:'')+'" '+(h?'disabled style="background:#F2F4F8"':'oninput="this.dataset.mexido=1;this.value=r2pSlug(this.value)"')+' placeholder="ex: viale">'+
     (h?'':'<label>Senha do usuário ADM do hotel (mínimo 6 caracteres)</label><input id="r2p-hadm" type="text" autocomplete="off" placeholder="Anote e entregue ao responsável do hotel">')+
     (h?'<div style="font-size:12px;color:#4A5568;margin:-8px 0 12px">O identificador não pode ser alterado depois de criado.</div>':'<div style="font-size:12px;color:#4A5568;margin:-8px 0 12px">Só letras minúsculas, números e hífen. Não dá para mudar depois.</div>')+
-    (h?'<label style="display:flex;align-items:center;gap:8px;margin-bottom:14px"><input id="r2p-ha" type="checkbox" style="width:auto;margin:0" '+(h.ativo!==false?'checked':'')+'> Hotel ativo (desativado some do menu e do Dashboard, mas os dados ficam guardados)</label>':'')+
+    (h?'<label style="display:flex;align-items:center;gap:8px;margin-bottom:14px"><input id="r2p-ha" type="checkbox" style="width:auto;margin:0" '+(h.ativo!==false?'checked':'')+'> Hotel ativo (desativado some do menu e do Prumo Controle, mas os dados ficam guardados)</label>':'')+
     '<div class="r2p-err" id="r2p-her"></div>'+
     '<div style="display:flex;gap:8px"><button class="r2p-btn" style="background:#EEF2F6;color:#161E2E" onclick="r2pHoteisLista()">Cancelar</button>'+
     '<button class="r2p-btn" id="r2p-hbt" onclick="r2pHotelSalvar('+i+')">'+(h?'Salvar':'Criar hotel')+'</button></div>');
@@ -7788,13 +8365,13 @@ function r2pRenderHoteis(){
   var por=(R2P.sessao&&R2P.dados)?r2pResumo():null;
   var html=R2_HOTEIS.map(function(h){
     var p=por&&por[h.slug];
-    var sub=p?((p.abertos+p.andamento)+' em aberto · '+p.concMes+' concluídos'):'Sistema de manutenção';
+    var sub=p?((p.abertos+p.andamento)+' em aberto · '+p.concMes+' concluídos'):'Prumo Hotel';
     var tag=p&&p.urg?'<span class="t-tag urg">'+p.urg+' urgente'+(p.urg>1?'s':'')+'</span>':'';
     return '<button class="r2p-tile" onclick="r2pIr(\''+h.slug+'\')">'+tag+r2pSvg('hotel')+
       '<span class="t-nome">'+r2pEsc(h.nome.replace('Vale Verde ',''))+'</span><span class="t-sub">'+r2pEsc(sub)+'</span></button>';
   }).join('');
   html+='<button class="r2p-tile dash" onclick="r2pIr(\'dashboard\')">'+(R2P.sessao?'':'<span class="t-tag">Restrito</span>')+r2pSvg(R2P.sessao?'dash':'lock')+
-    '<span class="t-nome">Dashboard</span><span class="t-sub">Gerente de Manutenção</span></button>';
+    '<span class="t-nome">Prumo Controle</span><span class="t-sub">Painel da rede</span></button>';
   document.getElementById('r2p-hoteis').innerHTML=html;
 }
 </script>
@@ -7819,502 +8396,358 @@ function r2pRenderHoteis(){
 })();
 </script>
 <script>
-/* =====================================================================
-   ESCALA DE FOLGA 2.0 (Prumo)
-   - regime por colaborador: 6x1 fixa, 6x1 rotativa, 5x2, 12x36, 4x3, personalizado
-   - ausencias por periodo: ferias, atestado, afastamento, licenca, falta, folga compensatoria
-   - ajuste manual dia a dia (so ADM) e troca de folga entre duas pessoas
-   - alertas: cobertura minima por turno, dias seguidos sem folga, domingos sem folga
-   Tudo fica em r2_config, chave "escala" (sem mudar o banco).
-   ===================================================================== */
-var ESC_REGIMES = [
-  ['6x1f', '6x1 · folga fixa'],
-  ['6x1r', '6x1 · folga muda por semana'],
-  ['5x2', '5x2'],
-  ['12x36', '12x36'],
-  ['4x3', '4x3'],
-  ['ciclo', 'Personalizado (ciclo)']
-];
-var ESC_AUS = {
-  FE: { n: 'Férias', cor: '#DCE7FF', tx: '#1E3FA8', pub: true },
-  AT: { n: 'Atestado', cor: '#FDE2E1', tx: '#A3261B' },
-  AF: { n: 'Afastamento INSS', cor: '#EADFF7', tx: '#5B2D91' },
-  LI: { n: 'Licença', cor: '#E6F4EE', tx: '#0B6B45' },
-  FT: { n: 'Falta', cor: '#2B2F38', tx: '#FFFFFF' },
-  FC: { n: 'Folga compensatória', cor: '#FFF1C9', tx: '#8A5A00', pub: true }
-};
-var ESC_TURNOS = { manha: 'Manhã', tarde: 'Tarde', noite: 'Noite', integral: 'Integral' };
-
-function escDados() {
-  var c = (ST.data && ST.data.config) || {};
-  var e = c.escala || {};
-  return {
-    regras: e.regras || {},
-    ausencias: e.ausencias || [],
-    ajustes: e.ajustes || {},
-    cfg: Object.assign({ domSemanas: 3, maxSeguidos: 6, minimo: { manha: 0, tarde: 0, noite: 0, integral: 0 }, feriados: [] }, e.cfg || {})
-  };
+/* ================= Navegacao: VOLTAR entre os hoteis e o Prumo Controle ================= */
+function r2NoPortal(){ try{ return window.top!==window && typeof window.parent.r2pIr==='function'; }catch(e){ return false; } }
+function r2AppRede(){ try{ return !!window.PrumoApp && window.top===window && localStorage.getItem('r2_app_rede')==='1'; }catch(e){ return false; } }
+function r2PodeVoltar(){ return !!(window.R2_HOTEL && (r2NoPortal()||r2AppRede())); }
+function r2Voltar(){
+  if(r2NoPortal()){ try{ window.parent.r2pIr('home'); return; }catch(e){} }
+  location.href='./index.html';
 }
-function escSalvar(novo, cb) {
-  if (ST.data && ST.data.config) ST.data.config.escala = novo;
-  call('saveConfig', { config: { escala: novo } }, function () { if (cb) cb(); render(); });
-}
-function escIso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
-function escData(s) { var p = String(s).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
-function escDiff(a, b) { return Math.round((escData(a) - escData(b)) / 86400000); }
-function escMod(n, m) { return ((n % m) + m) % m; }
-function escPodeEditar() { return typeof isAdmin === 'function' && isAdmin(); }
-
-/* ---------- feriados nacionais (fixos + moveis) ---------- */
-function escPascoa(y) {
-  var a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25),
-    g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4,
-    l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
-    mes = Math.floor((h + l - 7 * m + 114) / 31), dia = ((h + l - 7 * m + 114) % 31) + 1;
-  return new Date(y, mes - 1, dia);
-}
-function escFeriados(y) {
-  var f = {};
-  [['01-01', 'Confraternização Universal'], ['04-21', 'Tiradentes'], ['05-01', 'Dia do Trabalho'], ['09-07', 'Independência'],
-   ['10-12', 'Nossa Senhora Aparecida'], ['11-02', 'Finados'], ['11-15', 'Proclamação da República'], ['11-20', 'Consciência Negra'],
-   ['12-25', 'Natal']].forEach(function (x) { f[y + '-' + x[0]] = x[1]; });
-  var p = escPascoa(y), mv = function (dias, nome) { var d = new Date(p); d.setDate(d.getDate() + dias); f[escIso(d)] = nome; };
-  mv(-48, 'Carnaval'); mv(-47, 'Carnaval'); mv(-2, 'Sexta-feira Santa'); mv(60, 'Corpus Christi');
-  (escDados().cfg.feriados || []).forEach(function (x) {
-    if (!x || !x.data) return;
-    var k = x.anual ? y + x.data.slice(4) : x.data;
-    f[k] = x.nome || 'Feriado';
-  });
-  return f;
-}
-
-/* ---------- regra de cada colaborador (com fallback para o cadastro antigo) ---------- */
-function escRegra(c) {
-  var r = escDados().regras[c.id];
-  if (r && r.regime) return r;
-  return { regime: '6x1f', dias: c.diasFolga || [], doms: c.domingosFolga || [] };
-}
-function escRegimeNome(r) {
-  for (var i = 0; i < ESC_REGIMES.length; i++) if (ESC_REGIMES[i][0] === r.regime) {
-    if (r.regime === 'ciclo') return (r.trab || 1) + 'x' + (r.folg || 1);
-    if (r.regime === '12x36') return '12x36' + (r.plantao === 'noturno' ? ' noturno' : ' diurno');
-    if (r.regime === '6x1r') return '6x1 · folga por semana (ciclo de ' + (r.seq || []).length + ' sem.)';
-    return ESC_REGIMES[i][1];
+function r2VoltarHtml(){ return r2PodeVoltar()?'<button class="cp-volt" onclick="r2Voltar()"><i class="ti ti-chevron-left"></i> VOLTAR</button>':''; }
+(function(){
+  function porNoTopo(){
+    if(!r2PodeVoltar()||r2NoPortal()) return; // dentro do portal a barra de cima ja tem o VOLTAR
+    var row=document.querySelector('.topbar .row'); if(!row||document.getElementById('r2-volt-top')) return;
+    var b=document.createElement('button'); b.id='r2-volt-top'; b.className='btn sec sm'; b.title='Voltar para a lista de hotéis';
+    b.innerHTML='<i class="ti ti-chevron-left"></i> VOLTAR'; b.onclick=r2Voltar; row.insertBefore(b,row.firstChild);
   }
-  return r.regime;
-}
-/* dia pela escala-base (sem ausencias e ajustes): 'T' ou 'F' */
-function escBase(c, iso) {
-  var r = escRegra(c), d = escData(iso), dw = d.getDay();
-  if (r.regime === '12x36') return r.base ? (escMod(escDiff(iso, r.base), 2) === 0 ? 'T' : 'F') : 'T';
-  if (r.regime === '6x1r') {
-    var seq = (r.seq && r.seq.length) ? r.seq : [[1]];
-    var semIni = function (s) { var x = escData(s); x.setDate(x.getDate() - x.getDay()); return escIso(x); };
-    var wk = r.base ? Math.floor(escDiff(semIni(iso), semIni(r.base)) / 7) : 0;
-    var sem = seq[escMod(wk, seq.length)];
-    return (Array.isArray(sem) ? sem : [sem]).indexOf(dw) >= 0 ? 'F' : 'T';
-  }
-  if (r.regime === 'ciclo') {
-    var t = Math.max(1, +r.trab || 1), f = Math.max(1, +r.folg || 1);
-    return r.base ? (escMod(escDiff(iso, r.base), t + f) < t ? 'T' : 'F') : 'T';
-  }
-  var dias = r.dias || [];
-  if (dias.indexOf(dw) >= 0) return 'F';
-  if (r.regime === '6x1f' && dw === 0 && (r.doms || []).indexOf(Math.ceil(d.getDate() / 7)) >= 0) return 'F';
-  return 'T';
-}
-/* dia final: ausencia > ajuste do ADM > escala */
-function escDia(c, iso, D) {
-  D = D || escDados();
-  for (var i = 0; i < D.ausencias.length; i++) {
-    var a = D.ausencias[i];
-    if (a.colab === c.id && a.inicio <= iso && iso <= (a.fim || a.inicio)) return { cod: a.tipo, origem: 'aus', aus: a };
-  }
-  var aj = (D.ajustes[c.id] || {})[iso];
-  if (aj) return { cod: aj, origem: 'ajuste' };
-  return { cod: escBase(c, iso), origem: 'escala' };
-}
-function escRotulo(cod) {
-  if (cod === 'T' || cod === 'F') return cod;
-  var a = ESC_AUS[cod];
-  if (!a) return cod;
-  return (a.pub || escPodeEditar()) ? cod : 'AU';
-}
-function escNomeCod(cod) {
-  if (cod === 'T') return 'Trabalho';
-  if (cod === 'F') return 'Folga';
-  if (cod === 'AU') return 'Ausente';
-  return (ESC_AUS[cod] || {}).n || cod;
-}
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',porNoTopo); else porNoTopo();
+  setTimeout(porNoTopo,1500);
+})();
 
-/* ---------- alertas ---------- */
-function escAlertas(eq, y, m, D) {
-  var nd = new Date(y, m + 1, 0).getDate(), al = [], cob = {};
-  var ini = new Date(y, m, 1); ini.setDate(ini.getDate() - 14);
-  eq.forEach(function (c) {
-    var r = escRegra(c);
-    // dias seguidos trabalhando (12x36 nao se aplica)
-    if (r.regime !== '12x36') {
-      var seg = 0, pior = 0, quando = '';
-      for (var d = new Date(ini); d <= new Date(y, m, nd); d.setDate(d.getDate() + 1)) {
-        var iso = escIso(d), cod = escDia(c, iso, D).cod;
-        if (cod === 'T') { seg++; if (seg > pior && d.getMonth() === m) { pior = seg; quando = iso; } } else seg = 0;
+/* ================= Chamados novos chegam mesmo com o app em segundo plano ================= */
+(function(){
+  if(!window.R2_HOTEL) return;
+  var ultimo=null, ocupado=false;
+  async function checar(){
+    if(ocupado||!window.ST||!ST.data||document.visibilityState==='hidden') return;
+    ocupado=true;
+    try{
+      var h={apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY};
+      try{ var tk=r2Token(); if(tk) h['x-r2-sessao']=tk; }catch(e){}
+      var r=await fetch(SUPA_URL+'/rest/v1/manut_sinal?select=id&hotel=eq.'+encodeURIComponent(R2_HOTEL)+'&order=id.desc&limit=1',{headers:h,cache:'no-store'});
+      if(r.ok){
+        var j=await r.json(), id=(j&&j[0]&&j[0].id)||0;
+        if(ultimo!==null&&id!==ultimo){
+          var lista=await sbGet('chamados?select=*&order=criadoEm.desc');
+          if(lista&&ST.data){ ST.data.chamados=lista; var m=document.getElementById('mroot'); if(!m||!m.firstChild) render(); }
+        }
+        ultimo=id;
       }
-      if (pior > D.cfg.maxSeguidos) al.push({ tipo: 'seguidos', c: c, txt: c.nome + ': ' + pior + ' dias seguidos sem folga (até ' + quando.split('-').reverse().slice(0, 2).join('/') + ')' });
-    }
-    // domingos sem folga
-    if (r.regime !== '12x36' && D.cfg.domSemanas > 0) {
-      var sem = 0, maior = 0;
-      for (var w = new Date(y, m, nd); w >= new Date(y, m - 3, 1); w.setDate(w.getDate() - 1)) {
-        if (w.getDay() !== 0) continue;
-        var cd = escDia(c, escIso(w), D).cod;
-        if (cd === 'T') { sem++; maior = Math.max(maior, sem); } else { if (escData(escIso(w)) < new Date(y, m, 1)) break; sem = 0; }
-      }
-      if (maior >= D.cfg.domSemanas) al.push({ tipo: 'domingo', c: c, txt: c.nome + ': ' + maior + ' domingos seguidos trabalhando (regra: folgar 1 a cada ' + D.cfg.domSemanas + ')' });
-    }
-  });
-  // cobertura minima por turno
-  var minimo = D.cfg.minimo || {};
-  for (var dd = 1; dd <= nd; dd++) {
-    var iso2 = y + '-' + pad(m + 1) + '-' + pad(dd), falta = [];
-    Object.keys(ESC_TURNOS).forEach(function (t) {
-      var min = +minimo[t] || 0; if (!min) return;
-      var n = eq.filter(function (c) { return (c.turno || 'manha') === t && escDia(c, iso2, D).cod === 'T'; }).length;
-      if (n < min) falta.push(ESC_TURNOS[t] + ' ' + n + '/' + min);
-    });
-    if (falta.length) cob[dd] = falta;
+    }catch(e){}
+    ocupado=false;
   }
-  return { lista: al, cob: cob };
-}
-
-/* ---------- tela da escala ---------- */
-function renderEscConteudo() {
-  var y = ST.escY, m = ST.escM, nd = new Date(y, m + 1, 0).getDate(), eq = (ST.data.equipe || []).filter(function (c) { return c.status !== 'inativo'; });
-  var D = escDados(), fer = escFeriados(y), adm = escPodeEditar(), hoje = escIso(new Date());
-  var h = '<div class="cal-hdr"><button class="btn sec sm" onclick="escNav(-1)"><i class="ti ti-chevron-left"></i></button><h3 style="color:#161E2E">' + MESES[m] + ' ' + y + '</h3><button class="btn sec sm" onclick="escNav(1)"><i class="ti ti-chevron-right"></i></button></div>';
-  h += '<div class="between" style="margin-bottom:9px;gap:8px;flex-wrap:wrap">' +
-    '<div style="font-size:12px;color:#4A5568">' + (adm ? 'Toque em um dia para mudar a escala da pessoa.' : 'Ordenado por turno.') + '</div>' +
-    '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
-    (adm ? '<button class="btn sm" onclick="escAusForm()"><i class="ti ti-calendar-off"></i> Registrar ausência</button>' +
-      '<button class="btn sec sm" onclick="escRegrasForm()"><i class="ti ti-adjustments"></i> Regras</button>' : '') +
-    '<button class="btn sec sm" onclick="imprimirEscala()"><i class="ti ti-printer"></i> Imprimir</button></div></div>';
-  if (!eq.length) return h + '<div class="card" style="color:#4A5568">Cadastre a equipe primeiro.</div>';
-  var A = escAlertas(eq, y, m, D);
-  if (A.lista.length || Object.keys(A.cob).length) {
-    h += '<div class="esc-alertas"><b><i class="ti ti-alert-triangle"></i> Atenção na escala</b><ul>' +
-      A.lista.map(function (a) { return '<li>' + esc(a.txt) + '</li>'; }).join('') +
-      (Object.keys(A.cob).length ? '<li>Turno abaixo do mínimo em ' + Object.keys(A.cob).length + ' dia(s): ' + Object.keys(A.cob).slice(0, 8).map(function (d) { return d + ' (' + A.cob[d].join(', ') + ')'; }).join('; ') + (Object.keys(A.cob).length > 8 ? '...' : '') + '</li>' : '') +
-      '</ul></div>';
+  function religar(){
+    try{ if(window.supaClient&&supaClient.realtime&&!supaClient.realtime.isConnected()) supaClient.realtime.connect(); }catch(e){}
+    checar();
   }
-  var ordem = { manha: 0, tarde: 1, noite: 2, integral: 3 };
-  var eqOrd = eq.slice().sort(function (a, b) { return (ordem[a.turno] != null ? ordem[a.turno] : 9) - (ordem[b.turno] != null ? ordem[b.turno] : 9) || String(a.nome).localeCompare(String(b.nome)); });
-  h += '<div class="esc-wrap"><table class="esc-tbl esc2"><thead><tr><th class="nc">Colaborador</th>';
-  for (var d = 1; d <= nd; d++) {
-    var iso = y + '-' + pad(m + 1) + '-' + pad(d), dw = new Date(y, m, d).getDay(), cls = [];
-    if (dw === 0 || dw === 6) cls.push('we');
-    if (fer[iso]) cls.push('fer');
-    if (A.cob[d]) cls.push('cob');
-    if (iso === hoje) cls.push('hj');
-    var tit = [fer[iso] ? 'Feriado: ' + fer[iso] : '', A.cob[d] ? 'Abaixo do mínimo: ' + A.cob[d].join(', ') : ''].filter(Boolean).join(' · ');
-    h += '<th class="' + cls.join(' ') + '"' + (tit ? ' title="' + esc(tit) + '"' : '') + '>' + d + '<br><span class="dsem">' + DIAS[dw] + '</span></th>';
-  }
-  h += '<th class="tot" title="Dias de trabalho">T</th><th class="tot" title="Folgas">F</th><th class="tot" title="Domingos de folga">Dom</th><th class="tot" title="Ausências">Aus</th></tr></thead><tbody>';
-  var ta = '';
-  eqOrd.forEach(function (c) {
-    var turno = c.turno || 'manha', tc = turno === 'manha' ? 'rm' : turno === 'tarde' ? 'rt' : 'rn', r = escRegra(c);
-    if (turno !== ta) {
-      h += '<tr><td colspan="' + (nd + 5) + '" class="esc-grupo">' + esc(ESC_TURNOS[turno] || turno) + (D.cfg.minimo && +D.cfg.minimo[turno] ? ' <span>mínimo ' + D.cfg.minimo[turno] + ' por dia</span>' : '') + '</td></tr>';
-      ta = turno;
-    }
-    h += '<tr><td class="nc ' + tc + '">' + esc(c.nome || '') + '<div class="esc-sub">' + esc(c.cargo || '') + ' · <b>' + esc(escRegimeNome(r)) + '</b></div></td>';
-    var nT = 0, nF = 0, nDom = 0, nA = 0;
-    for (var dd = 1; dd <= nd; dd++) {
-      var iso3 = y + '-' + pad(m + 1) + '-' + pad(dd), st = escDia(c, iso3, D), rot = escRotulo(st.cod), dw3 = new Date(y, m, dd).getDay();
-      if (st.cod === 'T') nT++; else if (st.cod === 'F') { nF++; if (dw3 === 0) nDom++; } else nA++;
-      var cor = ESC_AUS[st.cod] && rot !== 'AU' ? ' style="background:' + ESC_AUS[st.cod].cor + ';color:' + ESC_AUS[st.cod].tx + '"' : '';
-      var titulo = escNomeCod(rot) + (st.origem === 'ajuste' ? ' (alterado pelo ADM)' : '') + (st.aus && st.aus.obs && adm ? ' · ' + st.aus.obs : '');
-      h += '<td><div class="cell ' + (rot === 'T' || rot === 'F' || rot === 'AU' ? rot : 'A') + (st.origem === 'ajuste' ? ' aj' : '') + (adm ? ' ed' : '') + '"' + cor +
-        ' title="' + esc(titulo) + '"' + (adm ? ' onclick="escEditarDia(\'' + c.id + '\',\'' + iso3 + '\')"' : '') + '>' + rot + '</div></td>';
-    }
-    h += '<td class="tot">' + nT + '</td><td class="tot">' + nF + '</td><td class="tot">' + nDom + '</td><td class="tot">' + nA + '</td></tr>';
-  });
-  h += '</tbody></table></div>';
-  h += '<div class="esc-leg"><span><i class="cell T">T</i> Trabalho</span><span><i class="cell F">F</i> Folga</span>' +
-    Object.keys(ESC_AUS).filter(function (k) { return ESC_AUS[k].pub || adm; }).map(function (k) { return '<span><i class="cell A" style="background:' + ESC_AUS[k].cor + ';color:' + ESC_AUS[k].tx + '">' + k + '</i> ' + ESC_AUS[k].n + '</span>'; }).join('') +
-    (adm ? '' : '<span><i class="cell AU">AU</i> Ausente</span>') +
-    '<span><i class="cell T aj">T</i> Alterado pelo ADM</span><span><i class="esc-ferq"></i> Feriado</span></div>';
-  h += escListaAusencias(eq, y, m, D);
-  return h;
-}
-
-function escListaAusencias(eq, y, m, D) {
-  var ini = y + '-' + pad(m + 1) + '-01', fim = y + '-' + pad(m + 1) + '-' + pad(new Date(y, m + 1, 0).getDate()), adm = escPodeEditar();
-  var nomes = {}; (ST.data.equipe || []).forEach(function (c) { nomes[c.id] = c.nome; });
-  var L = D.ausencias.filter(function (a) { return a.inicio <= fim && (a.fim || a.inicio) >= ini; })
-    .sort(function (a, b) { return a.inicio < b.inicio ? -1 : 1; });
-  var br = function (s) { return String(s || '').split('-').reverse().join('/'); };
-  return '<div class="card" style="margin-top:14px"><div class="between"><h3 style="margin:0;font-size:15px"><i class="ti ti-calendar-off"></i> Ausências do mês</h3>' +
-    (adm ? '<button class="btn sm sec" onclick="escAusForm()"><i class="ti ti-plus"></i> Registrar</button>' : '') + '</div>' +
-    (L.length ? '<div class="esc-aus-l">' + L.map(function (a) {
-      var rot = escRotulo(a.tipo), inf = ESC_AUS[a.tipo] || {}, dias = escDiff(a.fim || a.inicio, a.inicio) + 1;
-      return '<div class="esc-aus"><span class="tag" style="background:' + (rot === 'AU' ? '#E2E8F0' : inf.cor) + ';color:' + (rot === 'AU' ? '#161E2E' : inf.tx) + '">' + esc(escNomeCod(rot)) + '</span>' +
-        '<div class="i"><b>' + esc(nomes[a.colab] || a.nome || '-') + '</b><small>' + br(a.inicio) + (a.fim && a.fim !== a.inicio ? ' a ' + br(a.fim) : '') + ' · ' + dias + ' dia(s)' + (adm && a.obs ? ' · ' + esc(a.obs) : '') + '</small></div>' +
-        (adm ? '<button class="btn sm sec" onclick="escAusForm(\'' + a.id + '\')"><i class="ti ti-pencil"></i></button><button class="btn sm danger" onclick="escAusExcluir(\'' + a.id + '\')"><i class="ti ti-trash"></i></button>' : '') + '</div>';
-    }).join('') + '</div>' : '<div style="color:#4A5568;font-size:13px;margin-top:8px">Nenhuma ausência neste mês.</div>') + '</div>';
-}
-
-/* ---------- ADM: editar um dia ---------- */
-function escEditarDia(colab, iso) {
-  if (!escPodeEditar()) return;
-  var c = (ST.data.equipe || []).filter(function (x) { return x.id === colab; })[0]; if (!c) return;
-  var D = escDados(), st = escDia(c, iso, D), base = escBase(c, iso);
-  var br = iso.split('-').reverse().join('/'), dw = DIAS[escData(iso).getDay()];
-  var opc = [['T', 'Trabalho'], ['F', 'Folga']].concat(Object.keys(ESC_AUS).map(function (k) { return [k, ESC_AUS[k].n + ' (só este dia)']; }));
-  var outros = (ST.data.equipe || []).filter(function (x) { return x.id !== c.id && x.status !== 'inativo'; });
-  openModal(esc(c.nome) + ' · ' + dw + ' ' + br,
-    '<div style="font-size:13px;color:#4A5568;margin-bottom:10px">Pela escala: <b>' + escNomeCod(base) + '</b>' +
-    (st.origem === 'ajuste' ? ' · hoje está alterado para <b>' + escNomeCod(st.cod) + '</b>' : '') +
-    (st.origem === 'aus' ? ' · dentro da ausência <b>' + escNomeCod(st.cod) + '</b> (edite na lista de ausências)' : '') + '</div>' +
-    (st.origem === 'aus' ? '' :
-      '<label>Mudar este dia para</label><div class="esc-opc">' + opc.map(function (o) {
-        return '<button class="btn sm ' + (st.cod === o[0] ? '' : 'sec') + '" onclick="escAjustar(\'' + c.id + '\',\'' + iso + '\',\'' + o[0] + '\')">' + o[1] + '</button>';
-      }).join('') + '</div>' +
-      (st.origem === 'ajuste' ? '<button class="btn sm sec" style="margin-top:8px" onclick="escAjustar(\'' + c.id + '\',\'' + iso + '\',\'\')"><i class="ti ti-arrow-back-up"></i> Voltar ao padrão da escala</button>' : '') +
-      (outros.length ? '<div style="margin-top:16px;border-top:1px solid #E2E8F0;padding-top:12px"><label>Trocar este dia com</label>' +
-        '<div style="display:flex;gap:6px"><select id="esc-troca" style="flex:1">' + outros.map(function (o) {
-          return '<option value="' + o.id + '">' + esc(o.nome) + ' (' + escNomeCod(escRotulo(escDia(o, iso, D).cod)) + ')</option>';
-        }).join('') + '</select><button class="btn sm" onclick="escTrocar(\'' + c.id + '\',\'' + iso + '\')"><i class="ti ti-arrows-exchange"></i> Trocar</button></div>' +
-        '<div style="font-size:12px;color:#4A5568;margin-top:4px">Uma pessoa assume o dia da outra: quem folgaria trabalha, e quem trabalharia folga.</div></div>' : '')),
-    [{ l: 'Fechar', c: 'sec', f: closeModal }]);
-}
-function escAjustar(colab, iso, cod) {
-  var D = escDados(), c = (ST.data.equipe || []).filter(function (x) { return x.id === colab; })[0];
-  var aj = JSON.parse(JSON.stringify(D.ajustes));
-  aj[colab] = aj[colab] || {};
-  if (!cod || (c && cod === escBase(c, iso))) delete aj[colab][iso]; else aj[colab][iso] = cod;
-  if (!Object.keys(aj[colab]).length) delete aj[colab];
-  escSalvar(Object.assign({}, D, { ajustes: aj }), closeModal);
-}
-function escTrocar(colab, iso) {
-  var outro = document.getElementById('esc-troca').value, D = escDados(), eq = ST.data.equipe || [];
-  var a = eq.filter(function (x) { return x.id === colab; })[0], b = eq.filter(function (x) { return x.id === outro; })[0];
-  if (!a || !b) return;
-  var ca = escDia(a, iso, D).cod, cb = escDia(b, iso, D).cod;
-  if (ca === cb) { alert('Os dois estão com o mesmo status neste dia (' + escNomeCod(ca) + '). Não há o que trocar.'); return; }
-  if (ESC_AUS[cb] || ESC_AUS[ca]) { alert('Um dos dois está com ausência registrada neste dia.'); return; }
-  var aj = JSON.parse(JSON.stringify(D.ajustes)), por = function (c, cod) {
-    aj[c.id] = aj[c.id] || {};
-    if (cod === escBase(c, iso)) delete aj[c.id][iso]; else aj[c.id][iso] = cod;
-    if (!Object.keys(aj[c.id]).length) delete aj[c.id];
-  };
-  por(a, cb); por(b, ca);
-  escSalvar(Object.assign({}, D, { ajustes: aj }), closeModal);
-}
-
-/* ---------- ADM: ausencias ---------- */
-function escAusForm(id) {
-  if (!escPodeEditar()) return;
-  var D = escDados(), a = D.ausencias.filter(function (x) { return x.id === id; })[0] || { colab: '', tipo: 'FE', inicio: escIso(new Date()), fim: escIso(new Date()), obs: '' };
-  var eq = (ST.data.equipe || []).filter(function (c) { return c.status !== 'inativo' || c.id === a.colab; });
-  openModal(id ? 'Editar ausência' : 'Registrar ausência',
-    '<div class="form-grid"><div><label>Colaborador</label><select id="ea-c">' + eq.map(function (c) { return '<option value="' + c.id + '"' + (c.id === a.colab ? ' selected' : '') + '>' + esc(c.nome) + '</option>'; }).join('') + '</select></div>' +
-    '<div><label>Tipo</label><select id="ea-t">' + Object.keys(ESC_AUS).map(function (k) { return '<option value="' + k + '"' + (k === a.tipo ? ' selected' : '') + '>' + ESC_AUS[k].n + '</option>'; }).join('') + '</select></div>' +
-    '<div><label>Início</label><input type="date" id="ea-i" value="' + a.inicio + '"></div><div><label>Fim</label><input type="date" id="ea-f" value="' + (a.fim || a.inicio) + '"></div></div>' +
-    '<div style="margin-top:10px"><label>Observação (opcional)</label><input id="ea-o" value="' + esc(a.obs || '') + '" placeholder="Ex.: férias 2026/2027, retorno dia 15"></div>' +
-    '<div style="font-size:12px;color:#4A5568;margin-top:8px">Para atestado não registre CID nem diagnóstico, só o período. Só o ADM vê o tipo da ausência; os demais veem "Ausente" (férias e folga compensatória aparecem para todos).</div>',
-    [{ l: 'Cancelar', c: 'sec', f: closeModal }, { l: 'Salvar', c: '', f: function () {
-      var n = { id: a.id || uid(), colab: document.getElementById('ea-c').value, tipo: document.getElementById('ea-t').value,
-        inicio: document.getElementById('ea-i').value, fim: document.getElementById('ea-f').value, obs: document.getElementById('ea-o').value.trim(),
-        criado_por: (ST.user || ''), criado_em: new Date().toISOString() };
-      if (!n.colab || !n.inicio) { alert('Informe colaborador e data de início.'); return; }
-      if (!n.fim || n.fim < n.inicio) n.fim = n.inicio;
-      var col = (ST.data.equipe || []).filter(function (c) { return c.id === n.colab; })[0]; n.nome = col ? col.nome : '';
-      var choque = D.ausencias.filter(function (x) { return x.id !== n.id && x.colab === n.colab && x.inicio <= n.fim && (x.fim || x.inicio) >= n.inicio; })[0];
-      if (choque && !confirm('Já existe ' + escNomeCod(choque.tipo) + ' para essa pessoa neste período. Salvar mesmo assim?')) return;
-      var L = D.ausencias.filter(function (x) { return x.id !== n.id; }); L.push(n);
-      escSalvar(Object.assign({}, D, { ausencias: L }), closeModal);
-    } }]);
-}
-function escAusExcluir(id) {
-  if (!escPodeEditar() || !confirm('Excluir esta ausência?')) return;
-  var D = escDados();
-  escSalvar(Object.assign({}, D, { ausencias: D.ausencias.filter(function (x) { return x.id !== id; }) }));
-}
-
-/* ---------- ADM: regras ---------- */
-function escRegrasForm() {
-  if (!escPodeEditar()) return;
-  var D = escDados(), c = D.cfg, y = ST.escY, mun = (c.feriados || []);
-  openModal('Regras da escala',
-    '<div class="form-grid"><div><label>Máximo de dias seguidos trabalhando</label><input type="number" min="1" max="12" id="er-max" value="' + c.maxSeguidos + '"></div>' +
-    '<div><label>Folgar pelo menos 1 domingo a cada (semanas)</label><input type="number" min="0" max="10" id="er-dom" value="' + c.domSemanas + '"><small style="color:#4A5568">Confira na convenção coletiva. 0 desliga o alerta.</small></div></div>' +
-    '<div style="margin-top:12px"><label>Mínimo de pessoas trabalhando por turno (0 = sem alerta)</label><div class="form-grid">' +
-    Object.keys(ESC_TURNOS).map(function (t) { return '<div><label style="font-weight:400">' + ESC_TURNOS[t] + '</label><input type="number" min="0" max="30" id="er-min-' + t + '" value="' + (+(c.minimo || {})[t] || 0) + '"></div>'; }).join('') + '</div></div>' +
-    '<div style="margin-top:14px"><label>Feriados municipais e datas especiais</label><div id="er-fer">' +
-    mun.map(function (f, i) { return escFerLinha(f, i); }).join('') + '</div>' +
-    '<button class="btn sm sec" style="margin-top:6px" onclick="escFerAdd()"><i class="ti ti-plus"></i> Adicionar feriado</button>' +
-    '<div style="font-size:12px;color:#4A5568;margin-top:6px">Os feriados nacionais (inclusive Carnaval, Sexta-feira Santa e Corpus Christi) já aparecem sozinhos.</div></div>',
-    [{ l: 'Cancelar', c: 'sec', f: closeModal }, { l: 'Salvar', c: '', f: function () {
-      var nc = { maxSeguidos: Math.max(1, +document.getElementById('er-max').value || 6), domSemanas: Math.max(0, +document.getElementById('er-dom').value || 0), minimo: {}, feriados: [] };
-      Object.keys(ESC_TURNOS).forEach(function (t) { nc.minimo[t] = Math.max(0, +document.getElementById('er-min-' + t).value || 0); });
-      document.querySelectorAll('#er-fer .er-fl').forEach(function (l) {
-        var d = l.querySelector('[data-f=d]').value, n = l.querySelector('[data-f=n]').value.trim(), an = l.querySelector('[data-f=a]').checked;
-        if (d) nc.feriados.push({ data: d, nome: n || 'Feriado', anual: an });
-      });
-      escSalvar(Object.assign({}, D, { cfg: nc }), closeModal);
-    } }]);
-}
-function escFerLinha(f, i) {
-  return '<div class="er-fl" style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="date" data-f="d" value="' + esc(f.data || '') + '" style="max-width:160px">' +
-    '<input data-f="n" placeholder="Nome (ex.: Aniversário da cidade)" value="' + esc(f.nome || '') + '" style="flex:1">' +
-    '<label style="font-weight:400;white-space:nowrap;display:flex;gap:4px;align-items:center"><input type="checkbox" data-f="a"' + (f.anual !== false ? ' checked' : '') + '> todo ano</label>' +
-    '<button class="btn sm danger" onclick="this.parentNode.remove()"><i class="ti ti-trash"></i></button></div>';
-}
-function escFerAdd() { var w = document.getElementById('er-fer'); w.insertAdjacentHTML('beforeend', escFerLinha({ anual: true }, w.children.length)); }
-
-/* ---------- cadastro da equipe com regime ---------- */
-function renderEqConteudo() {
-  var lista = ST.data.equipe || [];
-  return '<div class="between" style="margin-bottom:12px"><div style="color:#4A5568;font-size:13px">' + lista.length + ' colaborador(es)</div>' + (isSupervisor() ? '<button class="btn" onclick="abrirEqForm()"><i class="ti ti-user-plus"></i> Adicionar</button>' : '') + '</div>' +
-    (lista.length ? '<div class="eq-grid">' + lista.map(function (c) {
-      var tc = c.turno === 'manha' ? 'tb-manha' : c.turno === 'tarde' ? 'tb-tarde' : 'tb-noite', r = escRegra(c), det = '';
-      if (r.regime === '6x1f' || r.regime === '5x2' || r.regime === '4x3') {
-        det = (r.dias || []).map(function (d) { return '<span class="fp">' + DIAS[d] + '</span>'; }).join('') +
-          (r.regime === '6x1f' ? (r.doms || []).map(function (n) { return '<span class="fp" style="background:#CFD8E8;color:#23345C">' + n + 'º Dom</span>'; }).join('') : '');
-      } else if (r.regime === '6x1r') det = (r.seq || []).map(function (d, i) { return '<span class="fp">' + (i + 1) + 'ª: ' + (Array.isArray(d) ? d : [d]).map(function (x) { return DIAS[x]; }).join('+') + '</span>'; }).join('');
-      else if (r.base) det = '<span class="fp">desde ' + r.base.split('-').reverse().slice(0, 2).join('/') + '</span>';
-      return '<div class="colab"><div class="ac">' + (isSupervisor() ? '<button class="btn sm sec" onclick="abrirEqForm(\'' + c.id + '\')"><i class="ti ti-pencil"></i></button><button class="btn sm danger" onclick="delColab(\'' + c.id + '\')"><i class="ti ti-trash"></i></button>' : '') + '</div>' +
-        '<div class="nome">' + esc(c.nome || '') + '</div>' +
-        '<div class="meta">' + esc(c.cargo || '-') + ' - <span class="tb-badge ' + tc + '">' + esc(ESC_TURNOS[c.turno] || c.turno || '-') + '</span></div>' +
-        '<div class="esc-reg">' + esc(escRegimeNome(r)) + '</div>' +
-        '<div class="folgas">' + (det || '<span style="font-size:11px;color:#4A5568">Sem folga definida</span>') + '</div></div>';
-    }).join('') + '</div>' : '<div class="card" style="color:#4A5568;text-align:center;padding:28px">Nenhum colaborador.</div>');
-}
-function abrirEqForm(id) {
-  var eq = ST.data.equipe || [], ed = eq.filter(function (x) { return x.id === id; })[0] || null;
-  var m = ed || { nome: '', cargo: '', turno: 'manha', diasFolga: [], domingosFolga: [], status: 'ativo' };
-  var r = ed ? escRegra(ed) : { regime: '6x1f', dias: [], doms: [] };
-  var dh = DIAS.map(function (d, i) { return '<label><input type="checkbox" data-dia="' + i + '"' + ((r.dias || []).indexOf(i) >= 0 ? ' checked' : '') + '>' + d + '</label>'; }).join('');
-  var dmh = [1, 2, 3, 4, 5].map(function (n) { return '<label><input type="checkbox" data-dom="' + n + '"' + ((r.doms || []).indexOf(n) >= 0 ? ' checked' : '') + '>' + n + 'º</label>'; }).join('');
-  openModal(ed ? 'Editar colaborador' : 'Novo colaborador',
-    '<div class="form-grid"><div><label>Nome</label><input id="en" value="' + esc(m.nome || '') + '"></div><div><label>Cargo</label><input id="ec" value="' + esc(m.cargo || '') + '"></div>' +
-    '<div><label>Turno</label><select id="et">' + Object.keys(ESC_TURNOS).map(function (t) { return '<option value="' + t + '"' + (m.turno === t ? ' selected' : '') + '>' + ESC_TURNOS[t] + '</option>'; }).join('') + '</select></div>' +
-    '<div><label>Regime</label><select id="er" onchange="escEqRegime()">' + ESC_REGIMES.map(function (x) { return '<option value="' + x[0] + '"' + (r.regime === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></div></div>' +
-    '<div id="er-dias" style="margin-top:10px"><label id="er-dias-l">Dias fixos de folga</label><div class="ds">' + dh + '</div></div>' +
-    '<div id="er-doms" style="margin-top:10px"><label>Domingos de folga no mês</label><div class="ds">' + dmh + '</div></div>' +
-    '<div id="er-seq" style="margin-top:10px"><label>Folga de cada semana (a sequência se repete)</label><div id="er-seq-l">' +
-      (r.seq && r.seq.length ? r.seq : [[3], [3], [3, 0]]).map(function (d) { return escSeqLinha(d); }).join('') + '</div>' +
-      '<div style="display:flex;gap:6px;margin-top:6px"><button class="btn sm sec" onclick="escSeqAdd()"><i class="ti ti-plus"></i> Semana</button><button class="btn sm sec" onclick="escSeqDel()"><i class="ti ti-minus"></i> Semana</button></div>' +
-      '<div style="font-size:12px;color:#4A5568;margin-top:4px">Ex.: quarta nas semanas 1 e 2, e quarta + domingo na semana 3 = um domingo de folga a cada 3 semanas. O sistema avisa se passar de 6 dias seguidos.</div></div>' +
-    '<div id="er-ciclo" class="form-grid" style="margin-top:10px"><div><label>Dias de trabalho</label><input type="number" min="1" max="14" id="er-t" value="' + (r.trab || 4) + '"></div><div><label>Dias de folga</label><input type="number" min="1" max="14" id="er-f" value="' + (r.folg || 3) + '"></div></div>' +
-    '<div id="er-base" style="margin-top:10px"><label id="er-base-l">Data de referência</label><input type="date" id="er-b" value="' + (r.base || escIso(new Date())) + '"><div id="er-base-a" style="font-size:12px;color:#4A5568;margin-top:4px"></div></div>' +
-    '<div id="er-plant" style="margin-top:10px"><label>Plantão</label><select id="er-p"><option value="diurno"' + (r.plantao !== 'noturno' ? ' selected' : '') + '>Diurno</option><option value="noturno"' + (r.plantao === 'noturno' ? ' selected' : '') + '>Noturno</option></select></div>' +
-    '<div style="margin-top:10px"><label>Situação</label><select id="es"><option value="ativo"' + (m.status !== 'inativo' ? ' selected' : '') + '>Ativo</option><option value="inativo"' + (m.status === 'inativo' ? ' selected' : '') + '>Desligado (sai da escala)</option></select></div>',
-    [{ l: 'Cancelar', c: 'sec', f: closeModal }, { l: 'Salvar', c: '', f: function () {
-      var n = document.getElementById('en').value.trim(); if (!n) { alert('Informe o nome'); return; }
-      var reg = document.getElementById('er').value, dias = [], doms = [];
-      document.querySelectorAll('[data-dia]').forEach(function (el) { if (el.checked) dias.push(Number(el.getAttribute('data-dia'))); });
-      document.querySelectorAll('[data-dom]').forEach(function (el) { if (el.checked) doms.push(Number(el.getAttribute('data-dom'))); });
-      var esp = { '5x2': 2, '4x3': 3 }[reg];
-      if (esp && dias.length !== esp && !confirm('No ' + reg + ' o normal são ' + esp + ' dias de folga por semana, e você marcou ' + dias.length + '. Salvar assim mesmo?')) return;
-      var nr = { regime: reg };
-      if (reg === '6x1f' || reg === '5x2' || reg === '4x3') { nr.dias = dias; if (reg === '6x1f') nr.doms = doms; }
-      else { nr.base = document.getElementById('er-b').value; if (!nr.base) { alert('Informe a data de referência.'); return; } }
-      if (reg === '6x1r') {
-        nr.seq = []; var vazia = false;
-        document.querySelectorAll('#er-seq-l .er-sq').forEach(function (ln) { var w = []; ln.querySelectorAll('input:checked').forEach(function (cb) { w.push(+cb.value); }); if (!w.length) vazia = true; nr.seq.push(w); });
-        if (vazia && !confirm('Tem semana sem nenhuma folga marcada. Salvar assim mesmo?')) return;
-      }
-      if (reg === 'ciclo') { nr.trab = +document.getElementById('er-t').value || 1; nr.folg = +document.getElementById('er-f').value || 1; }
-      if (reg === '12x36') nr.plantao = document.getElementById('er-p').value;
-      var cid = ed ? ed.id : uid();
-      var novo = { id: cid, nome: n, cargo: document.getElementById('ec').value, turno: document.getElementById('et').value,
-        diasFolga: reg === '6x1f' || reg === '5x2' || reg === '4x3' ? dias : [], domingosFolga: reg === '6x1f' ? doms : [], status: document.getElementById('es').value };
-      var lista = ST.data.equipe.slice();
-      if (ed) lista = lista.map(function (x) { return x.id === ed.id ? Object.assign({}, x, novo) : x; }); else lista.push(novo);
-      call('saveEquipe', { lista: lista }, function () {
-        var D = escDados(), rg = JSON.parse(JSON.stringify(D.regras)); rg[cid] = nr;
-        call('saveConfig', { config: { escala: Object.assign({}, D, { regras: rg }) } }, function () { closeModal(); reload(); });
-      });
-    } }]);
-  escEqRegime();
-}
-function escEqRegime() {
-  var r = document.getElementById('er').value, mostra = function (id, v) { var e = document.getElementById(id); if (e) e.style.display = v ? '' : 'none'; };
-  var fixo = r === '6x1f' || r === '5x2' || r === '4x3';
-  escSeqNum(); mostra('er-dias', fixo); mostra('er-doms', r === '6x1f'); mostra('er-seq', r === '6x1r'); mostra('er-ciclo', r === 'ciclo'); mostra('er-base', !fixo); mostra('er-plant', r === '12x36');
-  var lb = document.getElementById('er-dias-l');
-  if (lb) lb.textContent = r === '5x2' ? 'Os 2 dias de folga' : r === '4x3' ? 'Os 3 dias de folga' : 'Dia fixo de folga';
-  var bl = document.getElementById('er-base-l'), ba = document.getElementById('er-base-a');
-  if (bl) bl.textContent = r === '12x36' ? 'Um dia de plantão (trabalho)' : r === '6x1r' ? 'Início da 1ª semana' : 'Primeiro dia de trabalho do ciclo';
-  if (ba) ba.textContent = r === '12x36' ? 'A partir dessa data o sistema alterna: trabalha um dia, folga no outro.' :
-    r === '6x1r' ? 'A 1ª semana da sequência é a semana desta data.' :
-    r === 'ciclo' ? 'Ex.: 4x3 em ciclo = trabalha 4 dias, folga 3, e repete a partir desta data.' : '';
-}
-
-function escSeqLinha(d) {
-  var sel = Array.isArray(d) ? d : [d];
-  return '<div class="er-sq" style="display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap"><span style="font-size:12px;color:#4A5568;width:72px" class="er-sq-n"></span>' +
-    DIAS.map(function (x, i) { return '<label style="font-weight:400;display:inline-flex;gap:3px;align-items:center"><input type="checkbox" value="' + i + '"' + (sel.indexOf(i) >= 0 ? ' checked' : '') + '>' + x + '</label>'; }).join('') + '</div>';
-}
-function escSeqNum() { document.querySelectorAll('#er-seq-l .er-sq-n').forEach(function (e, i) { e.textContent = (i + 1) + 'ª semana'; }); }
-function escSeqAdd() { var l = document.getElementById('er-seq-l'); if (l.children.length >= 8) return; l.insertAdjacentHTML('beforeend', escSeqLinha([3])); escSeqNum(); }
-function escSeqDel() { var l = document.getElementById('er-seq-l'); if (l.children.length > 1) l.lastElementChild.remove(); escSeqNum(); }
-
-/* ---------- impressao ---------- */
-function imprimirEscala() {
-  var tb = document.querySelector('.esc-wrap'), leg = document.querySelector('.esc-leg');
-  if (!tb) return;
-  var win = window.open('', '_blank'); if (!win) { alert('Libere pop-ups para imprimir.'); return; }
-  var nomeH = (window.R2_INFO && R2_INFO.nome) || '';
-  win.document.write('<html><head><title>Escala de Folga</title><style>' +
-    '@page{size:A4 landscape;margin:8mm}body{font-family:Inter,Arial,sans-serif;font-size:10px;color:#161E2E}' +
-    'h2{font-size:14px;margin:0 0 6px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #bbb;padding:0;text-align:center}' +
-    'th{background:#eef1f5;padding:3px 1px;font-size:9px}th.we{background:#e2e6ec}th.fer{background:#FFF1C9}th.nc,td.nc{text-align:left;padding:3px 5px;min-width:110px}' +
-    '.dsem{font-size:8px;font-weight:400;display:block}.cell{height:18px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:9px}' +
-    '.cell.T{background:#E3E8F2}.cell.F{background:#fde2cf;color:#a04000}.cell.AU{background:#E2E8F0}.cell.aj{outline:2px solid #2F5BE0;outline-offset:-2px}' +
-    '.esc-sub{font-size:8px;color:#555}.esc-grupo{text-align:left;font-weight:700;background:#f5f6f8;padding:2px 6px;text-transform:uppercase;font-size:9px}.esc-grupo span{font-weight:400;text-transform:none}' +
-    'td.tot,th.tot{font-weight:700;width:22px}.esc-leg{margin-top:6px;display:flex;flex-wrap:wrap;gap:10px}.esc-leg i{display:inline-flex;width:16px;height:14px;font-style:normal;font-size:8px;font-weight:700;align-items:center;justify-content:center;margin-right:3px}' +
-    '.esc-ferq{background:#FFF1C9;border:1px solid #E0B44C}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
-    '</style></head><body><h2>Escala de Folga · ' + esc(nomeH) + ' · ' + MESES[ST.escM] + ' ' + ST.escY + '</h2>' + tb.innerHTML + (leg ? '<div class="esc-leg">' + leg.innerHTML + '</div>' : '') + '</body></html>');
-  win.document.close();
-  setTimeout(function () { win.print(); }, 300);
-}
-
+  setInterval(checar,20000);
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') religar(); });
+  window.addEventListener('focus',religar);
+  window.addEventListener('online',religar);
+  window.addEventListener('pageshow',religar);
+  setTimeout(checar,4000);
+})();
 </script>
 
 <script>
-/* Dashboard: card "Fora hoje" (ferias, atestados, afastamentos) a partir da config 'escala' de cada hotel */
+/* Pontos por foto: 1 ponto (configuravel) por foto em chamado (ate 5 por chamado) e na area Fotos (ate 10 por dia) */
 (function(){
-  if(typeof r2pSecGeral!=='function') return;
-  var original=r2pSecGeral;
-  window.R2P_FORA={lista:null,carregando:false};
-  function carregar(){
-    if(R2P_FORA.carregando) return; R2P_FORA.carregando=true;
-    Promise.all([r2pGet('r2_config?select=hotel,valor&chave=eq.escala'),r2pGet('r2_equipe?select=hotel,id,nome,cargo')]).then(function(res){
-      var hoje=new Date(), iso=hoje.getFullYear()+'-'+String(hoje.getMonth()+1).padStart(2,'0')+'-'+String(hoje.getDate()).padStart(2,'0');
-      var nomes={}; (res[1]||[]).forEach(function(e){nomes[e.hotel+'|'+e.id]=e;});
-      var L=[];
-      (res[0]||[]).forEach(function(r){ var e={}; try{e=JSON.parse(r.valor)||{};}catch(x){}
-        (e.ausencias||[]).forEach(function(a){ if(a.inicio<=iso&&iso<=(a.fim||a.inicio)){
-          var p=nomes[r.hotel+'|'+a.colab]||{}; L.push({hotel:r.hotel,nome:p.nome||a.nome||'-',cargo:p.cargo||'',tipo:a.tipo,fim:a.fim||a.inicio}); } });
-      });
-      R2P_FORA.lista=L;
-    }).catch(function(){ R2P_FORA.lista=[]; }).then(function(){ R2P_FORA.carregando=false; if(R2P.view==='dashboard'&&R2P.aba==='geral') r2pRenderDash(); });
+  if(typeof CAMPO_FN==='undefined') return;
+  async function pontuar(tipo,ref,limite,desc){
+    try{
+      var pts=campoPts('foto',1); if(!pts||!ST.user) return;
+      var q='pontos?select=id&tipo=eq.'+tipo+'&usuario_nome=eq.'+encodeURIComponent(ST.user)+'&referencia=eq.'+encodeURIComponent(ref);
+      var ja=await sbGet(q); if(ja&&ja.length>=limite) return;
+      await registrarPontos({usuario_id:ST.user,usuario_nome:ST.user,tipo:tipo,descricao:desc,pontos:pts,referencia:ref});
+    }catch(e){ console.warn('pontos da foto',e); }
   }
-  var NOMES={FE:'Férias',AT:'Atestado',AF:'Afastamento',LI:'Licença',FT:'Falta',FC:'Folga compensatória'};
-  window.r2pSecGeral=function(){
-    var html=original();
-    if(R2P_FORA.lista===null){ carregar(); return html; }
-    var L=R2P_FORA.lista.filter(function(x){return !R2P.f.hotel||x.hotel===R2P.f.hotel;});
-    var br=function(s){return String(s).split('-').reverse().slice(0,2).join('/');};
-    var card='<div class="r2p-card"><h3 style="margin:0"><i class="ti ti-calendar-off"></i> Fora hoje <span style="font-weight:400;color:#4A5568;font-size:13px">· '+L.length+' pessoa(s) da manutenção</span></h3>'+
-      (L.length?'<div class="r2p-fora">'+L.map(function(x){return '<div><b>'+r2pEsc(x.nome)+'</b><small>'+r2pEsc(r2pHotelNome(x.hotel))+' · '+(NOMES[x.tipo]||x.tipo)+' até '+br(x.fim)+'</small></div>';}).join('')+'</div>'
-        :'<div style="font-size:13px;color:#4A5568;margin-top:6px">Ninguém de férias, atestado ou afastado hoje.</div>')+'</div>';
-    return html+card;
-  };
-  var recarregar=window.r2pCarregar;
-  if(typeof recarregar==='function') window.r2pCarregar=function(){ R2P_FORA.lista=null; return recarregar.apply(this,arguments); };
+  var f1=CAMPO_FN.foto, f2=CAMPO_FN.fotoAvulsa;
+  CAMPO_FN.foto=async function(d){ await f1(d); await pontuar('foto_chamado',d.chamadoId||'',5,'Foto no chamado - '+(d.local||'')); };
+  CAMPO_FN.fotoAvulsa=async function(d){ await f2(d); var dia=new Date().toISOString().slice(0,10); await pontuar('foto_area','fotos-'+dia,10,'Foto na área Fotos - '+(d.local||'')); };
+})();
+</script>
+<script>
+/* ===== R2 2026-12-10: Dashboard por período, prazos dos chamados, novo chamado em janela, ajuste de textos ===== */
+
+/* ---------- Prazos de resolução (horas) por prioridade ---------- */
+var R2_PRAZO_PADRAO={Urgente:1,Alta:4,Media:24,Baixa:72};
+function r2Prazos(){ var c=(ST.data&&ST.data.config&&ST.data.config.prazosChamado)||{}; var p={}; for(var k in R2_PRAZO_PADRAO) p[k]=Number(c[k])>0?Number(c[k]):R2_PRAZO_PADRAO[k]; return p; }
+function r2PrazoH(c){ return r2Prazos()[c.prioridade]||24; }
+function r2Atrasado(c){
+  if(!c||(c.status!=='Aberto'&&c.status!=='Andamento')||!c.criadoEm) return false;
+  return (Date.now()-new Date(c.criadoEm).getTime())/36e5 > r2PrazoH(c);
+}
+function r2AtrasoTxt(c){
+  var h=(Date.now()-new Date(c.criadoEm).getTime())/36e5 - r2PrazoH(c);
+  if(h<1) return Math.max(1,Math.round(h*60))+' min';
+  if(h<48) return Math.round(h)+' h';
+  return Math.round(h/24)+' dias';
+}
+function r2PrazoBadge(c){
+  return r2Atrasado(c)?'<span class="r2-atr-tag" title="Prazo de '+r2PrazoH(c)+' h para prioridade '+esc(c.prioridade||'')+'"><i class="ti ti-clock-exclamation"></i> Fora do prazo há '+r2AtrasoTxt(c)+'</span>':'';
+}
+// a cada minuto, marca os cartões que passaram do prazo sem redesenhar a tela
+setInterval(function(){
+  try{
+    var mapa={}; (ST.data&&ST.data.chamados||[]).forEach(function(c){ mapa[c.id]=c; });
+    document.querySelectorAll('[data-kid],[data-cpid]').forEach(function(el){
+      var c=mapa[el.getAttribute('data-kid')||el.getAttribute('data-cpid')]; if(!c) return;
+      el.classList.toggle('r2-atrasado',r2Atrasado(c));
+    });
+  }catch(e){}
+},60000);
+
+/* ---------- Novo chamado em janela (computador) ---------- */
+var R2NC={tipo:'apartamento',fotos:[]};
+function r2NovoChamado(){
+  if(typeof reqUser==='function'&&!reqUser()) return;
+  R2NC={tipo:'apartamento',fotos:[]};
+  r2NcAbrir();
+}
+function r2NcAbrir(){
+  var cfg=ST.data.config||{}, lista=R2NC.tipo==='apartamento'?(ST.data.apartamentos||[]):(cfg.areasComuns||[]);
+  var g=function(id){var e=document.getElementById(id);return e?e.value:'';};
+  var v={local:g('nc-lc')||R2NC.local||'',area:g('nc-ar')||R2NC.area||'',prio:g('nc-pr')||R2NC.prio||'Media',tec:g('nc-tec')||R2NC.tec||'',desc:document.getElementById('nc-ds')?g('nc-ds'):(R2NC.desc||'')};
+  if(lista.indexOf(v.local)<0) v.local='';
+  var opt=function(val,txt,sel){return '<option value="'+esc(val)+'"'+(sel?' selected':'')+'>'+esc(txt)+'</option>';};
+  var prios=[['Baixa','Baixa'],['Media','Média'],['Alta','Alta'],['Urgente','Urgente']];
+  var pz=r2Prazos();
+  var body='<div class="r2-nc">'+
+    '<div class="r2-seg"><button type="button" class="'+(R2NC.tipo==='apartamento'?'on':'')+'" onclick="r2NcTipo(\'apartamento\')"><i class="ti ti-door"></i> Apartamento</button>'+
+      '<button type="button" class="'+(R2NC.tipo==='comum'?'on':'')+'" onclick="r2NcTipo(\'comum\')"><i class="ti ti-map-pin"></i> Área comum</button></div>'+
+    '<div class="form-grid">'+
+      '<div><label>'+(R2NC.tipo==='apartamento'?'Apartamento':'Área comum')+'</label><select id="nc-lc">'+opt('','Selecione',!v.local)+lista.map(function(x){return opt(x,x,x===v.local);}).join('')+'</select></div>'+
+      '<div><label>Área técnica</label><select id="nc-ar">'+opt('','Selecione',!v.area)+(cfg.areasTecnicas||[]).map(function(x){return opt(x,x,x===v.area);}).join('')+'</select></div>'+
+      '<div><label>Prioridade</label><select id="nc-pr">'+prios.map(function(p){return opt(p[0],p[1]+' · prazo '+pz[p[0]]+' h',p[0]===v.prio);}).join('')+'</select></div>'+
+      '<div><label>Direcionar para (opcional)</label><select id="nc-tec">'+opt('','Toda a equipe',!v.tec)+(ST.data.equipe||[]).map(function(e){return opt(e.nome,e.nome,e.nome===v.tec);}).join('')+'</select></div>'+
+    '</div>'+
+    '<div style="margin-top:10px"><label>Descrição</label><textarea id="nc-ds" rows="3" placeholder="O que está acontecendo?">'+esc(v.desc)+'</textarea></div>'+
+    '<div style="margin-top:10px"><label>Fotos (opcional)</label><div class="r2-nc-fotos">'+
+      R2NC.fotos.map(function(u,i){return '<div class="r2-nc-th"><img src="'+u+'" alt="Foto"><button type="button" onclick="r2NcGuardar();R2NC.fotos.splice('+i+',1);r2NcAbrir()" aria-label="Remover foto">×</button></div>';}).join('')+
+      '<label class="r2-nc-add"><i class="ti ti-camera-plus"></i><span>Adicionar</span><input type="file" accept="image/*" multiple style="display:none" onchange="r2NcFoto(this)"></label>'+
+    '</div></div>'+
+    '<div class="r2-nc-dica"><i class="ti ti-bell"></i> Direcionado a um técnico, só o celular dele toca. Urgente toca para toda a equipe.</div>'+
+  '</div>';
+  openModal('Novo chamado',body,[{l:'Cancelar',c:'sec',f:closeModal},{l:'Abrir chamado',c:'',f:r2NcEnviar}]);
+}
+function r2NcGuardar(){
+  var g=function(id){var e=document.getElementById(id);return e?e.value:'';};
+  R2NC.local=g('nc-lc'); R2NC.area=g('nc-ar'); R2NC.prio=g('nc-pr'); R2NC.tec=g('nc-tec'); R2NC.desc=g('nc-ds');
+}
+function r2NcTipo(t){ r2NcGuardar(); R2NC.tipo=t; R2NC.local=''; r2NcAbrir(); }
+async function r2NcFoto(inp){
+  r2NcGuardar();
+  var fs=Array.from(inp.files||[]);
+  for(var i=0;i<fs.length;i++){ try{ R2NC.fotos.push(await campoComprimir(fs[i])); }catch(e){ alert(e.message); } }
+  r2NcAbrir();
+}
+function r2NcEnviar(){
+  r2NcGuardar();
+  var n=R2NC;
+  if(!n.local){ alert('Escolha o '+(n.tipo==='apartamento'?'apartamento':'local')+'.'); return; }
+  if(!n.area){ alert('Escolha a área técnica.'); return; }
+  var id=uid(), agora=new Date().toISOString();
+  var chamado={id:id,titulo:'',tipoLocal:n.tipo,local:n.local,areaTecnica:n.area,prioridade:n.prio||'Media',descricao:String(n.desc||'').trim(),status:'Aberto',criadoEm:agora,criadoPor:ST.user,reaberturas:0,tecnico:n.tec||null,fotos:'[]'};
+  var pts={usuario_id:ST.user,usuario_nome:ST.user,tipo:'chamado_aberto',descricao:'Chamado aberto - '+n.local+' ('+n.area+')',pontos:campoPts('chamado_aberto',3),referencia:id};
+  ST.data.chamados.unshift(Object.assign({},chamado,{_pend:true,_fotosPend:n.fotos.length}));
+  campoEnfileirar('novoChamado',{chamado:chamado,pts:pts});
+  n.fotos.forEach(function(u){ campoEnfileirarFoto(id,u); });
+  R2NC={tipo:'apartamento',fotos:[]};
+  closeModal();
+  if(typeof toast==='function') toast('Chamado aberto');
+  render();
+}
+
+/* ---------- Dashboard por período ---------- */
+function r2DashPer(p){ ST.dashPer=p; render(); }
+function r2Intervalo(p){
+  var hoje=todayISO();
+  if(p==='ontem'){ var o=addDays(hoje,-1); return {ini:o,fim:o,ant:{ini:addDays(hoje,-2),fim:addDays(hoje,-2)},nome:'Ontem',vs:'anteontem'}; }
+  if(p==='mes'){
+    var ini=hoje.slice(0,8)+'01', dia=Number(hoje.slice(8,10));
+    var d=new Date(ini+'T00:00:00'); d.setMonth(d.getMonth()-1); var iniA=isoD(d);
+    var ultA=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+    var fimA=iniA.slice(0,8)+pad(Math.min(dia,ultA));
+    return {ini:ini,fim:hoje,ant:{ini:iniA,fim:fimA},nome:'Este mês',vs:'mesmo período do mês passado'};
+  }
+  return {ini:hoje,fim:hoje,ant:{ini:addDays(hoje,-1),fim:addDays(hoje,-1)},nome:'Hoje',vs:'ontem'};
+}
+function r2DiaLocal(iso){ if(!iso) return ''; var d=new Date(iso); return isNaN(d)?String(iso).slice(0,10):isoD(d); }
+function r2Entre(iso,i){ var d=r2DiaLocal(iso); return d&&d>=i.ini&&d<=i.fim; }
+function r2Metricas(i){
+  var ch=ST.data.chamados||[];
+  var abertos=ch.filter(function(c){return r2Entre(c.criadoEm,i)&&c.status!=='Programado';});
+  var concl=ch.filter(function(c){return c.status==='Concluido'&&r2Entre(c.concluidoEm,i);});
+  var tempos=concl.map(function(c){return (new Date(c.concluidoEm)-new Date(c.criadoEm))/36e5;}).filter(function(h){return h>=0&&h<24*60;});
+  tempos.sort(function(a,b){return a-b;});
+  var med=tempos.length?tempos[Math.floor(tempos.length/2)]:null;
+  var noPrazo=concl.filter(function(c){return (new Date(c.concluidoEm)-new Date(c.criadoEm))/36e5<=r2PrazoH(c);}).length;
+  var ativ=(ST.data.registrosAtividades||[]).filter(function(r){return r2Entre(r.feito_em,i);}).length;
+  return {abertos:abertos,concl:concl,med:med,noPrazo:noPrazo,ativ:ativ,urg:abertos.filter(function(c){return c.prioridade==='Urgente';}).length};
+}
+function r2Horas(h){ if(h==null) return '-'; if(h<1) return Math.max(1,Math.round(h*60))+' min'; if(h<48) return (Math.round(h*10)/10).toString().replace('.',',')+' h'; return Math.round(h/24)+' dias'; }
+function r2Delta(a,b,menorMelhor){
+  if(b==null||a==null) return '';
+  if(a===b) return '<span class="r2-dl eq">igual</span>';
+  var sobe=a>b, bom=menorMelhor?!sobe:sobe;
+  var txt=typeof a==='number'&&typeof b==='number'&&b>0&&Number.isInteger(a)&&Number.isInteger(b)?(sobe?'+':'')+(a-b):(sobe?'subiu':'caiu');
+  return '<span class="r2-dl '+(bom?'bom':'ruim')+'"><i class="ti ti-arrow-'+(sobe?'up':'down')+'-right"></i>'+txt+'</span>';
+}
+function r2Kpi(t,v,sub,cls,acao){
+  return '<div class="card r2-kpi '+(cls||'')+'"'+(acao?' onclick="'+acao+'" role="button" tabindex="0"':'')+'><h3>'+t+'</h3><div class="big">'+v+'</div>'+(sub?'<div class="r2-kpi-sub">'+sub+'</div>':'')+'</div>';
+}
+function r2Barras(titulo,ic,itens,vazio){
+  var max=1; itens.forEach(function(x){ if(x[1]>max) max=x[1]; });
+  return '<div class="card"><div class="r2-ct"><i class="ti '+ic+'"></i> '+titulo+'</div>'+
+    (itens.length?'<div class="bar-chart">'+itens.map(function(x){return '<div class="bar-row"><div title="'+esc(x[0])+'" class="r2-bl">'+esc(x[0])+'</div><div class="bar-bg"><div class="bar-fg" style="width:'+(x[1]*100/max)+'%"></div></div><div>'+x[1]+'</div></div>';}).join('')+'</div>'
+      :'<div class="r2-vz">'+vazio+'</div>')+'</div>';
+}
+function r2Top(lista,campo,n){
+  var m={}; lista.forEach(function(c){ var k=String(c[campo]||'').trim(); if(k) m[k]=(m[k]||0)+1; });
+  return Object.keys(m).map(function(k){return [k,m[k]];}).sort(function(a,b){return b[1]-a[1];}).slice(0,n||6);
+}
+function r2Linha(i,ms){
+  // linha do tempo: por hora (um dia) ou por dia (mês)
+  var ch=ST.data.chamados||[], porDia=i.ini!==i.fim, slots=[], k;
+  if(porDia){ for(k=i.ini;k<=i.fim;k=addDays(k,1)) slots.push(k); }
+  else { for(k=0;k<24;k++) slots.push(k); }
+  var chave=function(iso){ var d=new Date(iso); return porDia?isoD(d):d.getHours(); };
+  var ab={}, co={};
+  ms.abertos.forEach(function(c){ var x=chave(c.criadoEm); ab[x]=(ab[x]||0)+1; });
+  ms.concl.forEach(function(c){ var x=chave(c.concluidoEm); co[x]=(co[x]||0)+1; });
+  var max=1; slots.forEach(function(s){ max=Math.max(max,ab[s]||0,co[s]||0); });
+  var agoraH=new Date().getHours(), hoje=todayISO();
+  return '<div class="card"><div class="r2-ct"><i class="ti ti-chart-histogram"></i> '+(porDia?'Chamados por dia':'Chamados por hora')+
+      '<span class="r2-leg"><b class="la"></b>Abertos <b class="lc"></b>Concluídos</span></div>'+
+    '<div class="r2-tl'+(porDia?' dia':'')+'">'+slots.map(function(s){
+      var a=ab[s]||0, c=co[s]||0, fut=porDia?s>hoje:(i.ini===hoje&&s>agoraH);
+      var rot=porDia?String(Number(String(s).slice(8,10))):(s%3===0?s+'h':'');
+      return '<div class="r2-tlc'+(fut?' fut':'')+'" title="'+(porDia?String(s).slice(8,10)+'/'+String(s).slice(5,7):s+'h')+': '+a+' aberto(s), '+c+' concluído(s)">'+
+        '<div class="r2-tlb"><span class="a" style="height:'+(a*100/max)+'%"></span><span class="c" style="height:'+(c*100/max)+'%"></span></div><em>'+rot+'</em></div>';
+    }).join('')+'</div></div>';
+}
+function r2CheckPct(dia){
+  var itens=(ST.data.checklistItens||[]).filter(function(x){return x.tipo==='diario';});
+  if(!itens.length) return null;
+  var feitos={};
+  (ST.data.checklist||[]).forEach(function(r){ if(r.tipo==='diario'&&String(r.data||'').slice(0,10)===dia&&(r.concluido===true||r.concluido==='true'||r.concluido==='sim')) feitos[r.itemId]=1; });
+  if(dia===todayISO()){ var est=ckLoad('diario',dia); for(var id in est){ if(est[id]&&est[id].c) feitos[id]=1; else delete feitos[id]; } }
+  var n=itens.filter(function(x){return feitos[x.id];}).length;
+  return Math.round(n*100/itens.length);
+}
+function renderDash(){
+  var per=ST.dashPer||'hoje', I=r2Intervalo(per), M=r2Metricas(I), A=r2Metricas(I.ant);
+  var ch=ST.data.chamados||[], hoje=todayISO();
+  var pend=ch.filter(function(c){return c.status==='Aberto'||c.status==='Andamento';});
+  var urgP=pend.filter(function(c){return c.prioridade==='Urgente';});
+  var atr=pend.filter(r2Atrasado);
+  var prog=ch.filter(function(c){return c.status==='Programado';});
+  var cpd=(ST.data.compras||[]).filter(function(c){return c.status==='Aguardando';});
+  var fmtD=function(d){return d.slice(8,10)+'/'+d.slice(5,7);};
+  var faixa=I.ini===I.fim?fmtD(I.ini):fmtD(I.ini)+' a '+fmtD(I.fim);
+
+  var topo='<div class="r2-dtop"><div class="r2-seg">'+[['hoje','Hoje'],['ontem','Ontem'],['mes','Este mês']].map(function(p){return '<button class="'+(per===p[0]?'on':'')+'" onclick="r2DashPer(\''+p[0]+'\')">'+p[1]+'</button>';}).join('')+'</div>'+
+    '<div class="r2-dfaixa">'+faixa+' · comparado com '+I.vs+'</div></div>';
+
+  var agora='<div class="r2-dsec">Agora</div><div class="grid cards-resumo r2-kpis">'+
+    r2Kpi('Em aberto',ch.filter(function(c){return c.status==='Aberto';}).length,'','',"goto('chamados')")+
+    r2Kpi('Em andamento',ch.filter(function(c){return c.status==='Andamento';}).length,'','',"goto('chamados')")+
+    r2Kpi('Urgentes',urgP.length,'',urgP.length?'urgente':'',"goto('chamados')")+
+    r2Kpi('Fora do prazo',atr.length,atr.length?'precisam de atenção':'tudo dentro do prazo',atr.length?'urgente r2-pisca-kpi':'',"goto('chamados')")+
+    r2Kpi('Programados',prog.length,'manutenções agendadas','',"goto('apartamentos')")+
+    r2Kpi('Compras pendentes',cpd.length,'',cpd.length?'alerta':'',"goto('compras')")+
+  '</div>';
+
+  var taxa=M.concl.length?Math.round(M.noPrazo*100/M.concl.length):null, taxaA=A.concl.length?Math.round(A.noPrazo*100/A.concl.length):null;
+  var ck=per==='mes'?null:r2CheckPct(I.ini);
+  var periodo='<div class="r2-dsec">'+I.nome+'</div><div class="grid cards-resumo r2-kpis">'+
+    r2Kpi('Chamados abertos',M.abertos.length,r2Delta(M.abertos.length,A.abertos.length,true)+(M.urg?' · '+M.urg+' urgente(s)':''))+
+    r2Kpi('Concluídos',M.concl.length,r2Delta(M.concl.length,A.concl.length,false))+
+    r2Kpi('Tempo de solução',r2Horas(M.med),'mediana · '+I.vs+': '+r2Horas(A.med))+
+    r2Kpi('Resolvidos no prazo',taxa==null?'-':taxa+'%',taxaA==null?'':r2Delta(taxa,taxaA,false)+' · '+I.vs+': '+taxaA+'%',taxa!=null&&taxa<70?'alerta':'')+
+    r2Kpi('Atividades',M.ativ,r2Delta(M.ativ,A.ativ,false))+
+    (ck!=null?r2Kpi('Checklist diário',ck+'%',ck===100?'completo':'',ck<100?'alerta':''):'')+
+  '</div>';
+
+  var graf='<div class="r2-dgrid">'+r2Linha(I,M)+
+    r2Barras('Por área técnica','ti-tools',r2Top(M.abertos,'areaTecnica',6),'Nenhum chamado aberto no período.')+'</div>'+
+    '<div class="r2-dgrid">'+
+    r2Barras('Quem mais concluiu','ti-trophy',r2Top(M.concl,'concluidoPor',6),'Nenhum chamado concluído no período.')+
+    r2Barras('Locais com mais chamados','ti-map-pin',r2Top(M.abertos,'local',6),'Nenhum chamado aberto no período.')+'</div>';
+
+  var urgHtml='';
+  var lista=urgP.concat(atr.filter(function(c){return c.prioridade!=='Urgente';}));
+  if(lista.length){
+    urgHtml='<div class="section"><h3 class="titulo" style="color:#c0392b"><i class="ti ti-alert-triangle"></i> Precisam de atenção ('+lista.length+')</h3>'+
+      '<div class="card" style="padding:0;overflow:hidden">'+lista.slice(0,12).map(function(c){
+        return '<div class="r2-at'+(r2Atrasado(c)?' r2-atrasado':'')+'" data-kid="'+esc(c.id)+'" onclick="goto(\'chamados\')">'+
+          '<div style="flex:1;min-width:140px"><b><i class="ti ti-door"></i> '+esc(c.local||'-')+'</b> <span class="badge p-'+esc(c.prioridade)+'">'+esc(c.prioridade)+'</span>'+
+            '<div class="r2-at-s">'+esc(c.areaTecnica||'')+(c.descricao?' · '+esc(String(c.descricao).slice(0,90)):'')+'</div></div>'+
+          '<div class="r2-at-d">'+tempoDecorrido(c.criadoEm)+(c.tecnico?'<div><i class="ti ti-user"></i> '+esc(c.tecnico)+'</div>':'')+r2PrazoBadge(c)+'</div></div>';
+      }).join('')+'</div></div>';
+  }
+
+  var lb=(ST.data.lembretes||[]).filter(function(l){
+    if(l.status==='Concluido') return false;
+    var ini=String(l.dataInicio||'').slice(0,10), fim=addDays(ini,(Number(l.duracao)||1)-1);
+    return hoje>=ini&&hoje<=fim;
+  });
+  var lbHtml=lb.length?'<div class="card" style="margin-bottom:16px"><div class="r2-ct"><i class="ti ti-bell"></i> Lembretes de hoje ('+lb.length+')</div>'+
+    lb.map(function(l){return '<div class="ck-item" style="margin-bottom:6px"><div class="txt">'+esc(l.texto)+'</div></div>';}).join('')+'</div>':'';
+
+  var ul=M.concl.slice().sort(function(a,b){return String(b.concluidoEm||'').localeCompare(String(a.concluidoEm||''));}).slice(0,6);
+  var ulHtml='<div class="section"><h3 class="titulo"><i class="ti ti-checks"></i> Últimos concluídos · '+I.nome.toLowerCase()+'</h3>'+
+    (ul.length?'<div class="card" style="padding:0;overflow:hidden">'+tblCh(ul,true)+'</div>':'<div class="card r2-vz">Nenhum chamado concluído no período.</div>')+'</div>';
+
+  return topo+agora+periodo+urgHtml+lbHtml+graf+ulHtml;
+}
+// a tela do Dashboard se atualiza sozinha a cada 2 minutos (sem recarregar os dados)
+setInterval(function(){ try{ if(ST.page==='dashboard'&&!document.querySelector('#mroot .modal')&&document.visibilityState==='visible') render(); }catch(e){} },120000);
+
+function r2Cap(t){ t=String(t==null?'':t); return t.charAt(0).toUpperCase()+t.slice(1); }
+/* ---------- Ordem dos itens do checklist (ADM) ---------- */
+function r2CkOrdenar(l){
+  return l.map(function(x,i){return [x,i];}).sort(function(a,b){
+    var oa=a[0].ordem==null?1e9:Number(a[0].ordem), ob=b[0].ordem==null?1e9:Number(b[0].ordem);
+    return (oa-ob)||(a[1]-b[1]);
+  }).map(function(p){return p[0];});
+}
+var R2CK_T=null;
+function r2CkMover(id,dir){
+  if(!isAdmin()) return;
+  var todos=(ST.data.checklistItens||[]).slice(), alvo=todos.find(function(i){return i.id===id;}); if(!alvo) return;
+  var doTipo=todos.filter(function(i){return i.tipo===alvo.tipo;}), p=doTipo.indexOf(alvo), q=p+dir;
+  if(q<0||q>=doTipo.length) return;
+  var outro=doTipo[q], ia=todos.indexOf(alvo), ib=todos.indexOf(outro);
+  todos[ia]=outro; todos[ib]=alvo;
+  todos=todos.map(function(x,i){ return Object.assign({},x,{ordem:i+1}); });
+  ST.data.checklistItens=todos;
+  render();
+  clearTimeout(R2CK_T);
+  R2CK_T=setTimeout(async function(){
+    try{
+      var l=ST.data.checklistItens||[];
+      for(var i=0;i<l.length;i++) await sbPatch('checklist_itens?id=eq.'+encodeURIComponent(l[i].id),{ordem:l[i].ordem});
+      if(typeof toast==='function') toast('Ordem do checklist salva');
+    }catch(e){ alert('Não foi possível salvar a nova ordem: '+(e&&e.message||e)); }
+  },900);
+}
+/* ---------- Textos que não cabem nas caixinhas: diminui a letra até caber ---------- */
+function r2Caber(raiz){
+  (raiz||document).querySelectorAll('.apart').forEach(function(el){
+    el.style.fontSize='';
+    var t=el.getAttribute('data-apt'); if(t&&!el.title) el.title=t;
+    var tam=parseFloat(getComputedStyle(el).fontSize)||13, n=0;
+    while((el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1)&&tam>9&&n<8){ tam-=1; el.style.fontSize=tam+'px'; n++; }
+  });
+}
+(function(){
+  var ag=false;
+  function rodar(){ ag=false; try{ r2Caber(document); }catch(e){} }
+  new MutationObserver(function(){ if(!ag){ ag=true; requestAnimationFrame(rodar); } }).observe(document.body||document.documentElement,{childList:true,subtree:true});
+  window.addEventListener('resize',function(){ if(!ag){ ag=true; requestAnimationFrame(rodar); } });
 })();
 </script>
 </body>
