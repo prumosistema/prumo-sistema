@@ -7249,7 +7249,7 @@ function r2pMais(){
     ['relatorio','ti-report','Relatório PDF','Montar relatório da regional']
   ].map(function(a){return '<button onclick="r2pMaisFechar();r2pSetAba(\''+a[0]+'\');window.scrollTo(0,0)"'+(R2P.aba===a[0]?' class="on"':'')+'><i class="ti '+a[1]+'"></i><div><b>'+a[2]+'</b><span>'+a[3]+'</span></div></button>';}).join('')+
   '<div class="r2p-sh-sep"></div>'+
-  [['r2pHoteisGerir()','ti-building-plus','Hotéis','Adicionar, editar ou excluir'],
+  [['r2pHoteisGerir()','ti-building','Hotéis','Editar, ativar ou excluir'],
    ['r2pAcessos()','ti-key','Acessos','Quem entra no Prumo Controle'],
    ['r2pPDF()','ti-file-type-pdf','Baixar PDF da tela','Imprime a aba aberta'],
    ['r2pInstalar()','ti-device-mobile-down','Instalar no celular','Ícone na tela inicial'],
@@ -7289,7 +7289,7 @@ function r2pRenderDash(){
     '<label><span class="r2p-dk">Período</span><i class="ti ti-calendar r2p-mo"></i> <select onchange="r2pSetFiltro(\'per\',this.value)">'+R2P_PER.map(function(p){return '<option value="'+p[0]+'"'+(R2P.f.per===p[0]?' selected':'')+'>'+p[1]+'</option>';}).join('')+'</select></label>'+
     '<span style="flex:1"></span>'+
     (R2P.dados?'<span class="r2p-upd">Atualizado às '+R2P.dados.em.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</span>':'')+
-    '<button class="r2p-btn sm r2p-btn-out r2p-dk" onclick="r2pHoteisGerir()"><i class="ti ti-building-plus"></i> Hotéis</button>'+
+    '<button class="r2p-btn sm r2p-btn-out r2p-dk" onclick="r2pHoteisGerir()"><i class="ti ti-building"></i> Hotéis</button>'+
     '<button class="r2p-btn sm r2p-btn-out r2p-dk" onclick="r2pAcessos()"><i class="ti ti-key"></i> Acessos</button>'+
     '<button class="r2p-btn sm r2p-btn-out r2p-dk" onclick="r2pPDF()"><i class="ti ti-file-type-pdf"></i> Baixar PDF</button>'+
     '<button class="r2p-btn sm r2p-atz" onclick="r2pCarregar()" title="Atualizar"><i class="ti ti-refresh"></i><span class="r2p-dk"> Atualizar</span></button></div>';
@@ -8207,7 +8207,8 @@ function r2pHoteisLista(msg){
     (lix.length?'<div class="r2p-lix"><div class="r2p-lix-t"><i class="ti ti-trash"></i> Lixeira ('+lix.length+')</div>'+
       '<div style="font-size:12px;color:#4A5568;margin-bottom:8px">Hotéis na lixeira saem do menu e do Prumo Controle, mas nenhum dado foi apagado. Restaurar devolve tudo como estava.</div>'+
       '<table class="r2p-tbl"><tbody>'+lix.map(linhaLix).join('')+'</tbody></table></div>':'')+
-    '<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="r2p-btn" onclick="r2pHotelForm(-1)"><i class="ti ti-building-plus"></i> Adicionar hotel</button>'+
+    '<div style="font-size:12px;color:#4A5568;margin-top:12px">Para incluir um hotel novo na rede, fale com a Prumo.</div>'+
+    '<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">'+
     '<button class="r2p-btn r2p-btn-out" onclick="r2pHotelBackups()"><i class="ti ti-database-export"></i> Cópias de segurança</button></div>');
 }
 function r2pDataHora(v){ if(!v) return '-'; var d=new Date(v); return d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }
@@ -8358,6 +8359,7 @@ async function r2pHotelSalvar(i){
   var nome=document.getElementById('r2p-hn').value.trim(), slug=h?h.slug:r2pSlug(document.getElementById('r2p-hs').value);
   var at=document.getElementById('r2p-ha'); at=at?at.checked:true;
   function erro(m){er.style.display='block';er.textContent=m;}
+  if(!h) return erro('Hotéis novos são incluídos pela Prumo.');
   if(nome.length<4) return erro('Informe o nome do hotel.');
   if(!/^[a-z0-9][a-z0-9-]{1,39}$/.test(slug)) return erro('Identificador inválido. Use letras minúsculas, números e hífen (mínimo 2 caracteres).');
   if(!h&&R2_HOTEIS_TODOS.some(function(x){return x.slug===slug;})) return erro('Já existe um hotel com esse identificador.');
