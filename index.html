@@ -4807,13 +4807,24 @@ var CAMPO_FN = {
     if(d.pts) await registrarPontos(d.pts);
   },
   foto: async function(d){
-    var url='data:image/jpeg;base64,'+d.b64;
+    var drive=String(R2_DRIVE_URL||'').indexOf('https://')===0, url;
+    if(drive){
+      var r=await fetch(R2_DRIVE_URL,{method:'POST',body:JSON.stringify({chave:R2_DRIVE_CHAVE,token:r2Token(),hotel:R2_NOME,local:d.local||'Sem local',area:d.area||'',chamadoId:d.chamadoId,ref:d.ref||'',data:d.data||new Date().toISOString(),usuario:ST.user||'',b64:d.b64})});
+      var j=await r.json();
+      if(!j||!j.ok||!j.id) throw new Error('Drive: '+((j&&j.erro)||r.status));
+      url='https://drive.google.com/thumbnail?id='+j.id+'&sz=w1600';
+    } else url='data:image/jpeg;base64,'+d.b64;
     var atual=await sbGet('chamados?id=eq.'+encodeURIComponent(d.chamadoId)+'&select=fotos');
     var lista=[]; try{ lista=JSON.parse((atual&&atual[0]&&atual[0].fotos)||'[]'); }catch(e){}
-    if(lista.length<6) lista.push(url);
+    if(drive ? lista.indexOf(url)<0 : lista.length<6) lista.push(url);
     await sbPatch('chamados?id=eq.'+encodeURIComponent(d.chamadoId),{fotos:JSON.stringify(lista)});
   },
-  fotoAvulsa: async function(d){ return true; },
+  fotoAvulsa: async function(d){
+    if(String(R2_DRIVE_URL||'').indexOf('https://')!==0) return true;
+    var r=await fetch(R2_DRIVE_URL,{method:'POST',body:JSON.stringify({chave:R2_DRIVE_CHAVE,token:r2Token(),hotel:R2_NOME,local:d.local||'Geral',area:'',chamadoId:'avulsa',ref:d.ref||'',data:d.data||new Date().toISOString(),usuario:ST.user||'',b64:d.b64})});
+    var j=await r.json();
+    if(!j||!j.ok||!j.id) throw new Error('Drive: '+((j&&j.erro)||r.status));
+  },
   atividade: async function(d){
     var ex=await sbGet('registros_atividades?id=eq.'+encodeURIComponent(d.reg.id)+'&select=id');
     if(!ex||!ex.length){ var r=Object.assign({},d.reg); delete r._pend; await sbPost('registros_atividades',r); if(d.pts&&await r2PtsAtividadeLivre(d.pts.usuario_nome,r.atividade||'')) await registrarPontos(d.pts); }
