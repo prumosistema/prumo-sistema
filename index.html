@@ -1330,10 +1330,21 @@ function entrarNoSistema(){
   iniciarRealtime();
   try{ campoIniciar(); }catch(e){ console.error('campo',e); }
   setTimeout(function(){ prevGerar(true); },2500);
+  try{ r2MensagemAbrir(); }catch(e){}
   // Autorefresh leve a cada 5 min para lembretes, compras, atividades
   // Sem autorefresh - usar botao atualizar ou Realtime
 }
 
+/* mensagem da gerencia aberta pela notificacao do App Prumo (?mensagem=ID) */
+async function r2MensagemAbrir(){
+  var q=new URLSearchParams(location.search), id=q.get('mensagem'); if(!id) return;
+  try{ q.delete('mensagem'); history.replaceState(null,'',location.pathname+(q.toString()?'?'+q.toString():'')+location.hash); }catch(e){}
+  try{
+    var m=await r2Rpc('r2_mensagem_vista',{p_id:id});
+    if(!m||!m.ok) return;
+    openModal('Mensagem de '+(m.de||'gerência'),'<div style="font-size:18px;line-height:1.4;margin:6px 0 10px">'+esc(m.texto||'')+'</div><div style="font-size:12px;color:#6b7770">'+esc(fmtDT(m.criado_em))+'</div>',[{l:'Ok',c:'',f:closeModal}]);
+  }catch(e){}
+}
 function popularLoginSelectLegado(){
   var users=(ST.data&&ST.data.usuarios)||[];
   var sel=document.getElementById('login-user');
@@ -7589,6 +7600,7 @@ function r2pSecAparelhos(){
           '<td style="padding:8px;white-space:nowrap">'+(x.ativo?'<span style="color:#2F5BE0;font-weight:600"><i class="ti ti-bell-ringing"></i> Ativo</span>':'<span style="color:#8a4b12;font-weight:600"><i class="ti ti-bell-off"></i> Desativado</span>'+(x.desativado_por?'<div style="font-size:11px;color:#4A5568">por '+r2pEsc(x.desativado_por)+' em '+r2pAparData(x.desativado_em)+'</div>':''))+'</td>'+
           '<td style="padding:8px;text-align:right;white-space:nowrap">'+
             '<button class="r2p-btn sm" style="background:'+(x.ativo?'#EEF2F6;color:#161E2E':'#2F5BE0;color:#fff')+'" onclick="r2pAparAtivar('+i+','+(!x.ativo)+')">'+(x.ativo?'Desativar':'Ativar')+'</button> '+
+            (x.ativo&&x.tipo==='app'&&x.usuario_id?'<button class="r2p-btn sm" style="background:#1B4332;color:#fff" onclick="r2pMsgAbrir('+i+')" title="Enviar uma mensagem curta para o celular desta pessoa"><i class="ti ti-message"></i> Mensagem</button> ':'')+
             (x.ativo?'<button class="r2p-btn sm" style="background:#EEF2F6;color:#161E2E" onclick="r2pAparTeste('+i+')" title="Envia um alerta de teste para os celulares ativos deste usuário"><i class="ti ti-send"></i> Teste</button> ':'')+
             '<button class="r2p-btn sm" style="background:#fff;color:#c0392b;border:1px solid #f0c9c4" onclick="r2pAparExcluir('+i+')" title="Remover cadastro"><i class="ti ti-trash"></i></button>'+
           '</td></tr>';}).join('')+
@@ -7603,6 +7615,56 @@ async function r2pAparAtivar(i,ativo){
   try{ var r=await r2pRpc('r2_push_ativar',{p_id:x.id,p_ativo:ativo}); if(r&&r.ok===false) throw new Error(r.erro||'falhou');
     R2P.apar.lista=null; r2pRenderDash(); }
   catch(e){ alert('Não foi possível: '+e.message); }
+}
+/* ---------- mensagens curtas para o celular (App Prumo) ---------- */
+var R2P_MSG={hist:{}};
+function r2pMsgAbrir(i){
+  var x=R2P.apar.lista[i]; if(!x) return;
+  R2P_MSG.alvo=x;
+  r2pModal('Mensagem para '+r2pEsc(x.usuario||'usuário'),
+    '<div style="font-size:13px;color:#4A5568;margin-bottom:10px">Chega como notificação no App Prumo de '+r2pEsc(x.usuario||'')+'. Fora do horário que a pessoa escolheu no app, chega sem som.</div>'+
+    '<textarea id="r2p-msg-t" maxlength="120" rows="3" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #D5DBE3;border-radius:10px;font:inherit;resize:vertical" placeholder="Ex.: Dá um pulo na minha sala" oninput="document.getElementById(\'r2p-msg-c\').textContent=this.value.length+\' de 120\'"></textarea>'+
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px"><span id="r2p-msg-c" style="font-size:12px;color:#4A5568">0 de 120</span>'+
+    '<button class="r2p-btn" id="r2p-msg-b" onclick="r2pMsgEnviar()"><i class="ti ti-send"></i> Enviar</button></div>'+
+    '<div id="r2p-msg-r" style="margin-top:10px;font-size:13px"></div>'+
+    '<div id="r2p-msg-h" style="margin-top:14px"></div>');
+  setTimeout(function(){ var t=document.getElementById('r2p-msg-t'); if(t) t.focus(); },50);
+  r2pMsgHistorico(x.hotel,x.usuario_id);
+}
+async function r2pMsgEnviar(){
+  var x=R2P_MSG.alvo, t=document.getElementById('r2p-msg-t'), b=document.getElementById('r2p-msg-b'), r=document.getElementById('r2p-msg-r');
+  var txt=(t&&t.value||'').trim(); if(!x||!txt){ if(r) r.textContent='Escreva a mensagem.'; return; }
+  b.disabled=true; r.style.color='#4A5568'; r.textContent='Enviando...';
+  try{
+    var j=await r2pRpc('r2_mensagem_enviar',{p_hotel:x.hotel,p_usuario_id:x.usuario_id,p_texto:txt});
+    if(!j||!j.ok){
+      var m={sem_permissao:'Você não tem permissão para enviar mensagens neste hotel.',texto:'A mensagem precisa ter de 1 a 120 caracteres.',limite:'Muitas mensagens em pouco tempo. Espere um minuto.',usuario:'Usuário não encontrado neste hotel.'};
+      throw new Error(m[j&&j.erro]||'Não foi possível enviar.');
+    }
+    var entregue=false;
+    try{
+      var e=await fetch(SUPA_URL+'/functions/v1/r2-mensagem',{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify({id:j.id})});
+      var ej=null; try{ ej=await e.json(); }catch(_){}
+      entregue=!!(e.ok&&ej&&ej.ok);
+    }catch(_){}
+    t.value=''; document.getElementById('r2p-msg-c').textContent='0 de 120';
+    r.style.color=entregue?'#1B7A4E':'#8a4b12';
+    r.textContent=entregue?'Mensagem enviada para '+j.celulares+' celular(es).':'Mensagem registrada, mas a entrega no celular ainda não está ativa neste sistema.';
+    r2pMsgHistorico(x.hotel,x.usuario_id);
+  }catch(err){ r.style.color='#c0392b'; r.textContent=err.message; }
+  b.disabled=false;
+}
+async function r2pMsgHistorico(hotel,uid){
+  var box=document.getElementById('r2p-msg-h'); if(!box) return;
+  try{
+    var l=await r2pRpc('r2_mensagens_lista',{p_hotel:hotel});
+    l=(l||[]).filter(function(m){return m.para_usuario_id===uid;}).slice(0,10);
+    if(!l.length){ box.innerHTML=''; return; }
+    box.innerHTML='<div style="font-size:12px;font-weight:700;color:#4A5568;margin-bottom:6px">Últimas mensagens</div>'+
+      l.map(function(m){return '<div style="border-top:1px solid #EEF2F6;padding:6px 0;font-size:13px"><div>'+r2pEsc(m.texto)+'</div>'+
+        '<div style="font-size:12px;color:#4A5568">'+r2pAparData(m.criado_em)+' · por '+r2pEsc(m.de_nome||'')+' · '+
+        (m.visto_em?'<span style="color:#1B7A4E">Visto às '+new Date(m.visto_em).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</span>':(m.enviado_em?'Entregue, não visto':'Não entregue'))+'</div></div>';}).join('');
+  }catch(e){ box.innerHTML=''; }
 }
 async function r2pAparTeste(i){
   var x=R2P.apar.lista[i]; if(!x) return;
