@@ -7388,7 +7388,7 @@ function r2htvRender(){
   if(R2HTV.urg&&ids.some(function(id){return R2HTV.urg.indexOf(id)<0;})) r2htvBip();
   R2HTV.urg=ids;
   var peso={Urgente:0,Alta:1,Media:2,Baixa:3};
-  var lista=ab.slice().sort(function(a,b){ return ((peso[a.prioridade]||2)-(peso[b.prioridade]||2)) || (r2Atrasado(b)-r2Atrasado(a)) || String(a.criadoEm).localeCompare(String(b.criadoEm)); }).slice(0,12);
+  var lista=ab.slice().sort(function(a,b){ return ((a.prioridade in peso?peso[a.prioridade]:2)-(b.prioridade in peso?peso[b.prioridade]:2)) || (r2Atrasado(b)-r2Atrasado(a)) || String(a.criadoEm).localeCompare(String(b.criadoEm)); }).slice(0,12);
   function big(l,v,cor){return '<div style="background:#141A24;border:1px solid #222A36;border-radius:16px;padding:16px 20px"><div style="font-size:clamp(13px,1vw,18px);color:#8A96A8">'+l+'</div><div style="font-size:clamp(40px,4.4vw,84px);font-weight:800;line-height:1.05;color:'+(cor||'#F3F5F8')+'">'+v+'</div></div>';}
   var corP={Urgente:'#FF6B5E',Alta:'#F5B547',Media:'#AEB8C6',Baixa:'#7C889A'};
   var html='<div style="display:flex;align-items:center;gap:16px;padding:18px 28px;border-bottom:1px solid #222A36">'+
