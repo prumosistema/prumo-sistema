@@ -7205,11 +7205,12 @@ function r2pParadosCard(){
 }
 /* ---------- mensagem para o hotel inteiro ---------- */
 function r2pMsgHotelAbrir(slug){
-  r2pModal('Mensagem para '+r2pEsc(r2pHotelNome(slug)),
-    '<div style="font-size:13px;color:#4A5568;margin-bottom:10px">Vai para o celular de todos que usam o App Prumo neste hotel. Exemplo: "Amanhã falta água das 9h às 11h".</div>'+
+  r2pModal(slug?'Mensagem para '+r2pEsc(r2pHotelNome(slug)):'Mensagem para um hotel',
+    (slug?'':'<label>Hotel</label><select id="r2p-mh-h" onchange="var b=document.getElementById(\'r2p-mh-b\');if(b)b.setAttribute(\'data-h\',this.value)">'+R2_HOTEIS.map(function(h){return '<option value="'+h.slug+'">'+r2pEsc(h.nome)+'</option>';}).join('')+'</select>')+
+    '<div style="font-size:13px;color:#4A5568;margin-bottom:10px">Vai para o celular de todos que usam o App Prumo '+(slug?'neste hotel':'no hotel escolhido')+'. Exemplo: "Amanhã falta água das 9h às 11h".</div>'+
     '<textarea id="r2p-mh-t" maxlength="120" rows="3" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #E6E8EC;border-radius:8px;font:inherit" oninput="document.getElementById(\'r2p-mh-c\').textContent=this.value.length+\' de 120\'"></textarea>'+
     '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span id="r2p-mh-c" style="font-size:12px;color:#4A5568">0 de 120</span>'+
-    '<button class="r2p-btn" id="r2p-mh-b" onclick="r2pMsgHotelEnviar(\''+slug+'\')"><i class="ti ti-send"></i> Enviar para todos</button></div>'+
+    '<button class="r2p-btn" id="r2p-mh-b" data-h="'+(slug||R2_HOTEIS[0].slug)+'" onclick="r2pMsgHotelEnviar(this.getAttribute(\'data-h\'))"><i class="ti ti-send"></i> Enviar para todos</button></div>'+
     '<div id="r2p-mh-r" style="font-size:13px;margin-top:10px"></div>');
   setTimeout(function(){var t=document.getElementById('r2p-mh-t');if(t)t.focus();},50);
 }
@@ -7887,7 +7888,8 @@ function r2pSecAparelhosHoteis(){
   var html='<div class="r2p-card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">'+
       '<div><h3 style="margin:0"><i class="ti ti-device-mobile"></i> Aparelhos que recebem alertas</h3>'+
       '<div style="font-size:13px;color:#4A5568;margin-top:4px">'+at+' ativo'+(at===1?'':'s')+' · '+(L.length-at)+' desativado'+(L.length-at===1?'':'s')+'. Desativar para de mandar alertas para aquele celular, sem apagar o cadastro.</div></div>'+
-      '<button class="r2p-btn sm" onclick="R2P.apar.lista=null;r2pRenderDash()"><i class="ti ti-refresh"></i> Atualizar</button></div>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="r2p-btn sm" onclick="r2pMsgHotelAbrir(R2P.f.hotel||\'\')"><i class="ti ti-speakerphone"></i> Mensagem para um hotel</button>'+
+      '<button class="r2p-btn sm" onclick="R2P.apar.lista=null;r2pRenderDash()"><i class="ti ti-refresh"></i> Atualizar</button></div></div>'+
     (semCel.length?'<div style="margin-top:12px;padding:10px 12px;border-radius:10px;background:#FDF2E9;color:#8a4b12;font-size:13px"><i class="ti ti-alert-triangle"></i> Sem nenhum celular ativo: <b>'+semCel.map(function(h){return r2pEsc(h.nome);}).join(', ')+'</b>. Urgentes desses hotéis não vão tocar em ninguém.</div>':'')+
     '</div>';
   r2pHoteisSel().forEach(function(h){
