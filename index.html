@@ -556,13 +556,14 @@ body.campo-on #demo-faixa{bottom:78px}
       <div style="font-size:13px;color:#161E2E;font-weight:600;margin-bottom:10px">Acesso do Prumo Controle</div>
       <div style="margin-bottom:10px">
         <label style="display:block;font-size:12px;color:#4A5568;font-weight:500;margin-bottom:4px">Login</label>
-        <input id="login-rede-lg" autocomplete="username" style="width:100%;padding:10px;border:1px solid #E2E8F0;border-radius:8px;font-size:14px">
+        <input id="login-rede-lg" autocomplete="username" autocapitalize="characters" autocorrect="off" spellcheck="false" style="width:100%;padding:10px;border:1px solid #E2E8F0;border-radius:8px;font-size:14px">
       </div>
       <div style="margin-bottom:14px">
         <label style="display:block;font-size:12px;color:#4A5568;font-weight:500;margin-bottom:4px">Senha</label>
         <input id="login-rede-pw" type="password" autocomplete="current-password" style="width:100%;padding:10px;border:1px solid #E2E8F0;border-radius:8px;font-size:14px">
       </div>
       <button id="login-rede-bt" onclick="fazerLoginRede()" style="width:100%;padding:12px;background:#0E1116;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer">Entrar como gerência da rede</button>
+      <div style="text-align:center;margin-top:10px"><a href="#" onclick="r2SenhaEsqueci(document.getElementById('login-rede-lg').value);return false;" style="font-size:13px;color:#161E2E">Esqueci a senha</a></div>
     </div>
     <div style="text-align:center;margin-top:14px"><a href="#" id="login-rede-lk" onclick="loginRedeAlternar();return false;" style="font-size:13px;color:#161E2E">Entrar com o acesso do Prumo Controle</a></div>
   </div>
@@ -1382,6 +1383,7 @@ function reqUser(){if(!ST.user){alert('Selecione um usuario.');return false;}ret
 
 // Retorna perfil do usuario logado
 function getPerfil(){
+  if(R2_SESSAO&&R2_SESSAO.tipo==='portal') return 'admin';
   var users=ST.data&&ST.data.usuarios||[];
   var u=users.find(function(x){return x.nome===ST.user;});
   return u?u.perfil||'operador':'operador';
@@ -5462,7 +5464,8 @@ function init(){
 }
 
 async function r2ConferirSessao(){
-  var cands=[r2TokenHotel(), r2TokenPortal()].filter(Boolean);
+  /* aberto de dentro do Prumo Controle: a conta do Controle vem antes de qualquer usuario salvo do hotel */
+  var cands=(window.parent!==window?[r2TokenPortal(), r2TokenHotel()]:[r2TokenHotel(), r2TokenPortal()]).filter(Boolean);
   for(var i=0;i<cands.length;i++){
     var tk=cands[i];
     try{
@@ -5486,7 +5489,12 @@ function r2Entrar(info){
   call('bootstrap',{},function(d){
     ST.data=d;
     var us=d.usuarios||[], u=null;
-    if(info.tipo==='portal') u=us.find(function(x){return String(x.login||'').toUpperCase()==='ADM';})||us.find(function(x){return x.perfil==='admin';});
+    if(info.tipo==='portal'){
+      /* a conta do Prumo Controle vale como a mesma pessoa em todos os hoteis, com perfil de administrador */
+      var plg=String(info.login||info.nome||'Gerente').trim();
+      u=us.find(function(x){return String(x.login||'').toUpperCase()===plg.toUpperCase();})||
+        {id:'portal:'+plg.toUpperCase(),nome:plg.toLowerCase().replace(/(^|\s)\S/g,function(c){return c.toUpperCase();}),perfil:'admin'};
+    }
     else u=us.find(function(x){return x.id===info.usuario_id;});
     if(!u) u={id:info.usuario_id||'portal',nome:info.nome||'Gerente'};
     ST.user=u.nome; ST.userId=u.id;
@@ -5529,7 +5537,7 @@ async function fazerLoginRede(){
   var lgEl=document.getElementById('login-rede-lg'), pwEl=document.getElementById('login-rede-pw'), bt=document.getElementById('login-rede-bt');
   var erro=document.getElementById('login-erro');
   function msg(t){ erro.style.display='block'; erro.textContent=t; }
-  var lg=(lgEl.value||'').trim(), pw=pwEl.value;
+  var lg=(lgEl.value||'').trim().replace(/\s+/g,' ').toUpperCase(), pw=pwEl.value;
   if(!lg||!pw){ msg('Informe o login e a senha do Prumo Controle.'); return; }
   msg('Entrando...'); bt.disabled=true;
   try{
@@ -6962,7 +6970,7 @@ function r2pAbrirHotel(slug){ r2pIr(slug); }
 function r2pRenderUser(){
   var el=document.getElementById('r2p-user');
   if(R2P.sessao){
-    el.innerHTML='<span class="r2p-chip"><i class="ti ti-user-shield"></i> <span class="r2p-link-txt">'+r2pEsc(R2P.sessao.nome||R2P.sessao.login)+'</span></span>'+
+    el.innerHTML='<span class="r2p-chip" style="cursor:pointer" title="Minha conta: e-mail e senha" onclick="r2pMinhaConta()"><i class="ti ti-user-shield"></i> <span class="r2p-link-txt">'+r2pEsc(R2P.sessao.nome||R2P.sessao.login)+'</span></span>'+
       '<button class="r2p-btn ghost sm" onclick="r2pSair()"><i class="ti ti-logout"></i><span class="r2p-link-txt"> Sair</span></button>';
   } else {
     el.innerHTML='<button class="r2p-btn light sm" onclick="r2pIr(\'dashboard\')"><i class="ti ti-lock"></i> Gerente</button>';
@@ -6977,17 +6985,125 @@ function r2pLoginModal(){
         '<div style="font-size:17px;font-weight:700;color:#0E1116">Painel da rede</div>'+
         '<div style="font-size:13px;color:#4A5568;margin-top:3px">Acesso único a todos os hotéis da R2</div>'+
       '</div>'+
-      '<label>Login</label><input id="r2p-lg" autocomplete="username">'+
+      '<label>Login</label><input id="r2p-lg" autocomplete="username" autocapitalize="characters" autocorrect="off" spellcheck="false">'+
       '<label>Senha</label><input id="r2p-pw" type="password" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')r2pEntrar()">'+
       '<div class="r2p-err" id="r2p-er"></div>'+
       '<button class="r2p-btn" style="width:100%;justify-content:center;padding:12px" onclick="r2pEntrar()" id="r2p-bt">Entrar</button>'+
+      '<div style="text-align:center;margin-top:12px"><a href="#" style="font-size:13px;color:#161E2E" onclick="r2SenhaEsqueci(document.getElementById(\'r2p-lg\').value);return false;">Esqueci a senha</a></div>'+
     '</div></div>';
   setTimeout(function(){var i=document.getElementById('r2p-lg');if(i)i.focus();},50);
+}
+/* ---------- senha do Prumo Controle: recuperar por e-mail e minha conta ---------- */
+async function r2sRpc(fn,args,tk){
+  var h={apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'Content-Type':'application/json'}; if(tk) h['x-r2-sessao']=tk;
+  var r=await fetch(SUPA_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify(args)});
+  var t=await r.text(), j=null; try{ j=t?JSON.parse(t):null; }catch(e){}
+  if(!r.ok) throw new Error((j&&j.message)||t.slice(0,160));
+  return j;
+}
+function r2sEsc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function r2SenhaFechar(){ var o=document.getElementById('r2s-ov'); if(o) o.remove(); }
+function r2SenhaTela(corpo){
+  r2SenhaFechar();
+  var o=document.createElement('div'); o.id='r2s-ov';
+  o.style.cssText='position:fixed;inset:0;background:rgba(10,42,34,.55);z-index:100000;display:flex;align-items:center;justify-content:center;padding:16px;font-family:inherit';
+  o.innerHTML='<div style="background:#fff;border-radius:14px;max-width:400px;width:100%;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.25)">'+
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:17px;color:#0E1116">Recuperar senha do Prumo Controle</b>'+
+    '<button type="button" onclick="r2SenhaFechar()" style="border:none;background:#EEF1F5;color:#161E2E;border-radius:8px;padding:6px 10px;cursor:pointer">Fechar</button></div>'+corpo+'</div>';
+  o.addEventListener('click',function(e){ if(e.target===o) r2SenhaFechar(); });
+  document.body.appendChild(o);
+}
+var R2S_CAMPO='width:100%;box-sizing:border-box;padding:10px;border:1px solid #E6E8EC;border-radius:8px;font-size:14px;margin:4px 0 10px';
+var R2S_BT='width:100%;padding:12px;background:#0E1116;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer';
+function r2SenhaMsg(t,ok){ var e=document.getElementById('r2s-msg'); if(!e) return; e.style.display=t?'block':'none'; e.style.color=ok?'#161E2E':'#c0392b'; e.textContent=t||''; }
+function r2SenhaEsqueci(login){
+  r2SenhaTela('<div style="font-size:13px;color:#4A5568;margin-bottom:10px">Informe o seu login. Se ele tiver e-mail cadastrado, você recebe um código de 6 números para criar uma senha nova.</div>'+
+    '<label style="font-size:13px;font-weight:600">Login</label><input id="r2s-lg" style="'+R2S_CAMPO+'" autocapitalize="characters" autocorrect="off" spellcheck="false" value="'+r2sEsc((login||'').trim())+'">'+
+    '<div id="r2s-msg" style="display:none;font-size:13px;margin-bottom:10px"></div>'+
+    '<button type="button" id="r2s-bt" style="'+R2S_BT+'" onclick="r2SenhaPedir()">Enviar código</button>'+
+    '<div style="text-align:center;margin-top:10px"><a href="#" style="font-size:13px;color:#161E2E" onclick="r2SenhaCodigo(document.getElementById(\'r2s-lg\').value);return false;">Já tenho um código</a></div>'+
+    '<div style="font-size:12px;color:#4A5568;margin-top:12px">Sem e-mail cadastrado? Peça a outro administrador do Prumo Controle para trocar sua senha em Acessos.</div>');
+  setTimeout(function(){ var i=document.getElementById('r2s-lg'); if(i) i.focus(); },50);
+}
+async function r2SenhaPedir(){
+  var lg=(document.getElementById('r2s-lg').value||'').trim(), bt=document.getElementById('r2s-bt');
+  if(!lg){ r2SenhaMsg('Informe o login.'); return; }
+  bt.disabled=true; r2SenhaMsg('Enviando...',true);
+  try{
+    var r=await r2sRpc('r2_senha_pedir',{p_login:lg});
+    if(r&&r.erro==='limite'){ r2SenhaMsg('Muitos pedidos de código. Espere uma hora e tente de novo.'); bt.disabled=false; return; }
+    r2SenhaCodigo(lg,true);
+  }catch(e){ bt.disabled=false; r2SenhaMsg('Não foi possível enviar: '+e.message); }
+}
+function r2SenhaCodigo(lg,enviado){
+  r2SenhaTela((enviado?'<div style="font-size:13px;color:#161E2E;background:#E3E9F2;border-radius:8px;padding:9px 12px;margin-bottom:12px">Se o login <b>'+r2sEsc(lg)+'</b> tiver e-mail cadastrado, o código chega em até 2 minutos. Confira também a caixa de spam.</div>':'')+
+    '<input type="hidden" id="r2s-lg" value="'+r2sEsc(lg)+'">'+
+    (enviado?'':'<label style="font-size:13px;font-weight:600">Login</label><input id="r2s-lg2" style="'+R2S_CAMPO+'" autocapitalize="characters" value="'+r2sEsc(lg)+'">')+
+    '<label style="font-size:13px;font-weight:600">Código recebido</label><input id="r2s-cod" style="'+R2S_CAMPO+';letter-spacing:4px;font-size:18px" inputmode="numeric" maxlength="6" autocomplete="one-time-code">'+
+    '<label style="font-size:13px;font-weight:600">Senha nova</label><input id="r2s-s1" type="password" style="'+R2S_CAMPO+'" autocomplete="new-password">'+
+    '<label style="font-size:13px;font-weight:600">Repita a senha nova</label><input id="r2s-s2" type="password" style="'+R2S_CAMPO+'" autocomplete="new-password">'+
+    '<div id="r2s-msg" style="display:none;font-size:13px;margin-bottom:10px"></div>'+
+    '<button type="button" id="r2s-bt" style="'+R2S_BT+'" onclick="r2SenhaConfirmar()">Criar senha nova</button>'+
+    '<div style="text-align:center;margin-top:10px"><a href="#" style="font-size:13px;color:#161E2E" onclick="r2SenhaEsqueci(document.getElementById(\'r2s-lg\').value);return false;">Pedir outro código</a></div>');
+  setTimeout(function(){ var i=document.getElementById('r2s-cod'); if(i) i.focus(); },50);
+}
+async function r2SenhaConfirmar(){
+  var l2=document.getElementById('r2s-lg2'), lg=((l2?l2.value:document.getElementById('r2s-lg').value)||'').trim();
+  var cod=(document.getElementById('r2s-cod').value||'').replace(/\D/g,''), s1=document.getElementById('r2s-s1').value, s2=document.getElementById('r2s-s2').value, bt=document.getElementById('r2s-bt');
+  if(!lg) return r2SenhaMsg('Informe o login.');
+  if(cod.length!==6) return r2SenhaMsg('O código tem 6 números.');
+  if(s1.length<6) return r2SenhaMsg('A senha nova precisa ter pelo menos 6 caracteres.');
+  if(s1!==s2) return r2SenhaMsg('As duas senhas não conferem.');
+  bt.disabled=true; r2SenhaMsg('Conferindo...',true);
+  try{
+    var r=await r2sRpc('r2_senha_confirmar',{p_login:lg,p_codigo:cod,p_nova:s1});
+    if(!r||!r.ok){ bt.disabled=false;
+      return r2SenhaMsg(r&&r.erro==='expirado'?'Código vencido ou já usado. Peça outro código.':r&&r.erro==='curta'?'A senha nova precisa ter pelo menos 6 caracteres.':'Código incorreto.'+(r&&r.restantes>=0?' Restam '+r.restantes+' tentativa(s).':'')); }
+    r2SenhaTela('<div style="font-size:14px;color:#161E2E;margin-bottom:14px">Senha trocada. Entre agora com o login <b>'+r2sEsc(r.login||lg)+'</b> e a senha nova. Por segurança, os outros aparelhos conectados com esse login foram desconectados.</div>'+
+      '<button type="button" style="'+R2S_BT+'" onclick="r2SenhaFechar()">Entendi</button>');
+    ['r2p-lg','login-rede-lg'].forEach(function(id){ var i=document.getElementById(id); if(i) i.value=r.login||lg; });
+  }catch(e){ bt.disabled=false; r2SenhaMsg('Não foi possível: '+e.message); }
+}
+async function r2pMinhaConta(){
+  var c=null;
+  try{ c=await r2pRpc('r2_portal_minha_conta',{}); }catch(e){}
+  if(!c||!c.ok){ alert('Não foi possível abrir sua conta. Saia e entre de novo.'); return; }
+  r2pModal('Minha conta',
+    '<div style="font-size:13px;color:#4A5568;margin-bottom:12px">Login <b>'+r2pEsc(c.login)+'</b>'+(c.nome?' · '+r2pEsc(c.nome):'')+'</div>'+
+    '<label>E-mail para recuperar a senha</label><input id="r2p-me" type="email" value="'+r2pEsc(c.email||'')+'" placeholder="seu@email.com">'+
+    '<label>Senha nova <span style="font-weight:400;color:#4A5568">(deixe em branco para manter)</span></label><input id="r2p-mn" type="password" autocomplete="new-password">'+
+    '<label>Repita a senha nova</label><input id="r2p-mn2" type="password" autocomplete="new-password">'+
+    '<label>Senha atual, para confirmar</label><input id="r2p-ma" type="password" autocomplete="current-password">'+
+    '<div class="r2p-err" id="r2p-mer"></div>'+
+    '<button class="r2p-btn" style="width:100%;justify-content:center;padding:11px" onclick="r2pMinhaContaSalvar(\''+r2pEsc(c.email||'').replace(/'/g,'')+'\')">Salvar</button>'+
+    '<div style="font-size:12px;color:#4A5568;margin-top:10px">Esqueceu a senha atual? Saia e use "Esqueci a senha" na tela de entrada. Para isso, o e-mail precisa estar cadastrado.</div>');
+}
+async function r2pMinhaContaSalvar(emailAntes){
+  var em=document.getElementById('r2p-me').value.trim(), n1=document.getElementById('r2p-mn').value, n2=document.getElementById('r2p-mn2').value, at=document.getElementById('r2p-ma').value, er=document.getElementById('r2p-mer');
+  function erro(m){ er.style.display='block'; er.textContent=m; }
+  if(!at) return erro('Digite a senha atual para confirmar.');
+  if(n1&&n1.length<6) return erro('A senha nova precisa ter pelo menos 6 caracteres.');
+  if(n1!==n2) return erro('As duas senhas novas não conferem.');
+  try{
+    var feito=[];
+    if(em.toLowerCase()!==String(emailAntes||'').toLowerCase()){
+      var r=await r2pRpc('r2_portal_email_salvar',{p_senha:at,c_login:R2P.sessao.login,c_email:em});
+      if(!r||!r.ok) return erro(r&&r.erro==='senha'?'Senha atual incorreta.':r&&r.erro==='email'?'E-mail inválido.':'Não foi possível salvar o e-mail.');
+      feito.push('e-mail salvo');
+    }
+    if(n1){
+      var t=await r2pRpc('r2_portal_trocar_senha',{p_atual:at,p_nova:n1});
+      if(!t||!t.ok) return erro(t&&t.erro==='senha'?'Senha atual incorreta.':'Não foi possível trocar a senha.');
+      R2P.senhaMem=n1; feito.push('senha trocada');
+    }
+    if(!feito.length) return erro('Nada mudou.');
+    r2pModal('Minha conta','<div style="background:#E3E9F2;color:#161E2E;border-radius:8px;padding:10px 12px;font-size:14px">Pronto: '+feito.join(' e ')+'.</div>');
+  }catch(e){ erro('Erro: '+e.message); }
 }
 function r2pFecharModal(){document.getElementById('r2p-mroot').innerHTML='';R2P.depoisLogin=null;}
 
 async function r2pEntrar(){
-  var lg=document.getElementById('r2p-lg').value.trim(), pw=document.getElementById('r2p-pw').value;
+  var lg=document.getElementById('r2p-lg').value.trim().replace(/\s+/g,' ').toUpperCase(), pw=document.getElementById('r2p-pw').value;
   var er=document.getElementById('r2p-er'), bt=document.getElementById('r2p-bt');
   if(!lg||!pw){er.style.display='block';er.textContent='Informe login e senha.';return;}
   bt.disabled=true;bt.textContent='Verificando...';
@@ -7573,7 +7689,56 @@ function r2pSecApp(){
       H.map(function(x){return cartao(x.nome,'Abre direto este hotel',x.numero,false);}).join('')+
     '</div></div>';
 }
-function r2pSecAparelhos(){
+/* ---------- quem esta conectado ao Prumo Controle ---------- */
+R2P.ctl = R2P.ctl || {lista:null, carregando:false, erro:''};
+function r2pCtlCarregar(){
+  if(R2P.ctl.carregando) return;
+  R2P.ctl.carregando=true; R2P.ctl.erro='';
+  r2pRpc('r2_portal_sessoes',{}).then(function(r){ if(!r||r.ok===false) throw new Error(r&&r.erro==='sem_permissao'?'Só quem entra pelo Prumo Controle vê esta lista.':'falhou'); R2P.ctl.lista=r.lista||[]; })
+    .catch(function(e){ R2P.ctl.erro=/r2_portal_sessoes|function|404/i.test(e.message)?'A lista de conexões ainda não foi instalada no banco.':e.message; })
+    .then(function(){ R2P.ctl.carregando=false; if(R2P.view==='dashboard'&&R2P.aba==='aparelhos') r2pRenderDash(); });
+}
+function r2pCtlTipo(nav){
+  var n=String(nav||'');
+  if(/; wv\)|PrumoApp/i.test(n)) return 'App Prumo';
+  if(/Android|iPhone|iPad/i.test(n)) return 'Navegador do celular';
+  return 'Navegador do computador';
+}
+function r2pSecCtl(){
+  var C=R2P.ctl;
+  if(C.lista===null&&!C.erro){ if(R2P.aba==='aparelhos') r2pCtlCarregar(); return '<div class="r2p-card"><div class="r2p-empty">Carregando conexões do Prumo Controle...</div></div>'; }
+  if(C.erro) return '<div class="r2p-card"><h3 style="margin:0 0 6px"><i class="ti ti-building-community"></i> Conectados ao Prumo Controle</h3><div class="r2p-empty">'+r2pEsc(C.erro)+'</div></div>';
+  var L=C.lista, pessoas={};
+  L.forEach(function(x){ (pessoas[x.login]=pessoas[x.login]||{nome:x.nome,login:x.login,s:[]}).s.push(x); });
+  var P=Object.keys(pessoas).map(function(k){return pessoas[k];}).sort(function(a,b){return String(a.login).localeCompare(String(b.login));});
+  var cel=L.filter(function(x){return r2pCtlTipo(x.navegador)!=='Navegador do computador';}).length;
+  var html='<div class="r2p-card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">'+
+    '<div><h3 style="margin:0"><i class="ti ti-building-community"></i> Conectados ao Prumo Controle</h3>'+
+    '<div style="font-size:13px;color:#4A5568;margin-top:4px">'+P.length+' pessoa'+(P.length===1?'':'s')+' · '+L.length+' conex'+(L.length===1?'ão':'ões')+' ativa'+(L.length===1?'':'s')+' ('+cel+' pelo celular). Desconectar encerra o acesso naquele aparelho na hora; a pessoa precisa entrar de novo com login e senha.</div></div>'+
+    '<button class="r2p-btn sm" onclick="R2P.ctl.lista=null;r2pRenderDash()"><i class="ti ti-refresh"></i> Atualizar</button></div>';
+  if(!L.length) html+='<div class="r2p-empty" style="margin-top:10px">Ninguém conectado no momento.</div>';
+  else html+='<div style="overflow-x:auto;margin-top:10px"><table class="r2p-tab" style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="text-align:left;color:#4A5568"><th style="padding:6px 8px">Pessoa</th><th style="padding:6px 8px">Aparelho</th><th style="padding:6px 8px">Por onde</th><th style="padding:6px 8px">Último uso</th><th style="padding:6px 8px">Vale até</th><th></th></tr></thead><tbody>'+
+    P.map(function(p){ return p.s.map(function(x,j){ var d=r2pAparDesc(x.navegador), i=L.indexOf(x);
+      return '<tr style="border-top:1px solid #E6E8EC">'+
+        '<td style="padding:8px">'+(j===0?'<b>'+r2pEsc(p.login)+'</b><div style="font-size:11px;color:#4A5568">'+r2pEsc(p.nome||'')+' · '+p.s.length+' conex'+(p.s.length===1?'ão':'ões')+'</div>':'')+'</td>'+
+        '<td style="padding:8px"><i class="ti '+d.icone+'"></i> '+r2pEsc(d.txt)+'</td>'+
+        '<td style="padding:8px">'+r2pCtlTipo(x.navegador)+'</td>'+
+        '<td style="padding:8px;white-space:nowrap">'+r2pAparData(x.ultimo_uso||x.criado_em)+'</td>'+
+        '<td style="padding:8px;white-space:nowrap">'+r2pAparData(x.expira_em)+'</td>'+
+        '<td style="padding:8px;text-align:right;white-space:nowrap">'+(x.atual?'<span style="color:#2F5BE0;font-weight:600">Este aparelho</span>':
+          '<button class="r2p-btn sm" style="background:#fff;color:#c0392b;border:1px solid #f0c9c4" onclick="r2pCtlEncerrar('+i+')"><i class="ti ti-logout"></i> Desconectar</button>')+'</td></tr>';
+    }).join(''); }).join('')+'</tbody></table></div>';
+  return html+'</div>';
+}
+async function r2pCtlEncerrar(i){
+  var x=R2P.ctl.lista[i]; if(!x) return;
+  if(!confirm('Desconectar '+(x.login||x.nome)+' do Prumo Controle neste aparelho ('+r2pAparDesc(x.navegador).txt+')? A pessoa vai precisar entrar de novo com login e senha.')) return;
+  try{ var r=await r2pRpc('r2_portal_sessao_encerrar',{p_id:x.id}); if(!r||r.ok===false) throw new Error(r&&r.erro==='sem_permissao'?'sem permissão':'a conexão já tinha sido encerrada');
+    R2P.ctl.lista=null; r2pRenderDash(); }
+  catch(e){ alert('Não foi possível desconectar: '+e.message); R2P.ctl.lista=null; r2pRenderDash(); }
+}
+function r2pSecAparelhos(){ return r2pSecCtl()+r2pSecAparelhosHoteis(); }
+function r2pSecAparelhosHoteis(){
   var A=R2P.apar;
   if(A.lista===null&&!A.erro){ if(R2P.aba==='aparelhos') r2pAparCarregar(); return '<div class="r2p-card"><div class="r2p-empty">Carregando aparelhos...</div></div>'; }
   if(A.erro) return '<div class="r2p-card"><div class="r2p-empty">'+r2pEsc(A.erro)+'</div><div style="text-align:center;margin-top:10px"><button class="r2p-btn sm" onclick="R2P.apar.lista=null;R2P.apar.erro=\'\';r2pRenderDash()">Tentar de novo</button></div></div>';
@@ -8005,12 +8170,13 @@ function r2pRenderLoginDash(){
         '<div style="font-size:13px;color:#4A5568;margin-top:4px">Acesso exclusivo do Painel da rede</div>'+
       '</div>'+
       '<div class="r2p-form">'+
-      '<label>Login</label><input id="r2p-lg" autocomplete="username" onkeydown="if(event.key===\'Enter\')document.getElementById(\'r2p-pw\').focus()">'+
+      '<label>Login</label><input id="r2p-lg" autocomplete="username" autocapitalize="characters" autocorrect="off" spellcheck="false" style="text-transform:uppercase" onkeydown="if(event.key===\'Enter\')document.getElementById(\'r2p-pw\').focus()">'+
       '<label>Senha</label><input id="r2p-pw" type="password" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')r2pEntrar()">'+
       '</div>'+
       '<div class="r2p-err" id="r2p-er"></div>'+
       '<button class="r2p-btn" style="width:100%;justify-content:center;padding:12px" onclick="r2pEntrar()" id="r2p-bt">Entrar</button>'+
-      '<div style="text-align:center;margin-top:14px"><a href="#" onclick="r2pIr(\'home\');return false;" style="font-size:13px;color:#161E2E">Voltar aos hotéis</a></div>'+
+      '<div style="text-align:center;margin-top:12px"><a href="#" onclick="r2SenhaEsqueci(document.getElementById(\'r2p-lg\').value);return false;" style="font-size:13px;color:#161E2E;font-weight:600">Esqueci a senha</a></div>'+
+      '<div style="text-align:center;margin-top:10px"><a href="#" onclick="r2pIr(\'home\');return false;" style="font-size:13px;color:#161E2E">Voltar aos hotéis</a></div>'+
     '</div></div>';
   setTimeout(function(){var i=document.getElementById('r2p-lg');if(i)i.focus();},50);
 }
@@ -8047,13 +8213,15 @@ async function r2pListarAcessos(msg){
   try{ lista=await r2pRpc('r2_portal_contas_listar',{p_login:R2P.sessao.login,p_senha:R2P.senhaMem})||[]; }
   catch(e){ R2P.senhaMem=null; if(/negado/.test(e.message)){ r2pAcessos(); return; } r2pModal('Acessos do Prumo Controle','<div class="r2p-err" style="display:block">'+r2pEsc(e.message)+'</div>'); return; }
   R2P.contas=lista;
+  try{ var em=await r2pRpc('r2_portal_emails',{p_senha:R2P.senhaMem}); R2P.contasEmail=(em&&em.ok&&em.lista)||{}; }catch(e){ R2P.contasEmail={}; }
   r2pModal('Acessos do Prumo Controle',
     (msg?'<div style="background:#E3E9F2;color:#161E2E;border-radius:8px;padding:9px 12px;font-size:13px;margin-bottom:12px">'+r2pEsc(msg)+'</div>':'')+
     '<div style="font-size:13px;color:#4A5568;margin-bottom:12px">Contas que entram no Prumo Controle e acessam todos os hotéis como administrador.</div>'+
-    '<table class="r2p-tbl"><thead><tr><th>Login</th><th>Nome</th><th>Situação</th><th></th></tr></thead><tbody>'+
+    '<table class="r2p-tbl"><thead><tr><th>Login</th><th>Nome</th><th>E-mail de recuperação</th><th>Situação</th><th></th></tr></thead><tbody>'+
     lista.map(function(c,i){
       var eu=String(c.login).toUpperCase()===String(R2P.sessao.login).toUpperCase();
       return '<tr><td><b>'+r2pEsc(c.login)+'</b>'+(eu?' <span class="r2p-pill ok">você</span>':'')+'</td><td>'+r2pEsc(c.nome||'')+'</td>'+
+        '<td>'+(R2P.contasEmail&&R2P.contasEmail[c.login]?r2pEsc(R2P.contasEmail[c.login]):'<span class="r2p-pill bad">sem e-mail</span>')+'</td>'+
         '<td>'+(c.ativo?'<span class="r2p-pill ok">Ativo</span>':'<span class="r2p-pill bad">Inativo</span>')+'</td>'+
         '<td style="text-align:right;white-space:nowrap"><button class="r2p-btn sm" onclick="r2pFormConta('+i+')">Editar</button>'+
         (eu?'':' <button class="r2p-btn sm" style="background:#c0392b" onclick="r2pExcluirConta('+i+')">Excluir</button>')+'</td></tr>';
@@ -8083,6 +8251,7 @@ function r2pFormConta(i){
   r2pModal(c?'Editar acesso':'Novo acesso',
     '<label>Login</label><input id="r2p-cl" value="'+r2pEsc(c?c.login:'')+'" '+(c?'disabled style="background:#F2F4F8"':'')+' autocomplete="off">'+
     '<label>Nome</label><input id="r2p-cn" value="'+r2pEsc(c?(c.nome||''):'')+'" placeholder="Ex: Painel da rede">'+
+    '<label>E-mail para recuperar a senha</label><input id="r2p-ce" type="email" value="'+r2pEsc(c&&R2P.contasEmail?(R2P.contasEmail[c.login]||''):'')+'" placeholder="email@exemplo.com">'+
     '<label>'+(c?'Nova senha':'Senha')+'</label><input id="r2p-cs" type="password" autocomplete="new-password" placeholder="'+(c?'Deixe em branco para manter a atual':'Defina a senha')+'">'+
     '<label>Confirmar senha</label><input id="r2p-cs2" type="password" autocomplete="new-password">'+
     (eu?'':'<label style="display:flex;align-items:center;gap:8px;margin-bottom:14px"><input id="r2p-ca" type="checkbox" style="width:auto;margin:0" '+(!c||c.ativo?'checked':'')+'> Acesso ativo</label>')+
@@ -8092,7 +8261,7 @@ function r2pFormConta(i){
 }
 async function r2pSalvarConta(i){
   var c=i>=0?R2P.contas[i]:null, er=document.getElementById('r2p-cer');
-  var lg=document.getElementById('r2p-cl').value.trim(), nm=document.getElementById('r2p-cn').value.trim();
+  var lg=document.getElementById('r2p-cl').value.trim().replace(/\s+/g,' ').toUpperCase(), nm=document.getElementById('r2p-cn').value.trim();
   var s1=document.getElementById('r2p-cs').value, s2=document.getElementById('r2p-cs2').value;
   var at=document.getElementById('r2p-ca'); at=at?at.checked:true;
   function erro(m){er.style.display='block';er.textContent=m;}
@@ -8102,6 +8271,11 @@ async function r2pSalvarConta(i){
   if(s1&&s1.length<6) return erro('A senha precisa ter pelo menos 6 caracteres.');
   try{
     await r2pRpc('r2_portal_conta_salvar',{p_login:R2P.sessao.login,p_senha:R2P.senhaMem,c_login:lg,c_nome:nm,c_senha:s1||null,c_ativo:at,c_novo:!c});
+    var ce=document.getElementById('r2p-ce'), emNovo=ce?ce.value.trim():'', emAnt=c&&R2P.contasEmail?(R2P.contasEmail[c.login]||''):'';
+    if(emNovo.toLowerCase()!==emAnt.toLowerCase()){
+      var re=await r2pRpc('r2_portal_email_salvar',{p_senha:R2P.senhaMem,c_login:c?c.login:lg,c_email:emNovo});
+      if(!re||!re.ok){ r2pListarAcessos(re&&re.erro==='email'?'Acesso salvo, mas o e-mail é inválido.':'Acesso salvo, mas o e-mail não foi gravado.'); return; }
+    }
     var eu=c&&String(c.login).toUpperCase()===String(R2P.sessao.login).toUpperCase();
     if(eu&&s1) R2P.senhaMem=s1;
     if(eu&&nm){R2P.sessao.nome=nm;localStorage.setItem('r2_portal_sessao',JSON.stringify(R2P.sessao));r2pRenderUser();}
