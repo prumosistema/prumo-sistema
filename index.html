@@ -4851,11 +4851,17 @@ function campoComprimir(file){
   return new Promise(function(ok,erro){
     var img=new Image(), url=URL.createObjectURL(file);
     img.onload=function(){
-      var max=1280, w=img.width, h=img.height, k=Math.min(1,max/Math.max(w,h));
-      var cv=document.createElement('canvas'); cv.width=Math.round(w*k); cv.height=Math.round(h*k);
-      cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+      /* reduz para no maximo 1280 px e garante no maximo ~350 KB: baixa a qualidade e, se preciso, o tamanho */
+      var w=img.width, h=img.height, tent=[[1280,0.72],[1280,0.6],[1024,0.6],[1024,0.5],[800,0.5]], out='';
+      for(var i=0;i<tent.length;i++){
+        var k=Math.min(1,tent[i][0]/Math.max(w,h));
+        var cv=document.createElement('canvas'); cv.width=Math.round(w*k); cv.height=Math.round(h*k);
+        var cx=cv.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,cv.width,cv.height); cx.drawImage(img,0,0,cv.width,cv.height);
+        out=cv.toDataURL('image/jpeg',tent[i][1]);
+        if(out.length*0.75<=350*1024) break;
+      }
       URL.revokeObjectURL(url);
-      ok(cv.toDataURL('image/jpeg',0.72));
+      ok(out);
     };
     img.onerror=function(){ URL.revokeObjectURL(url); erro(new Error('Não foi possível ler a foto')); };
     img.src=url;
@@ -7100,6 +7106,134 @@ async function r2pMinhaContaSalvar(emailAntes){
     r2pModal('Minha conta','<div style="background:#E3E9F2;color:#161E2E;border-radius:8px;padding:10px 12px;font-size:14px">Pronto: '+feito.join(' e ')+'.</div>');
   }catch(e){ erro('Erro: '+e.message); }
 }
+/* ---------- Modo TV do Prumo Controle ---------- */
+var R2TV={relogio:null,wake:null,audio:null,urg:null};
+function r2tvAbrir(){
+  if(document.getElementById('r2tv')) return;
+  var o=document.createElement('div'); o.id='r2tv';
+  o.style.cssText='position:fixed;inset:0;z-index:99990;background:#0B0E13;color:#F3F5F8;overflow:auto;font-family:inherit';
+  document.body.appendChild(o);
+  try{ var el=document.documentElement; if(el.requestFullscreen) el.requestFullscreen().catch(function(){}); }catch(e){}
+  try{ if(navigator.wakeLock) navigator.wakeLock.request('screen').then(function(w){R2TV.wake=w;}).catch(function(){}); }catch(e){}
+  try{ var AC=window.AudioContext||window.webkitAudioContext; if(AC) R2TV.audio=new AC(); }catch(e){}
+  R2TV.urg=null;
+  document.addEventListener('keydown',r2tvTecla);
+  document.addEventListener('visibilitychange',r2tvVisivel);
+  clearInterval(R2TV.relogio); R2TV.relogio=setInterval(r2tvRelogio,15000);
+  r2tvRender();
+  if(!R2P.dados) r2pCarregar();
+}
+function r2tvFechar(){
+  var o=document.getElementById('r2tv'); if(o) o.remove();
+  clearInterval(R2TV.relogio);
+  try{ if(R2TV.wake) R2TV.wake.release(); }catch(e){} R2TV.wake=null;
+  try{ if(document.fullscreenElement&&document.exitFullscreen) document.exitFullscreen(); }catch(e){}
+  document.removeEventListener('keydown',r2tvTecla);
+  document.removeEventListener('visibilitychange',r2tvVisivel);
+}
+function r2tvTecla(e){ if(e.key==='Escape') r2tvFechar(); }
+function r2tvVisivel(){ if(document.visibilityState==='visible'&&document.getElementById('r2tv')){ try{ if(navigator.wakeLock) navigator.wakeLock.request('screen').then(function(w){R2TV.wake=w;}).catch(function(){}); }catch(e){} } }
+function r2tvRelogio(){ var e=document.getElementById('r2tv-hora'); if(e) e.textContent=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }
+function r2tvBip(){
+  var a=R2TV.audio; if(!a) return;
+  try{ [0,0.35].forEach(function(d){ var o=a.createOscillator(), g=a.createGain(); o.frequency.value=880; o.connect(g); g.connect(a.destination);
+    g.gain.setValueAtTime(0.0001,a.currentTime+d); g.gain.exponentialRampToValueAtTime(0.3,a.currentTime+d+0.02); g.gain.exponentialRampToValueAtTime(0.0001,a.currentTime+d+0.28);
+    o.start(a.currentTime+d); o.stop(a.currentTime+d+0.3); }); }catch(e){}
+}
+function r2tvRender(){
+  var o=document.getElementById('r2tv'); if(!o) return;
+  var rede=((document.querySelector('.r2p-h h2')||{}).textContent||'Prumo Controle').trim();
+  var topo='<div style="display:flex;align-items:center;gap:16px;padding:18px 28px;border-bottom:1px solid #222A36">'+
+    '<div style="font-size:clamp(18px,1.6vw,30px);font-weight:700;flex:1">'+r2pEsc(rede)+'</div>'+
+    '<div id="r2tv-hora" style="font-size:clamp(26px,2.6vw,48px);font-weight:700;letter-spacing:1px">'+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</div>'+
+    '<button onclick="r2tvFechar()" title="Sair do Modo TV (Esc)" style="background:#1A2130;color:#C9D1DD;border:1px solid #2B3544;border-radius:10px;padding:10px 14px;font-size:14px;cursor:pointer">Sair</button></div>';
+  if(!R2P.dados){ o.innerHTML=topo+'<div style="padding:60px;text-align:center;font-size:22px;color:#8A96A8">Carregando...</div>'; return; }
+  var por=r2pResumo(), hoje=new Date(); hoje.setHours(0,0,0,0); var h0=hoje.getTime();
+  var concHoje={}, urgIds=[];
+  (R2P.dados.chamados||[]).forEach(function(c){
+    var t=Date.parse(c.concluidoEm); if(c.status==='Concluido'&&t&&t>=h0) concHoje[c.hotel]=(concHoje[c.hotel]||0)+1;
+    if((c.status==='Aberto'||c.status==='Andamento')&&c.prioridade==='Urgente') urgIds.push(c.id);
+  });
+  if(R2TV.urg){ if(urgIds.some(function(id){return R2TV.urg.indexOf(id)<0;})) r2tvBip(); }
+  R2TV.urg=urgIds;
+  var L=R2_HOTEIS.map(function(h){return por[h.slug];});
+  var tot=L.reduce(function(s,p){s.ab+=p.abertos+p.andamento;s.u+=p.urg;s.c+=concHoje[p.h.slug]||0;if(r2pParadoH(p.h.slug)!=null)s.par++;return s;},{ab:0,u:0,c:0,par:0});
+  function big(l,v,cor){return '<div style="background:#141A24;border:1px solid #222A36;border-radius:16px;padding:18px 22px"><div style="font-size:clamp(13px,1vw,18px);color:#8A96A8">'+l+'</div><div style="font-size:clamp(40px,4.4vw,84px);font-weight:800;line-height:1.05;color:'+(cor||'#F3F5F8')+'">'+v+'</div></div>';}
+  var kpis='<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:20px 28px 0">'+
+    big('Em aberto agora',tot.ab)+big('Urgentes',tot.u,tot.u?'#FF6B5E':'')+big('Concluídos hoje',tot.c,'#5BD6A0')+big('Hotéis parados há mais de 24 h',tot.par,tot.par?'#F5B547':'')+'</div>';
+  var cards='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;padding:20px 28px">'+L.map(function(p){
+    var par=r2pParadoH(p.h.slug), urg=p.urg>0;
+    var borda=urg?'#FF6B5E':(par!=null?'#F5B547':'#222A36');
+    return '<div style="background:'+(urg?'#2A1517':'#141A24')+';border:2px solid '+borda+';border-radius:16px;padding:18px 20px">'+
+      '<div style="font-size:clamp(16px,1.3vw,24px);font-weight:700;margin-bottom:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+r2pEsc(p.h.nome)+'</div>'+
+      '<div style="display:flex;gap:18px;align-items:flex-end">'+
+        '<div><div style="font-size:clamp(40px,3.8vw,72px);font-weight:800;line-height:1">'+(p.abertos+p.andamento)+'</div><div style="color:#8A96A8;font-size:13px">em aberto</div></div>'+
+        '<div><div style="font-size:clamp(26px,2.2vw,42px);font-weight:800;line-height:1;color:'+(urg?'#FF6B5E':'#5E6A7C')+'">'+p.urg+'</div><div style="color:#8A96A8;font-size:13px">urgente'+(p.urg===1?'':'s')+'</div></div>'+
+        '<div><div style="font-size:clamp(26px,2.2vw,42px);font-weight:800;line-height:1;color:#5BD6A0">'+(concHoje[p.h.slug]||0)+'</div><div style="color:#8A96A8;font-size:13px">concluídos hoje</div></div>'+
+      '</div>'+
+      '<div style="margin-top:12px;font-size:14px;color:#AEB8C6">'+(p.maisAntigo?'Mais antigo aberto há '+r2pDesde(p.maisAntigo):'Nada em aberto')+'</div>'+
+      (par!=null?'<div style="margin-top:8px;font-size:14px;font-weight:700;color:#F5B547">'+(par>=9999?'Nenhum registro ainda':'Sem nenhum registro há '+r2pFmtH(par))+'</div>':'')+
+    '</div>';}).join('')+'</div>';
+  var ab=(R2P.dados.chamados||[]).filter(function(c){return c.status==='Aberto'||c.status==='Andamento';})
+    .sort(function(a,b){var pa=a.prioridade==='Urgente'?0:1,pb=b.prioridade==='Urgente'?0:1;return pa-pb||String(b.criadoEm).localeCompare(String(a.criadoEm));}).slice(0,8);
+  var lista='<div style="padding:0 28px 24px"><div style="font-size:clamp(15px,1.2vw,22px);font-weight:700;margin-bottom:10px">Chamados em aberto mais recentes</div>'+
+    (ab.length?'<div style="background:#141A24;border:1px solid #222A36;border-radius:16px;overflow:hidden">'+ab.map(function(c,i){
+      var u=c.prioridade==='Urgente';
+      return '<div style="display:grid;grid-template-columns:110px 1.2fr 1fr 1.2fr 120px;gap:12px;padding:12px 18px;font-size:clamp(14px,1.05vw,19px);'+(i?'border-top:1px solid #222A36;':'')+(u?'background:#2A1517;':'')+'">'+
+        '<span style="color:#8A96A8">há '+r2pDesde(Date.parse(c.criadoEm))+'</span>'+
+        '<b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+r2pEsc(r2pHotelNome(c.hotel))+'</b>'+
+        '<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+r2pEsc((c.tipoLocal==='apartamento'?'Apto ':'')+(c.local||''))+'</span>'+
+        '<span style="color:#AEB8C6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+r2pEsc(c.areaTecnica||'')+'</span>'+
+        '<span style="text-align:right;font-weight:700;color:'+(u?'#FF6B5E':c.prioridade==='Alta'?'#F5B547':'#AEB8C6')+'">'+r2pEsc(c.prioridade||'')+'</span></div>';
+    }).join('')+'</div>':'<div style="color:#8A96A8;font-size:18px">Nenhum chamado em aberto.</div>')+'</div>';
+  var rod='<div style="padding:0 28px 22px;color:#5E6A7C;font-size:13px">Atualiza sozinho a cada minuto · última atualização às '+R2P.dados.em.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+' · toca um aviso quando entra um urgente novo · Esc ou Sair para fechar</div>';
+  o.innerHTML=topo+kpis+cards+lista+rod;
+}
+/* ---------- hotel parado: ultimo registro de cada hotel ---------- */
+function r2pParadoH(slug){
+  var a=R2P.ativHot; if(!a) return null;
+  var t=Date.parse(a[slug]||''); if(!t) return a.__ok?9999:null;
+  var h=(Date.now()-t)/36e5; return h>=24?h:null;
+}
+function r2pParadosCard(){
+  if(!R2P.ativHot) return '';
+  var L=r2pHoteisSel().map(function(h){return {h:h,p:r2pParadoH(h.slug)};}).filter(function(x){return x.p!=null;});
+  if(!L.length) return '';
+  return '<div class="r2p-card" style="border-color:#E0A23A;background:#FFF8EC"><h3 style="color:#8a4b12;margin-bottom:6px"><i class="ti ti-zzz"></i> Hotel parado</h3>'+
+    '<div style="font-size:13px;color:#8a4b12;margin-bottom:8px">Sem nenhum chamado, atividade ou checklist registrado há mais de 24 horas. Geralmente quer dizer que a equipe deixou de usar o sistema.</div>'+
+    L.map(function(x){return '<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid #F3DDB5;font-size:14px"><b>'+r2pEsc(x.h.nome)+'</b><span>'+(x.p>=9999?'nenhum registro ainda':'sem registro há '+r2pFmtH(x.p))+'</span></div>';}).join('')+'</div>';
+}
+/* ---------- mensagem para o hotel inteiro ---------- */
+function r2pMsgHotelAbrir(slug){
+  r2pModal('Mensagem para '+r2pEsc(r2pHotelNome(slug)),
+    '<div style="font-size:13px;color:#4A5568;margin-bottom:10px">Vai para o celular de todos que usam o App Prumo neste hotel. Exemplo: "Amanhã falta água das 9h às 11h".</div>'+
+    '<textarea id="r2p-mh-t" maxlength="120" rows="3" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #E6E8EC;border-radius:8px;font:inherit" oninput="document.getElementById(\'r2p-mh-c\').textContent=this.value.length+\' de 120\'"></textarea>'+
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span id="r2p-mh-c" style="font-size:12px;color:#4A5568">0 de 120</span>'+
+    '<button class="r2p-btn" id="r2p-mh-b" onclick="r2pMsgHotelEnviar(\''+slug+'\')"><i class="ti ti-send"></i> Enviar para todos</button></div>'+
+    '<div id="r2p-mh-r" style="font-size:13px;margin-top:10px"></div>');
+  setTimeout(function(){var t=document.getElementById('r2p-mh-t');if(t)t.focus();},50);
+}
+async function r2pMsgHotelEnviar(slug){
+  var t=document.getElementById('r2p-mh-t'), b=document.getElementById('r2p-mh-b'), r=document.getElementById('r2p-mh-r');
+  var txt=(t.value||'').trim(); if(!txt){ r.style.color='#c0392b'; r.textContent='Escreva a mensagem.'; return; }
+  b.disabled=true; r.style.color='#4A5568'; r.textContent='Enviando...';
+  try{
+    var j=await r2pRpc('r2_mensagem_hotel',{p_hotel:slug,p_texto:txt});
+    if(!j||!j.ok){
+      var m={sem_permissao:'Você não tem permissão para enviar mensagens neste hotel.',texto:'A mensagem precisa ter de 1 a 120 caracteres.',limite:'Já foram enviadas 3 mensagens para este hotel nos últimos 10 minutos. Espere um pouco.',ninguem:'Ninguém deste hotel está com o App Prumo cadastrado para receber.'};
+      throw new Error(m[j&&j.erro]||'Não foi possível enviar.');
+    }
+    var res=await Promise.all((j.ids||[]).map(function(id){
+      return fetch(SUPA_URL+'/functions/v1/r2-mensagem',{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify({id:id})})
+        .then(function(e){return e.json().then(function(x){return !!(e.ok&&x&&x.ok);});}).catch(function(){return false;});
+    }));
+    var ok=res.filter(Boolean).length;
+    t.value=''; document.getElementById('r2p-mh-c').textContent='0 de 120';
+    r.style.color=ok?'#1B7A4E':'#8a4b12';
+    r.textContent=ok?'Enviada para '+ok+' pessoa(s) ('+j.celulares+' celular(es)).':'Mensagem registrada, mas a entrega nos celulares falhou. Tente de novo em instantes.';
+  }catch(err){ r.style.color='#c0392b'; r.textContent=err.message; }
+  b.disabled=false;
+}
 function r2pFecharModal(){document.getElementById('r2p-mroot').innerHTML='';R2P.depoisLogin=null;}
 
 async function r2pEntrar(){
@@ -7200,12 +7334,15 @@ async function r2pCarregar(){
     R2P.dados={chamados:res[0],ativs:res[1],gastos:res[2],lancs:res[3],cfg:res[4],usuarios:res[5],pontos:res[6],prev:res[7]||[],ini:ini,fim:fim,em:new Date()};
     try{ R2P.uso=await r2pRpc('r2_uso_banco',{}); }catch(e){ R2P.uso={erro:e.message}; }
     try{ R2P.usoFotos=await r2pRpc('r2_uso_fotos',{}); }catch(e){ R2P.usoFotos=null; }
+    try{ var at=await r2pRpc('r2_hoteis_atividade',{}); R2P.ativHot=(at&&at.ok)?Object.assign({__ok:1},at.hoteis||{}):null; }catch(e){ R2P.ativHot=null; }
     try{ R2P.usoAreas=await r2pRpc('r2_uso_areas',{}); }catch(e){ R2P.usoAreas=null; }
     try{ var ig=await r2pGet('r2_rede_config?select=valor&chave=eq.palavras_ignoradas'); R2P.ignorar=(ig&&ig[0])?JSON.parse(ig[0].valor):[]; }catch(e){ R2P.ignorar=R2P.ignorar||[]; }
   }catch(e){R2P.erro=e.message;}
   R2P.carregando=false;
   if(R2P.view==='dashboard') r2pRenderDash();
   r2pRenderHoteis();
+  if(document.getElementById('r2tv')) r2tvRender();
+  else if(!R2P.tvAuto&&/[?&]tv=1/.test(location.search)&&R2P.sessao){ R2P.tvAuto=1; r2tvAbrir(); }
   clearInterval(R2P.timer);
   R2P.timer=setInterval(function(){ if(R2P.view!=='dashboard'||!document.getElementById('r2p-mroot').firstChild) r2pCarregar(); },60000);
 }
@@ -7416,6 +7553,7 @@ function r2pRenderDash(){
     '<label><span class="r2p-dk">Período</span><i class="ti ti-calendar r2p-mo"></i> <select onchange="r2pSetFiltro(\'per\',this.value)">'+R2P_PER.map(function(p){return '<option value="'+p[0]+'"'+(R2P.f.per===p[0]?' selected':'')+'>'+p[1]+'</option>';}).join('')+'</select></label>'+
     '<span style="flex:1"></span>'+
     (R2P.dados?'<span class="r2p-upd">Atualizado às '+R2P.dados.em.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</span>':'')+
+    '<button class="r2p-btn sm r2p-btn-out" onclick="r2tvAbrir()" title="Painel em tela cheia para a TV da manutenção"><i class="ti ti-device-tv"></i><span class="r2p-dk"> Modo TV</span></button>'+
     '<button class="r2p-btn sm r2p-btn-out r2p-dk" onclick="r2pHoteisGerir()"><i class="ti ti-building"></i> Hotéis</button>'+
     '<button class="r2p-btn sm r2p-btn-out r2p-dk" onclick="r2pAcessos()"><i class="ti ti-key"></i> Acessos</button>'+
     '<button class="r2p-btn sm r2p-btn-out r2p-dk" onclick="r2pPDF()"><i class="ti ti-file-type-pdf"></i> Baixar PDF</button>'+
@@ -7454,10 +7592,11 @@ function r2pSecGeral(){
     kpi('ti-map-pin','Áreas comuns',est.ar.toLocaleString('pt-BR'),'recepção, piscina, cozinha e outras')+
     kpi('ti-users','Usuários',est.us.toLocaleString('pt-BR'),'equipe com acesso ao sistema')+
   '</div>';
+  h+=r2pParadosCard();
   h+='<div class="r2p-card"><h3><i class="ti ti-table"></i> Situação por hotel</h3>'+
     '<div class="r2p-hcards">'+L.map(function(p){
       return '<div class="r2p-hcard" onclick="r2pAbrirHotel(\''+p.h.slug+'\')"><div class="hc-top"><b>'+r2pEsc(p.h.nome.replace('Vale Verde ',''))+'</b>'+
-        (p.urg?'<span class="r2p-pill bad">'+p.urg+' urgente'+(p.urg>1?'s':'')+'</span>':'')+'<i class="ti ti-chevron-right"></i></div>'+
+        (p.urg?'<span class="r2p-pill bad">'+p.urg+' urgente'+(p.urg>1?'s':'')+'</span>':'')+(r2pParadoH(p.h.slug)!=null?'<span class="r2p-pill warn">parado</span>':'')+'<i class="ti ti-chevron-right"></i></div>'+
         '<div class="hc-num"><div><b>'+(p.abertos+p.andamento)+'</b><span>em aberto</span></div><div><b>'+p.criados+'</b><span>abertos</span></div>'+
         '<div><b>'+p.concMes+'</b><span>concluídos</span></div><div><b>'+r2pFmtH(r2pMedia(p.tempos))+'</b><span>tempo médio</span></div></div>'+
         '<div style="font-size:12px;color:#4A5568;margin-top:8px"><i class="ti ti-building"></i> '+(p.aptos?p.aptos+' aptos':'aptos não cadastrados')+' · '+p.areas+' áreas comuns</div></div>';
@@ -7754,7 +7893,8 @@ function r2pSecAparelhosHoteis(){
   r2pHoteisSel().forEach(function(h){
     var M=L.filter(function(x){return x.hotel===h.slug;});
     if(!M.length) return;
-    html+='<div class="r2p-card"><h3 style="margin:0 0 10px">'+r2pEsc(h.nome)+' <small style="font-weight:500;color:#4A5568">'+M.filter(function(x){return x.ativo;}).length+' de '+M.length+' ativos</small></h3>'+
+    html+='<div class="r2p-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px"><h3 style="margin:0">'+r2pEsc(h.nome)+' <small style="font-weight:500;color:#4A5568">'+M.filter(function(x){return x.ativo;}).length+' de '+M.length+' ativos</small></h3>'+
+      '<button class="r2p-btn sm" onclick="r2pMsgHotelAbrir(\''+h.slug+'\')"><i class="ti ti-speakerphone"></i> Mensagem para todos</button></div>'+
       '<div style="overflow-x:auto"><table class="r2p-tab" style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="text-align:left;color:#4A5568"><th style="padding:6px 8px">Usuário</th><th style="padding:6px 8px">Aparelho</th><th style="padding:6px 8px">Tipo</th><th style="padding:6px 8px">Cadastro</th><th style="padding:6px 8px">Situação</th><th></th></tr></thead><tbody>'+
       M.map(function(x){var d=r2pAparDesc(x.navegador), i=R2P.apar.lista.indexOf(x);
         return '<tr style="border-top:1px solid #E6E8EC'+(x.ativo?'':';opacity:.6')+'">'+
