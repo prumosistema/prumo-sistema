@@ -7190,7 +7190,8 @@ function r2tvRender(){
         '<span style="text-align:right;font-weight:700;color:'+(u?'#FF6B5E':c.prioridade==='Alta'?'#F5B547':'#AEB8C6')+'">'+r2pEsc(c.prioridade||'')+'</span></div>';
     }).join('')+'</div>':'<div style="color:#8A96A8;font-size:18px">Nenhum chamado em aberto.</div>')+'</div>';
   var rod='<div style="padding:0 28px 22px;color:#5E6A7C;font-size:13px">Atualiza sozinho a cada minuto · última atualização às '+R2P.dados.em.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+' · toca um aviso quando entra um urgente novo · Esc ou Sair para fechar</div>';
-  o.innerHTML=topo+kpis+cards+lista+rod;
+  o.innerHTML=topo+kpis+cards+r2CarHtml(r2CarFotosHoje(R2P.dados.chamados),true)+lista+rod;
+  r2CarIniciar();
 }
 /* ---------- hotel parado: ultimo registro de cada hotel ---------- */
 function r2pParadoH(slug){
@@ -7414,9 +7415,360 @@ function r2htvRender(){
             '<div style="color:#8A96A8;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(c.areaTecnica||'')+(c.concluidoPor?' · '+esc(c.concluidoPor):'')+'</div></div>';
         }).join('')+'</div>':'<div style="color:#8A96A8;font-size:16px">Nenhum ainda hoje.</div>')+'</div>'+
     '</div>'+
+    r2CarHtml(r2CarFotosHoje(ch),false)+
     '<div style="padding:0 28px 22px;color:#5E6A7C;font-size:13px">Atualiza sozinho a cada minuto · toca um aviso quando entra um urgente novo · Esc ou Sair para fechar</div>';
   o.innerHTML=html;
+  r2CarIniciar();
 }
+/* ---------- graficos novos: pareto, mapa de calor, entradas x saidas, prazo, mapa do predio ---------- */
+function r2pPrazoHotel(slug,prio){
+  var cfg=(R2P.dados&&R2P.dados.cfg)||[], row=cfg.find(function(x){return x.hotel===slug&&x.chave==='prazosChamado';}), p={};
+  try{ p=row?JSON.parse(row.valor||'{}'):{}; }catch(e){}
+  var pad=(typeof R2_PRAZO_PADRAO!=='undefined'?R2_PRAZO_PADRAO:{Urgente:1,Alta:4,Media:24,Baixa:72});
+  return Number(p[prio])>0?Number(p[prio]):(pad[prio]||24);
+}
+function r2pNoPrazo(c){ var a=Date.parse(c.criadoEm), b=Date.parse(c.concluidoEm); if(!a||!b) return null; return (b-a)/36e5<=r2pPrazoHotel(c.hotel,c.prioridade); }
+function r2pPareto(dent){
+  var m={}; dent.forEach(function(c){var k=c.areaTecnica||'Não informado';m[k]=(m[k]||0)+1;});
+  var ks=Object.keys(m).sort(function(a,b){return m[b]-m[a];}), tot=dent.length;
+  if(!tot) return '<div class="r2p-empty">Sem chamados no período.</div>';
+  var W=760,H=240,pl=34,pr=40,pb=46,pt=12, n=ks.length, gw=(W-pl-pr)/n, max=m[ks[0]], acc=0, pts=[], g='', corte=-1;
+  for(var k=0;k<=4;k++){var y=pt+(H-pt-pb)*(1-k/4);g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y+'" y2="'+y+'" stroke="#E4E7EB"/><text x="'+(pl-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="10" fill="#4A5568">'+Math.round(max*k/4)+'</text><text x="'+(W-pr+6)+'" y="'+(y+4)+'" font-size="10" fill="#4A5568">'+(k*25)+'%</text>';}
+  ks.forEach(function(a,i){
+    var v=m[a], h=(H-pt-pb)*v/max, x=pl+gw*i+gw*0.15, w=gw*0.7; acc+=v; var pc=acc*100/tot;
+    if(corte<0&&pc>=80) corte=i;
+    g+='<rect x="'+x+'" y="'+(H-pb-h)+'" width="'+w+'" height="'+h+'" rx="2" fill="'+(corte<0||corte===i?R2P_COR.base:'#AAB8E8')+'"><title>'+r2pEsc(a+': '+v+' ('+Math.round(v*100/tot)+'%)')+'</title></rect>';
+    pts.push([pl+gw*i+gw/2, pt+(H-pt-pb)*(1-pc/100)]);
+    g+='<text x="'+(pl+gw*i+gw/2)+'" y="'+(H-pb+14)+'" text-anchor="middle" font-size="10" fill="#4A5568">'+r2pEsc(a.length>12?a.slice(0,11)+'…':a)+'</text>';
+  });
+  g+='<polyline fill="none" stroke="'+R2P_COR.urg+'" stroke-width="2" points="'+pts.map(function(p){return p[0]+','+p[1];}).join(' ')+'"/>';
+  pts.forEach(function(p){g+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3" fill="'+R2P_COR.urg+'"/>';});
+  var y80=pt+(H-pt-pb)*0.2; g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y80+'" y2="'+y80+'" stroke="'+R2P_COR.urg+'" stroke-dasharray="4 4" opacity=".5"/>';
+  var top=ks.slice(0,corte+1), pcTop=Math.round(top.reduce(function(s,a){return s+m[a];},0)*100/tot);
+  return '<div style="font-size:14px;margin-bottom:8px"><b>'+top.length+' de '+n+' áreas</b> ('+r2pEsc(top.join(', '))+') respondem por <b>'+pcTop+'%</b> dos chamados abertos no período. É por elas que vale começar.</div>'+
+    '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block">'+g+'</svg>'+
+    '<div class="r2p-leg"><span><i style="background:'+R2P_COR.base+'"></i>Chamados por área</span><span><i style="background:'+R2P_COR.urg+'"></i>Acumulado (%)</span></div>';
+}
+function r2pMapaCalor(dent){
+  if(!dent.length) return '<div class="r2p-empty">Sem chamados no período.</div>';
+  var dias=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'], M=dias.map(function(){return [0,0,0,0,0,0,0,0,0,0,0,0];}), max=1;
+  dent.forEach(function(c){var d=new Date(c.criadoEm); if(isNaN(d)) return; var r=(d.getDay()+6)%7, k=Math.floor(d.getHours()/2); M[r][k]++; if(M[r][k]>max) max=M[r][k];});
+  var best={v:0}; M.forEach(function(l,r){l.forEach(function(v,k){if(v>best.v) best={v:v,r:r,k:k};});});
+  var h='<div style="overflow-x:auto"><table style="border-collapse:separate;border-spacing:3px;width:100%;min-width:560px;font-size:11px"><tr><td></td>'+
+    [0,2,4,6,8,10,12,14,16,18,20,22].map(function(x){return '<td style="text-align:center;color:#4A5568">'+String(x).padStart(2,'0')+'h</td>';}).join('')+'</tr>'+
+    M.map(function(l,r){return '<tr><td style="color:#4A5568;padding-right:6px;font-weight:600">'+dias[r]+'</td>'+l.map(function(v,k){
+      var a=v/max, bg=v?'rgba(47,91,224,'+(0.12+a*0.88).toFixed(2)+')':'#F1F3F6';
+      return '<td title="'+dias[r]+' '+String(k*2).padStart(2,'0')+'h-'+String(k*2+2).padStart(2,'0')+'h: '+v+' chamado(s)" style="background:'+bg+';height:30px;border-radius:5px;text-align:center;color:'+(a>0.55?'#fff':'#161E2E')+';font-weight:600">'+(v||'')+'</td>';}).join('')+'</tr>';}).join('')+
+    '</table></div>';
+  return '<div style="font-size:14px;margin-bottom:8px">Pico: <b>'+dias[best.r]+' das '+String(best.k*2).padStart(2,'0')+'h às '+String(best.k*2+2).padStart(2,'0')+'h</b>, com '+best.v+' chamado(s). Bom horário para ter mais gente na escala.</div>'+h;
+}
+function r2pEntradasSaidas(chs){
+  var agora=Date.now(), ini=R2P.dados.ini?Date.parse(R2P.dados.ini+'T00:00:00'):null, fim=R2P.dados.fim?Date.parse(R2P.dados.fim+'T00:00:00'):agora;
+  if(!ini){ var mn=chs.reduce(function(m,c){var t=Date.parse(c.criadoEm);return t&&t<m?t:m;},agora); ini=Math.max(mn,agora-182*864e5); }
+  var d0=new Date(ini); d0.setHours(0,0,0,0); d0.setDate(d0.getDate()-((d0.getDay()+6)%7));
+  var sem=[]; for(var t=d0.getTime();t<fim;t+=7*864e5) sem.push(t);
+  sem=sem.slice(-26);
+  if(!sem.length) return '<div class="r2p-empty">Sem dados no período.</div>';
+  var ent=sem.map(function(){return 0;}), sai=sem.map(function(){return 0;}), fila=[];
+  chs.forEach(function(c){
+    var a=Date.parse(c.criadoEm), b=Date.parse(c.concluidoEm);
+    sem.forEach(function(s,i){ var e=s+7*864e5; if(a>=s&&a<e) ent[i]++; if(c.status==='Concluido'&&b>=s&&b<e) sai[i]++; });
+  });
+  sem.forEach(function(s){ var e=Math.min(s+7*864e5,agora); fila.push(chs.filter(function(c){var a=Date.parse(c.criadoEm),b=Date.parse(c.concluidoEm);return a&&a<e&&(c.status!=='Concluido'?(c.status==='Aberto'||c.status==='Andamento'):(b&&b>=e));}).length); });
+  var W=760,H=230,pl=34,pr=36,pb=26,pt=10, max=Math.max.apply(null,ent.concat(sai).concat(fila).concat([1])), n=sem.length, gw=(W-pl-pr)/n, bw=Math.min(16,gw/2-2), g='';
+  for(var k=0;k<=4;k++){var y=pt+(H-pt-pb)*(1-k/4);g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y+'" y2="'+y+'" stroke="#E4E7EB"/><text x="'+(pl-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="10" fill="#4A5568">'+Math.round(max*k/4)+'</text>';}
+  var pts=[];
+  sem.forEach(function(s,i){
+    var x=pl+gw*i+gw/2, rot=new Date(s).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+    [[ent[i],R2P_COR.aberto,-bw-1,'Entraram'],[sai[i],R2P_COR.concl,1,'Saíram']].forEach(function(z){ var h=(H-pt-pb)*z[0]/max; if(z[0]) g+='<rect x="'+(x+z[2])+'" y="'+(H-pb-h)+'" width="'+bw+'" height="'+h+'" rx="2" fill="'+z[1]+'"><title>Semana de '+rot+' · '+z[3]+': '+z[0]+'</title></rect>'; });
+    pts.push([x,pt+(H-pt-pb)*(1-fila[i]/max)]);
+    if(i%Math.ceil(n/10)===0) g+='<text x="'+x+'" y="'+(H-8)+'" text-anchor="middle" font-size="10" fill="#4A5568">'+rot+'</text>';
+  });
+  g+='<polyline fill="none" stroke="'+R2P_COR.urg+'" stroke-width="2" points="'+pts.map(function(p){return p[0]+','+p[1];}).join(' ')+'"/>';
+  var u=fila.length>1?fila[fila.length-1]-fila[0]:0;
+  var txt=u>0?'A fila <b>cresceu '+u+'</b> chamado(s) no período: está entrando mais do que saindo.':u<0?'A fila <b>diminuiu '+(-u)+'</b> chamado(s) no período: a equipe está dando conta.':'A fila ficou estável no período.';
+  return '<div style="font-size:14px;margin-bottom:8px">'+txt+'</div><svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block">'+g+'</svg>'+
+    '<div class="r2p-leg"><span><i style="background:'+R2P_COR.aberto+'"></i>Entraram na semana</span><span><i style="background:'+R2P_COR.concl+'"></i>Saíram (concluídos)</span><span><i style="background:'+R2P_COR.urg+'"></i>Fila em aberto no fim da semana</span></div>';
+}
+function r2pPrazoCumprido(chs){
+  var P=['Urgente','Alta','Media','Baixa'], Hs=r2pHoteisSel(), conc=chs.filter(function(c){return c.status==='Concluido'&&c.concluidoEm&&r2pDentro(c.concluidoEm);});
+  if(!conc.length) return '<div class="r2p-empty">Nenhum chamado concluído no período.</div>';
+  function cel(l){ var t=l.length, ok=l.filter(function(c){return r2pNoPrazo(c);}).length; if(!t) return '<td class="n" style="color:#9AA3AF">—</td>';
+    var pc=Math.round(ok*100/t), cor=pc>=90?'#1B7A4E':pc>=70?'#9a5b00':'#c0392b';
+    return '<td class="n" title="'+ok+' de '+t+' no prazo"><b style="color:'+cor+'">'+pc+'%</b> <span style="color:#9AA3AF;font-size:11px">'+ok+'/'+t+'</span></td>'; }
+  var linhas=Hs.map(function(h){ var l=conc.filter(function(c){return c.hotel===h.slug;});
+    return '<tr><td><b>'+r2pEsc(h.nome.replace('Vale Verde ',''))+'</b></td>'+P.map(function(p){return cel(l.filter(function(c){return c.prioridade===p;}));}).join('')+cel(l)+'</tr>'; }).join('');
+  var tot=Hs.length>1?'<tr style="border-top:2px solid #D5D9E0"><td><b>Rede</b></td>'+P.map(function(p){return cel(conc.filter(function(c){return c.prioridade===p;}));}).join('')+cel(conc)+'</tr>':'';
+  return '<div style="font-size:13px;color:#4A5568;margin-bottom:8px">Chamados concluídos no período dentro do prazo de cada prioridade, configurado em cada hotel.</div>'+
+    '<div style="overflow-x:auto"><table class="r2p-tbl"><thead><tr><th>Hotel</th><th class="n">Urgente</th><th class="n">Alta</th><th class="n">Média</th><th class="n">Baixa</th><th class="n">Total</th></tr></thead><tbody>'+linhas+tot+'</tbody></table></div>';
+}
+function r2pMapaPredio(dent){
+  var cfg=R2P.dados.cfg||[], Hs=r2pHoteisSel(), out='';
+  Hs.forEach(function(h){
+    var row=cfg.find(function(x){return x.hotel===h.slug&&x.chave==='apartamentosExtras';}), ap=[];
+    try{ ap=row?JSON.parse(row.valor||'[]'):[]; }catch(e){}
+    ap=(Array.isArray(ap)?ap:[]).map(String); if(!ap.length) return;
+    var cont={}, areas={};
+    dent.forEach(function(c){ if(c.hotel!==h.slug) return; var l=String(c.local||''); if(ap.indexOf(l)<0) return; cont[l]=(cont[l]||0)+1; (areas[l]=areas[l]||{})[c.areaTecnica||'-']=((areas[l]||{})[c.areaTecnica||'-']||0)+1; });
+    var max=Math.max.apply(null,Object.keys(cont).map(function(k){return cont[k];}).concat([1]));
+    var and={}; ap.forEach(function(a){ var n=parseInt(String(a).replace(/\D/g,''),10); var f=isNaN(n)?'Outros':(n>=100?String(Math.floor(n/100)):'Térreo'); (and[f]=and[f]||[]).push(a); });
+    var fs=Object.keys(and).sort(function(a,b){var x=parseInt(a,10),y=parseInt(b,10);if(isNaN(x))return 1;if(isNaN(y))return -1;return y-x;});
+    var piores=Object.keys(cont).sort(function(a,b){return cont[b]-cont[a];}).slice(0,3);
+    out+='<div style="margin-bottom:16px">'+(Hs.length>1?'<div style="font-weight:700;margin-bottom:6px">'+r2pEsc(h.nome)+'</div>':'')+
+      (piores.length?'<div style="font-size:13px;color:#4A5568;margin-bottom:6px">Mais chamados: '+piores.map(function(a){return '<b>'+r2pEsc(a)+'</b> ('+cont[a]+')';}).join(', ')+'</div>':'<div style="font-size:13px;color:#4A5568;margin-bottom:6px">Nenhum chamado em apartamento no período.</div>')+
+      fs.map(function(f){ return '<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px"><div style="width:54px;flex:none;font-size:11px;color:#4A5568;text-align:right">'+(/^\d+$/.test(f)?f+'º andar':f)+'</div><div style="display:flex;flex-wrap:wrap;gap:4px">'+
+        and[f].sort(function(a,b){return String(a).localeCompare(String(b),undefined,{numeric:true});}).map(function(a){ var v=cont[a]||0, k=v/max;
+          var bg=!v?'#F1F3F6':k>0.66?'#c0392b':k>0.33?'#E8833A':'#F3C26B', cor=v&&k>0.33?'#fff':'#161E2E';
+          var tip=a+': '+v+' chamado(s)'+(areas[a]?' · '+Object.keys(areas[a]).map(function(z){return z+' '+areas[a][z];}).join(', '):'');
+          return '<span title="'+r2pEsc(tip)+'" style="min-width:42px;padding:6px 4px;border-radius:6px;background:'+bg+';color:'+cor+';font-size:11px;font-weight:600;text-align:center">'+r2pEsc(a)+(v?'<br>'+v:'')+'</span>'; }).join('')+'</div></div>'; }).join('')+
+    '</div>';
+  });
+  if(!out) return '<div class="r2p-empty">Nenhum hotel com apartamentos cadastrados.</div>';
+  return out+'<div class="r2p-leg"><span><i style="background:#F1F3F6"></i>Sem chamado</span><span><i style="background:#F3C26B"></i>Poucos</span><span><i style="background:#E8833A"></i>Médio</span><span><i style="background:#c0392b"></i>Mais chamados</span></div>';
+}
+function r2pGraficosNovos(dent,chs){
+  function card(ic,t,c){return '<div class="r2p-card" style="margin-top:16px"><h3><i class="ti '+ic+'"></i> '+t+'</h3>'+c+'</div>';}
+  return card('ti-chart-pareto','Pareto: onde estão a maioria dos chamados',r2pPareto(dent))+
+    card('ti-grid-dots','Mapa de calor: dia da semana e horário de abertura',r2pMapaCalor(dent))+
+    card('ti-arrows-exchange','Entradas e saídas por semana',r2pEntradasSaidas(chs))+
+    card('ti-clock-check','Prazo cumprido por prioridade',r2pPrazoCumprido(chs))+
+    card('ti-building','Mapa do prédio: chamados por apartamento',r2pMapaPredio(dent));
+}
+/* ---------- comparativo com periodo anterior e ano passado ---------- */
+function r2pDataIso(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function r2pJanelas(){
+  var per=R2P.f.per, ini=r2pIni(per); if(!ini) return null;
+  var a=new Date(ini+'T00:00:00'), fimS=r2pFim(per), b=fimS?new Date(fimS+'T00:00:00'):new Date(Date.now()+864e5);
+  if(!fimS) b=new Date(r2pDataIso(b)+'T00:00:00');
+  function mes(d,n){ var x=new Date(d); x.setMonth(x.getMonth()+n); return x; }
+  var ant;
+  if(per==='mes'||per==='mespassado') ant=[mes(a,-1),mes(b,-1)];
+  else if(per==='ano') ant=[mes(a,-12),mes(b,-12)];
+  else { var dur=b-a; ant=[new Date(a-dur),a]; }
+  return {ant:[r2pDataIso(ant[0]),r2pDataIso(ant[1])], aa:[r2pDataIso(mes(a,-12)),r2pDataIso(mes(b,-12))], rotAnt:per==='mes'||per==='mespassado'?'mês anterior':per==='ano'?'ano anterior':'período anterior'};
+}
+async function r2pResumoJanela(a,b){
+  var f='&or=(and(criadoEm.gte.'+a+',criadoEm.lt.'+b+'),and(concluidoEm.gte.'+a+',concluidoEm.lt.'+b+'))';
+  var r=await Promise.all([r2pGetAll('r2_chamados?select=hotel,prioridade,status,criadoEm,concluidoEm'+f), r2pGetAll('r2_lancamentos_gastos?select=hotel,valor&lancado_em=gte.'+a+'&lancado_em=lt.'+b)]);
+  var por={}; R2_HOTEIS.forEach(function(h){por[h.slug]={cr:0,c:0,t:[],g:0,np:0,nt:0};});
+  r[0].forEach(function(c){ var p=por[c.hotel]; if(!p) return; var ca=String(c.criadoEm||''), cc=String(c.concluidoEm||'');
+    if(ca>=a&&ca<b) p.cr++;
+    if(c.status==='Concluido'&&cc>=a&&cc<b){ p.c++; var x=Date.parse(ca),y=Date.parse(cc); if(x&&y&&y>=x) p.t.push((y-x)/36e5); var np=r2pNoPrazo(c); if(np!=null){ p.nt++; if(np) p.np++; } } });
+  r[1].forEach(function(x){ if(por[x.hotel]) por[x.hotel].g+=Number(x.valor)||0; });
+  return por;
+}
+async function r2pCompCarregar(){
+  R2P.comp=null; var J=r2pJanelas(); if(!J) return;
+  try{ var r=await Promise.all([r2pResumoJanela(J.ant[0],J.ant[1]), r2pResumoJanela(J.aa[0],J.aa[1])]); R2P.comp={ant:r[0],aa:r[1],rot:J.rotAnt}; }catch(e){ R2P.comp=null; }
+}
+function r2pCompSoma(P){ var s={cr:0,c:0,t:[],g:0,np:0,nt:0}; r2pHoteisSel().forEach(function(h){ var p=P[h.slug]; if(!p) return; s.cr+=p.cr; s.c+=p.c; s.t=s.t.concat(p.t); s.g+=p.g; s.np+=p.np; s.nt+=p.nt; }); s.tm=r2pMedia(s.t); return s; }
+function r2pVar(atual,ant,melhorSobe){
+  if(ant==null||atual==null||!isFinite(ant)||!isFinite(atual)) return '';
+  if(ant===0&&atual===0) return '<span style="color:#9AA3AF">igual</span>';
+  if(ant===0) return '';
+  var pc=Math.round((atual-ant)*100/ant); if(pc===0) return '<span style="color:#9AA3AF">igual</span>';
+  var bom=melhorSobe==null?null:(pc>0)===melhorSobe, cor=bom==null?'#4A5568':bom?'#1B7A4E':'#c0392b';
+  return '<span style="color:'+cor+';font-weight:600">'+(pc>0?'▲ ':'▼ ')+Math.abs(pc)+'%</span>';
+}
+function r2pCompLinha(campo,atual,melhorSobe){
+  if(!R2P.comp) return '';
+  var A=r2pCompSoma(R2P.comp.ant), B=r2pCompSoma(R2P.comp.aa);
+  var v=function(S){return campo==='tm'?S.tm:S[campo];};
+  var x=r2pVar(atual,v(A),melhorSobe), y=r2pVar(atual,v(B),melhorSobe);
+  if(!x&&!y) return '';
+  return '<div style="font-size:11px;margin-top:4px;line-height:1.5">'+(x?x+' <span style="color:#9AA3AF">vs '+R2P.comp.rot+'</span>':'')+(y?'<br>'+y+' <span style="color:#9AA3AF">vs ano passado</span>':'')+'</div>';
+}
+/* ---------- fotos: utilitarios, antes e depois, mural, ampliacao ---------- */
+function r2pFotosDe(c){ var l=[]; try{ l=JSON.parse(c.fotos||'[]'); }catch(e){} return Array.isArray(l)?l.filter(Boolean):[]; }
+function r2pFotoTam(u,w){ return typeof r2pRelFotoUrl==='function'?r2pRelFotoUrl(u,w):u; }
+function r2pPares(chs){
+  var peso={Urgente:0,Alta:1,Media:2,Baixa:3};
+  return chs.filter(function(c){return c.status==='Concluido'&&c.concluidoEm&&(!R2P.dados||r2pDentro(c.concluidoEm))&&r2pFotosDe(c).length>=2;})
+    .map(function(c){var f=r2pFotosDe(c);return {c:c,antes:f[0],depois:f[f.length-1]};})
+    .sort(function(a,b){return ((a.c.prioridade in peso?peso[a.c.prioridade]:2)-(b.c.prioridade in peso?peso[b.c.prioridade]:2))||String(b.c.concluidoEm).localeCompare(String(a.c.concluidoEm));});
+}
+function r2pParHtml(p,alt){
+  var c=p.c; alt=alt||170;
+  return '<div style="border:1px solid #E6E8EC;border-radius:12px;overflow:hidden;background:#fff">'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#E6E8EC">'+
+      [['Antes',p.antes,'#c0392b'],['Depois',p.depois,'#1B7A4E']].map(function(z){return '<div style="position:relative;background:#F1F3F6"><img src="'+r2pEsc(r2pFotoTam(z[1],800))+'" loading="lazy" alt="'+z[0]+'" style="display:block;width:100%;height:'+alt+'px;object-fit:cover"><span style="position:absolute;left:8px;top:8px;background:'+z[2]+';color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px">'+z[0]+'</span></div>';}).join('')+
+    '</div><div style="padding:8px 10px;font-size:12px;color:#4A5568"><b style="color:#161E2E">'+r2pEsc(r2pHotelNome(c.hotel)+' · '+(c.tipoLocal==='apartamento'?'Apto ':'')+(c.local||'-'))+'</b> · '+r2pEsc(c.areaTecnica||'')+
+    '<div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+r2pEsc(String(c.descricao||'').replace(/\n/g,' '))+'</div></div></div>';
+}
+R2P.fot = R2P.fot || {area:'',q:''};
+function r2pFotoLista(){
+  var org=R2P.rel.origem; R2P.rel.origem='';
+  var l=r2pRelCandidatas(); R2P.rel.origem=org;
+  var q=String(R2P.fot.q||'').toLowerCase().trim();
+  return l.filter(function(x){ var c=x.ch;
+    if(R2P.fot.area&&c.areaTecnica!==R2P.fot.area) return false;
+    if(q&&[c.local,c.descricao,c.areaTecnica,r2pHotelNome(c.hotel)].join(' ').toLowerCase().indexOf(q)<0) return false;
+    return true; });
+}
+function r2pSecFotos(){
+  if(!R2P.dados) return '<div class="r2p-card"><div class="r2p-empty">Carregando...</div></div>';
+  r2pDrvCarregar();
+  var pares=r2pPares(r2pChSel()).slice(0,9);
+  var lista=r2pFotoLista(); R2P.fotLista=lista;
+  var areas={}; r2pChSel().forEach(function(c){ if(c.areaTecnica) areas[c.areaTecnica]=1; });
+  return '<div class="r2p-card"><h3><i class="ti ti-arrows-left-right"></i> Antes e depois</h3>'+
+      '<div style="font-size:13px;color:#4A5568;margin-bottom:10px">Chamados concluídos no período com foto da abertura e da conclusão. Urgentes primeiro.</div>'+
+      (pares.length?'<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px">'+pares.map(function(p){return r2pParHtml(p,170);}).join('')+'</div>':'<div class="r2p-empty">Nenhum chamado concluído no período com fotos de antes e depois.</div>')+
+    '</div>'+
+    '<div class="r2p-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><h3 style="margin:0"><i class="ti ti-photo"></i> Mural de fotos <small style="font-weight:500;color:#4A5568">'+lista.length+' foto'+(lista.length===1?'':'s')+'</small></h3>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><select onchange="R2P.fot.area=this.value;r2pRenderDash()" style="width:auto;padding:6px 8px"><option value="">Todas as áreas</option>'+Object.keys(areas).sort().map(function(a){return '<option'+(R2P.fot.area===a?' selected':'')+'>'+r2pEsc(a)+'</option>';}).join('')+'</select>'+
+      '<input placeholder="Buscar apto, local ou texto" value="'+r2pEsc(R2P.fot.q)+'" onchange="R2P.fot.q=this.value;r2pRenderDash()" style="width:220px;padding:6px 8px"></div></div>'+
+      (R2P.drv.pend>0?'<div style="font-size:12px;color:#4A5568;margin-bottom:8px"><i class="ti ti-loader"></i> Buscando também as fotos do botão FOTOS no Drive...</div>':'')+
+      (lista.length?'<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">'+lista.slice(0,300).map(function(x,i){ var c=x.ch;
+        return '<button type="button" onclick="r2pFotoVer('+i+')" style="padding:0;border:0;background:#F1F3F6;border-radius:10px;overflow:hidden;cursor:pointer;text-align:left;position:relative">'+
+          '<img src="'+r2pEsc(r2pFotoTam(x.url,300))+'" loading="lazy" alt="" style="display:block;width:100%;height:120px;object-fit:cover">'+
+          '<span style="display:block;padding:5px 7px;font-size:11px;color:#161E2E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+r2pEsc(r2pHotelNome(c.hotel)+' · '+(c.local||'-'))+'</span></button>'; }).join('')+'</div>'+(lista.length>300?'<div style="font-size:12px;color:#4A5568;margin-top:8px">Mostrando 300 de '+lista.length+'. Use os filtros para achar uma foto.</div>':'')
+      :'<div class="r2p-empty">Nenhuma foto no período com esses filtros.</div>')+
+    '</div>';
+}
+function r2pFotoVer(i){
+  var L=R2P.fotLista||[]; if(!L.length) return; i=(i+L.length)%L.length; R2P.fotI=i;
+  var x=L[i], c=x.ch, o=document.getElementById('r2p-fv');
+  if(!o){ o=document.createElement('div'); o.id='r2p-fv'; o.style.cssText='position:fixed;inset:0;z-index:99980;background:rgba(8,10,14,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px';
+    o.addEventListener('click',function(e){ if(e.target===o) r2pFotoFechar(); }); document.body.appendChild(o); document.addEventListener('keydown',r2pFotoTecla); }
+  var dt=c.concluidoEm||c.criadoEm, quando=dt?new Date(dt).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+  var bt='background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:999px;width:46px;height:46px;font-size:22px;cursor:pointer';
+  o.innerHTML='<div style="position:absolute;top:12px;right:14px;display:flex;gap:8px;align-items:center"><span style="color:#AEB8C6;font-size:13px">'+(i+1)+' de '+L.length+'</span><button onclick="r2pFotoFechar()" style="'+bt+'" title="Fechar (Esc)">×</button></div>'+
+    '<div style="display:flex;align-items:center;gap:12px;max-width:100%"><button onclick="r2pFotoVer('+(i-1)+')" style="'+bt+'" title="Anterior">‹</button>'+
+    '<img src="'+r2pEsc(r2pFotoTam(x.url,1600))+'" alt="" style="max-width:calc(100vw - 150px);max-height:calc(100vh - 150px);border-radius:8px;object-fit:contain">'+
+    '<button onclick="r2pFotoVer('+(i+1)+')" style="'+bt+'" title="Próxima">›</button></div>'+
+    '<div style="color:#F3F5F8;margin-top:12px;text-align:center;max-width:900px;font-size:14px"><b>'+r2pEsc(r2pHotelNome(c.hotel)+' · '+(c.tipoLocal==='apartamento'?'Apto ':'')+(c.local||'-'))+'</b>'+(c.areaTecnica?' · '+r2pEsc(c.areaTecnica):'')+(quando?' · '+quando:'')+(c.status?' · '+r2pEsc(c.status==='Concluido'?'Concluído':c.status):'')+
+    (c.descricao?'<div style="color:#AEB8C6;margin-top:4px">'+r2pEsc(String(c.descricao).slice(0,220))+'</div>':'')+'</div>';
+}
+function r2pFotoTecla(e){ if(!document.getElementById('r2p-fv')) return; if(e.key==='Escape') r2pFotoFechar(); else if(e.key==='ArrowRight') r2pFotoVer((R2P.fotI||0)+1); else if(e.key==='ArrowLeft') r2pFotoVer((R2P.fotI||0)-1); }
+function r2pFotoFechar(){ var o=document.getElementById('r2p-fv'); if(o) o.remove(); document.removeEventListener('keydown',r2pFotoTecla); }
+/* ---------- impressao de uma pagina (boletim e relatorio do tecnico) ---------- */
+function r2pImprimir(titulo,corpo){
+  var w=window.open('','_blank'); if(!w){ alert('O navegador bloqueou a janela. Libere pop-ups para este site e tente de novo.'); return; }
+  w.document.write('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>'+r2pEsc(titulo)+'</title>'+
+    '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">'+
+    '<style>@page{size:A4;margin:12mm}*{box-sizing:border-box}body{font-family:Inter,Arial,sans-serif;color:#161E2E;margin:0;font-size:11pt}h1{font-size:20pt;margin:0}h2{font-size:12pt;margin:14px 0 6px;border-bottom:2px solid #161E2E;padding-bottom:3px}'+
+    '.sub{color:#4A5568;margin:2px 0 12px}.k{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.k div{border:1px solid #D5D9E0;border-radius:8px;padding:8px}.k b{display:block;font-size:18pt}.k span{font-size:9pt;color:#4A5568}'+
+    'table{width:100%;border-collapse:collapse;font-size:9.5pt}td,th{border-bottom:1px solid #E6E8EC;padding:4px 5px;text-align:left}th{color:#4A5568;font-weight:600}.n{text-align:right}.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}'+
+    '.rod{margin-top:14px;color:#9AA3AF;font-size:8.5pt}img{max-width:100%}</style></head><body>'+corpo+
+    '<div class="rod">Prumo Manutenção · gerado em '+new Date().toLocaleString('pt-BR')+'</div></body></html>');
+  w.document.close();
+  var imgs=[].slice.call(w.document.images), pronto=Promise.all(imgs.map(function(i){return i.complete?0:new Promise(function(r){i.onload=i.onerror=r;setTimeout(r,8000);});}));
+  pronto.then(function(){ setTimeout(function(){ w.focus(); w.print(); },300); });
+}
+function r2pVarTxt(atual,ant,melhorSobe){ var v=r2pVar(atual,ant,melhorSobe); return v?' <span style="font-size:9pt">'+v+'</span>':''; }
+function r2pBoletim(slug){
+  if(!R2P.dados) return;
+  var h=R2_HOTEIS.find(function(x){return x.slug===slug;}); if(!h) return;
+  var p=r2pResumo()[slug], chs=(R2P.dados.chamados||[]).filter(function(c){return c.hotel===slug;}), dent=chs.filter(function(c){return r2pDentro(c.criadoEm);});
+  var conc=chs.filter(function(c){return c.status==='Concluido'&&c.concluidoEm&&r2pDentro(c.concluidoEm);}), np=conc.filter(function(c){return r2pNoPrazo(c);}).length;
+  var A=R2P.comp&&R2P.comp.ant[slug], tm=r2pMedia(p.tempos);
+  function cont(campo,l,n){var m={};l.forEach(function(c){var k=c[campo]||'-';m[k]=(m[k]||0)+1;});return Object.keys(m).sort(function(a,b){return m[b]-m[a];}).slice(0,n).map(function(k){return [k,m[k]];});}
+  var aptos=cont('local',dent.filter(function(c){return c.tipoLocal==='apartamento';}),6), areas=cont('areaTecnica',dent,6);
+  var agora=Date.now(), atras=chs.filter(function(c){return (c.status==='Aberto'||c.status==='Andamento')&&(agora-Date.parse(c.criadoEm))/36e5>r2pPrazoHotel(slug,c.prioridade);}).sort(function(a,b){return String(a.criadoEm).localeCompare(String(b.criadoEm));}).slice(0,8);
+  var pares=r2pPares(chs).slice(0,2);
+  var corpo='<h1>'+r2pEsc(h.nome)+'</h1><div class="sub">Boletim da manutenção · '+r2pEsc(r2pPerNome())+'</div>'+
+    '<div class="k"><div><b>'+(p.abertos+p.andamento)+'</b><span>em aberto agora ('+p.urg+' urgente'+(p.urg===1?'':'s')+')</span></div>'+
+      '<div><b>'+p.criados+r2pVarTxt(p.criados,A&&A.cr,null)+'</b><span>abertos no período</span></div>'+
+      '<div><b>'+p.concMes+r2pVarTxt(p.concMes,A&&A.c,true)+'</b><span>concluídos no período</span></div>'+
+      '<div><b>'+r2pFmtH(tm)+r2pVarTxt(tm,A&&r2pMedia(A.t),false)+'</b><span>tempo médio de solução</span></div>'+
+      '<div><b>'+(conc.length?Math.round(np*100/conc.length)+'%':'—')+'</b><span>concluídos no prazo</span></div>'+
+      '<div><b>'+r2pFmtR(p.gasto)+r2pVarTxt(p.gasto,A&&A.g,false)+'</b><span>gastos'+(p.orc?' · '+Math.round(p.gasto*100/p.orc)+'% do orçamento':'')+'</span></div>'+
+      '<div><b>'+(p.aptos?r2pFmtR(p.gasto/p.aptos):'—')+'</b><span>gasto por apartamento</span></div>'+
+      '<div><b>'+p.ativ+'</b><span>atividades recorrentes feitas</span></div></div>'+
+    (A?'<div style="font-size:9pt;color:#4A5568;margin-top:6px">Setas: comparação com o '+r2pEsc(R2P.comp.rot)+'.</div>':'')+
+    '<div class="g2"><div><h2>Áreas com mais chamados</h2><table>'+(areas.length?areas.map(function(x){return '<tr><td>'+r2pEsc(x[0])+'</td><td class="n"><b>'+x[1]+'</b></td></tr>';}).join(''):'<tr><td>Sem chamados no período.</td></tr>')+'</table></div>'+
+      '<div><h2>Apartamentos com mais chamados</h2><table>'+(aptos.length?aptos.map(function(x){return '<tr><td>Apto '+r2pEsc(x[0])+'</td><td class="n"><b>'+x[1]+'</b></td></tr>';}).join(''):'<tr><td>Sem chamados em apartamentos.</td></tr>')+'</table></div></div>'+
+    '<h2>Em aberto fora do prazo ('+atras.length+(atras.length===8?'+':'')+')</h2>'+(atras.length?'<table><tr><th>Local</th><th>Área</th><th>Prioridade</th><th>Descrição</th><th class="n">Aberto há</th></tr>'+atras.map(function(c){return '<tr><td><b>'+r2pEsc(c.local||'-')+'</b></td><td>'+r2pEsc(c.areaTecnica||'')+'</td><td>'+r2pEsc(c.prioridade==='Media'?'Média':c.prioridade||'')+'</td><td>'+r2pEsc(String(c.descricao||'').slice(0,60))+'</td><td class="n">'+r2pDesde(Date.parse(c.criadoEm))+'</td></tr>';}).join('')+'</table>':'<div>Nenhum chamado em aberto fora do prazo.</div>')+
+    (pares.length?'<h2>Antes e depois</h2><div class="g2">'+pares.map(function(x){return '<div><div style="display:grid;grid-template-columns:1fr 1fr;gap:3px"><img src="'+r2pEsc(r2pFotoTam(x.antes,600))+'" style="width:100%;height:120px;object-fit:cover"><img src="'+r2pEsc(r2pFotoTam(x.depois,600))+'" style="width:100%;height:120px;object-fit:cover"></div><div style="font-size:9pt;margin-top:3px"><b>'+r2pEsc(x.c.local||'')+'</b> · '+r2pEsc(x.c.areaTecnica||'')+' · '+r2pEsc(String(x.c.descricao||'').slice(0,50))+'</div></div>';}).join('')+'</div>':'');
+  r2pImprimir('Boletim '+h.nome+' - '+r2pPerNome(),corpo);
+}
+function r2pTecnico(nome,slug){
+  if(!R2P.dados) return;
+  var chs=(R2P.dados.chamados||[]).filter(function(c){return c.hotel===slug;});
+  var conc=chs.filter(function(c){return c.concluidoPor===nome&&c.status==='Concluido'&&c.concluidoEm&&r2pDentro(c.concluidoEm);}).sort(function(a,b){return String(b.concluidoEm).localeCompare(String(a.concluidoEm));});
+  var abertos=chs.filter(function(c){return c.criadoPor===nome&&r2pDentro(c.criadoEm);}).length;
+  var andamento=chs.filter(function(c){return c.tecnico===nome&&(c.status==='Aberto'||c.status==='Andamento');}).length;
+  var t=conc.map(function(c){return (Date.parse(c.concluidoEm)-Date.parse(c.criadoEm))/36e5;}).filter(function(x){return x>=0;});
+  var np=conc.filter(function(c){return r2pNoPrazo(c);}).length, urg=conc.filter(function(c){return c.prioridade==='Urgente';}).length;
+  var pts=(R2P.dados.pontos||[]).filter(function(x){return x.hotel===slug&&x.usuario_nome===nome;}).reduce(function(s,x){return s+(Number(x.pontos)||0);},0);
+  var ativ=(R2P.dados.ativs||[]).filter(function(x){return x.hotel===slug&&x.feito_por===nome;}).length;
+  var m={}; conc.forEach(function(c){var k=c.areaTecnica||'-';m[k]=(m[k]||0)+1;}); var areas=Object.keys(m).sort(function(a,b){return m[b]-m[a];});
+  var corpo='<h1>'+r2pEsc(nome)+'</h1><div class="sub">Relatório do técnico · '+r2pEsc(r2pHotelNome(slug))+' · '+r2pEsc(r2pPerNome())+'</div>'+
+    '<div class="k"><div><b>'+conc.length+'</b><span>chamados concluídos</span></div><div><b>'+r2pFmtH(r2pMedia(t))+'</b><span>tempo médio de solução</span></div>'+
+      '<div><b>'+(conc.length?Math.round(np*100/conc.length)+'%':'—')+'</b><span>concluídos no prazo</span></div><div><b>'+urg+'</b><span>urgentes resolvidos</span></div>'+
+      '<div><b>'+pts+'</b><span>pontos no ranking</span></div><div><b>'+ativ+'</b><span>atividades recorrentes</span></div>'+
+      '<div><b>'+abertos+'</b><span>chamados que abriu</span></div><div><b>'+andamento+'</b><span>direcionados a ele em aberto</span></div></div>'+
+    '<h2>Áreas que mais atendeu</h2><div>'+(areas.length?areas.map(function(a){return r2pEsc(a)+' <b>'+m[a]+'</b>';}).join(' · '):'Nenhum chamado concluído no período.')+'</div>'+
+    '<h2>Últimos chamados concluídos</h2>'+(conc.length?'<table><tr><th>Concluído em</th><th>Local</th><th>Área</th><th>Prioridade</th><th class="n">Duração</th><th>No prazo</th></tr>'+conc.slice(0,18).map(function(c){var d=(Date.parse(c.concluidoEm)-Date.parse(c.criadoEm))/36e5, ok=r2pNoPrazo(c);
+      return '<tr><td>'+new Date(c.concluidoEm).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</td><td><b>'+r2pEsc(c.local||'-')+'</b></td><td>'+r2pEsc(c.areaTecnica||'')+'</td><td>'+r2pEsc(c.prioridade==='Media'?'Média':c.prioridade||'')+'</td><td class="n">'+r2pFmtH(d)+'</td><td>'+(ok?'Sim':'<b style="color:#c0392b">Não</b>')+'</td></tr>';}).join('')+'</table>':'<div>Nenhum.</div>');
+  r2pImprimir('Relatório '+nome+' - '+r2pPerNome(),corpo);
+}
+/* ---------- Modo Apresentacao: os slides do relatorio em tela cheia ---------- */
+var R2AP={i:0,n:0};
+function r2pApresentar(){
+  if(!R2P.dados){ alert('Aguarde carregar os dados.'); return; }
+  r2pDrvCarregar();
+  var o=document.getElementById('r2ap'); if(o) o.remove();
+  o=document.createElement('div'); o.id='r2ap';
+  o.style.cssText='position:fixed;inset:0;z-index:99995;background:#0B0E13;overflow:hidden;cursor:default';
+  o.innerHTML='<div id="r2ap-palco" style="position:absolute;left:50%;top:50%;width:1123px;height:794px">'+r2pRelDoc()+'</div>'+
+    '<div id="r2ap-bar" style="position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;align-items:center;gap:10px;padding:10px;color:#AEB8C6;font-size:13px;background:linear-gradient(transparent,rgba(0,0,0,.6));transition:opacity .4s">'+
+      '<button onclick="r2apIr(-1)" style="width:auto;background:#1A2130;color:#F3F5F8;border:1px solid #2B3544;border-radius:999px;padding:8px 16px;cursor:pointer">‹ Anterior</button>'+
+      '<span id="r2ap-n"></span>'+
+      '<button onclick="r2apIr(1)" style="width:auto;background:#1A2130;color:#F3F5F8;border:1px solid #2B3544;border-radius:999px;padding:8px 16px;cursor:pointer">Próximo ›</button>'+
+      '<button onclick="r2apFechar()" style="width:auto;background:transparent;color:#AEB8C6;border:1px solid #2B3544;border-radius:999px;padding:8px 14px;cursor:pointer;margin-left:16px">Sair (Esc)</button></div>';
+  document.body.appendChild(o);
+  [].forEach.call(o.querySelectorAll('.r2s'),function(s){ s.style.margin='0'; s.style.position='absolute'; s.style.left='0'; s.style.top='0'; s.style.boxShadow='none'; s.style.zoom='1'; });
+  R2AP.n=o.querySelectorAll('.r2s').length; R2AP.i=0;
+  o.addEventListener('click',function(e){ if(e.target.closest('#r2ap-bar')) return; r2apIr(e.clientX>window.innerWidth/3?1:-1); });
+  o.addEventListener('mousemove',r2apBarra);
+  document.addEventListener('keydown',r2apTecla); window.addEventListener('resize',r2apEscala);
+  try{ if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function(){}); }catch(e){}
+  r2apEscala(); r2apIr(0); r2apBarra();
+}
+function r2apBarra(){ var b=document.getElementById('r2ap-bar'); if(!b) return; b.style.opacity='1'; clearTimeout(R2AP.tb); R2AP.tb=setTimeout(function(){ var x=document.getElementById('r2ap-bar'); if(x) x.style.opacity='0'; },2500); }
+function r2apEscala(){ var p=document.getElementById('r2ap-palco'); if(!p) return; var k=Math.min(window.innerWidth/1123,window.innerHeight/794); p.style.transform='translate(-50%,-50%) scale('+k+')'; }
+function r2apIr(d){
+  var o=document.getElementById('r2ap'); if(!o) return; var S=o.querySelectorAll('.r2s'); if(!S.length) return;
+  R2AP.i=Math.max(0,Math.min(S.length-1,R2AP.i+d));
+  [].forEach.call(S,function(s,k){ s.style.display=k===R2AP.i?'flex':'none'; });
+  var n=document.getElementById('r2ap-n'); if(n) n.textContent=(R2AP.i+1)+' / '+S.length;
+}
+function r2apTecla(e){
+  if(!document.getElementById('r2ap')) return;
+  if(e.key==='Escape') r2apFechar();
+  else if(['ArrowRight','PageDown',' ','Enter','ArrowDown'].indexOf(e.key)>=0){ e.preventDefault(); r2apIr(1); }
+  else if(['ArrowLeft','PageUp','Backspace','ArrowUp'].indexOf(e.key)>=0){ e.preventDefault(); r2apIr(-1); }
+  else if(e.key==='Home') r2apIr(-999); else if(e.key==='End') r2apIr(999);
+}
+function r2apFechar(){ var o=document.getElementById('r2ap'); if(o) o.remove(); document.removeEventListener('keydown',r2apTecla); window.removeEventListener('resize',r2apEscala); try{ if(document.fullscreenElement&&document.exitFullscreen) document.exitFullscreen(); }catch(e){} }
+/* ---------- carrossel de fotos para os Modos TV ---------- */
+var R2CAR={l:[],i:0,t:null};
+function r2CarFotosHoje(chs){
+  var h0=new Date(); h0.setHours(0,0,0,0); h0=h0.getTime();
+  return (chs||[]).filter(function(c){var t=Date.parse(c.concluidoEm);return c.status==='Concluido'&&t&&t>=h0;})
+    .sort(function(a,b){return String(b.concluidoEm).localeCompare(String(a.concluidoEm));})
+    .map(function(c){var f=r2pFotosDe(c);return f.length?{u:f[f.length-1],a:f.length>1?f[0]:null,c:c}:null;}).filter(Boolean).slice(0,20);
+}
+function r2CarHtml(lista,comHotel){
+  R2CAR.l=lista; if(R2CAR.i>=lista.length) R2CAR.i=0; R2CAR.comHotel=comHotel;
+  if(!lista.length) return '';
+  return '<div style="padding:0 28px 20px"><div style="font-size:clamp(15px,1.2vw,22px);font-weight:700;margin-bottom:10px">Feito hoje pela equipe</div>'+
+    '<div style="position:relative;background:#141A24;border:1px solid #222A36;border-radius:16px;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;min-height:clamp(220px,32vh,460px)">'+
+    '<div id="r2car-a" style="background:#0B0E13 center/cover no-repeat"></div><div id="r2car-d" style="background:#0B0E13 center/cover no-repeat"></div>'+
+    '<div id="r2car-cap" style="position:absolute;left:0;right:0;bottom:0;padding:14px 18px;background:linear-gradient(transparent,rgba(0,0,0,.8));font-size:clamp(14px,1.1vw,20px)"></div></div></div>';
+}
+function r2CarMostrar(){
+  var a=document.getElementById('r2car-a'), d=document.getElementById('r2car-d'), cap=document.getElementById('r2car-cap'); if(!a||!R2CAR.l.length) return;
+  var x=R2CAR.l[R2CAR.i%R2CAR.l.length], c=x.c, tag=function(t,cor){return '<span style="position:absolute;left:12px;top:12px;background:'+cor+';color:#fff;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px">'+t+'</span>';};
+  if(x.a){ a.style.display=''; d.style.gridColumn=''; a.style.backgroundImage='url("'+r2pFotoTam(x.a,1200)+'")'; a.style.position='relative'; a.innerHTML=tag('Antes','#c0392b'); d.style.position='relative'; d.innerHTML=tag('Depois','#1B7A4E'); }
+  else { a.style.display='none'; d.style.gridColumn='1 / span 2'; d.innerHTML=''; }
+  d.style.backgroundImage='url("'+r2pFotoTam(x.u,1600)+'")';
+  cap.innerHTML='<b>'+esc((R2CAR.comHotel?r2pHotelNome(c.hotel)+' · ':'')+(c.tipoLocal==='apartamento'?'Apto ':'')+(c.local||''))+'</b> · '+esc(c.areaTecnica||'')+(c.concluidoPor?' · '+esc(c.concluidoPor):'')+' · '+new Date(c.concluidoEm).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+
+    '<span style="float:right;color:#AEB8C6">'+(R2CAR.i%R2CAR.l.length+1)+' de '+R2CAR.l.length+'</span>';
+}
+function r2CarIniciar(){ clearInterval(R2CAR.t); r2CarMostrar(); if(R2CAR.l.length>1) R2CAR.t=setInterval(function(){ if(!document.getElementById('r2car-d')){ clearInterval(R2CAR.t); return; } R2CAR.i=(R2CAR.i+1)%R2CAR.l.length; r2CarMostrar(); },8000); }
 function r2pFecharModal(){document.getElementById('r2p-mroot').innerHTML='';R2P.depoisLogin=null;}
 
 async function r2pEntrar(){
@@ -7509,7 +7861,7 @@ async function r2pCarregar(){
       r2pGetAll('r2_registros_atividades?select=hotel,atividade,feito_por,feito_em&order=feito_em.desc'+fA),
       r2pGetAll('r2_gastos?select=hotel,mes,orcamento'+fG),
       r2pGetAll('r2_lancamentos_gastos?select=hotel,valor,mes,lancado_em,categoria,fornecedor'+fL),
-      r2pGet('r2_config?select=hotel,chave,valor&chave=in.(apartamentosExtras,areasComuns,atividadesRecorrentes)'),
+      r2pGet('r2_config?select=hotel,chave,valor&chave=in.(apartamentosExtras,areasComuns,atividadesRecorrentes,prazosChamado)'),
       r2pGet('r2_usuarios?select=hotel,id,nome,perfil'),
       r2pGetAll('r2_pontos?select=hotel,usuario_nome,pontos,tipo,criado_em'+fP),
       r2pGetAll('r2_preventivas?select=hotel,titulo,frequencia,ativo').catch(function(){return [];})
@@ -7517,6 +7869,7 @@ async function r2pCarregar(){
     R2P.dados={chamados:res[0],ativs:res[1],gastos:res[2],lancs:res[3],cfg:res[4],usuarios:res[5],pontos:res[6],prev:res[7]||[],ini:ini,fim:fim,em:new Date()};
     try{ R2P.uso=await r2pRpc('r2_uso_banco',{}); }catch(e){ R2P.uso={erro:e.message}; }
     try{ R2P.usoFotos=await r2pRpc('r2_uso_fotos',{}); }catch(e){ R2P.usoFotos=null; }
+    await r2pCompCarregar();
     try{ var at=await r2pRpc('r2_hoteis_atividade',{}); R2P.ativHot=(at&&at.ok)?Object.assign({__ok:1},at.hoteis||{}):null; }catch(e){ R2P.ativHot=null; }
     try{ R2P.usoAreas=await r2pRpc('r2_uso_areas',{}); }catch(e){ R2P.usoAreas=null; }
     try{ var ig=await r2pGet('r2_rede_config?select=valor&chave=eq.palavras_ignoradas'); R2P.ignorar=(ig&&ig[0])?JSON.parse(ig[0].valor):[]; }catch(e){ R2P.ignorar=R2P.ignorar||[]; }
@@ -7559,7 +7912,7 @@ function r2pResumo(){
   (D.cfg||[]).forEach(function(x){
     var p=por[x.hotel];if(!p)return;var v=[];try{v=JSON.parse(x.valor||'[]');}catch(e){}
     var n=Array.isArray(v)?v.length:0;
-    if(x.chave==='apartamentosExtras')p.aptos=n;else if(x.chave==='areasComuns')p.areas=n;else p.atv=n;
+    if(x.chave==='apartamentosExtras')p.aptos=n;else if(x.chave==='areasComuns')p.areas=n;else if(x.chave==='atividadesRecorrentes')p.atv=n;
   });
   return por;
 }
@@ -7690,13 +8043,15 @@ function r2pMais(){
   r2pMaisFechar();
   var it=[
     ['palavras','ti-temperature','Termômetro de palavras','O que mais aparece nos chamados'],
+    ['fotos','ti-photo','Fotos','Mural e antes e depois'],
     ['banco','ti-database','Banco de dados','Espaço usado e limpeza'],
     ['aparelhos','ti-device-mobile','Aparelhos','Celulares que recebem alertas'],
     ['app','ti-qrcode','App Prumo','Códigos e QR de cada hotel'],
     ['relatorio','ti-report','Relatório PDF','Montar relatório da regional']
   ].map(function(a){return '<button onclick="r2pMaisFechar();r2pSetAba(\''+a[0]+'\');window.scrollTo(0,0)"'+(R2P.aba===a[0]?' class="on"':'')+'><i class="ti '+a[1]+'"></i><div><b>'+a[2]+'</b><span>'+a[3]+'</span></div></button>';}).join('')+
   '<div class="r2p-sh-sep"></div>'+
-  [['r2pHoteisGerir()','ti-building','Hotéis','Editar, ativar ou excluir'],
+  [['r2pApresentar()','ti-presentation','Apresentar','Slides do período em tela cheia'],['r2tvAbrir()','ti-device-tv','Modo TV','Painel para a TV da manutenção'],
+   ['r2pHoteisGerir()','ti-building','Hotéis','Editar, ativar ou excluir'],
    ['r2pAcessos()','ti-key','Acessos','Quem entra no Prumo Controle'],
    ['r2pPDF()','ti-file-type-pdf','Baixar PDF da tela','Imprime a aba aberta'],
    ['r2pInstalar()','ti-device-mobile-down','Instalar no celular','Ícone na tela inicial'],
@@ -7736,14 +8091,15 @@ function r2pRenderDash(){
     '<label><span class="r2p-dk">Período</span><i class="ti ti-calendar r2p-mo"></i> <select onchange="r2pSetFiltro(\'per\',this.value)">'+R2P_PER.map(function(p){return '<option value="'+p[0]+'"'+(R2P.f.per===p[0]?' selected':'')+'>'+p[1]+'</option>';}).join('')+'</select></label>'+
     '<span style="flex:1"></span>'+
     (R2P.dados?'<span class="r2p-upd">Atualizado às '+R2P.dados.em.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</span>':'')+
+    '<button class="r2p-btn sm r2p-btn-out" onclick="r2pApresentar()" title="Slides do período em tela cheia"><i class="ti ti-presentation"></i><span class="r2p-dk"> Apresentar</span></button>'+
     '<button class="r2p-btn sm r2p-btn-out" onclick="r2tvAbrir()" title="Painel em tela cheia para a TV da manutenção"><i class="ti ti-device-tv"></i><span class="r2p-dk"> Modo TV</span></button>'+
     '<button class="r2p-btn sm r2p-btn-out r2p-dk" onclick="r2pHoteisGerir()"><i class="ti ti-building"></i> Hotéis</button>'+
     '<button class="r2p-btn sm r2p-btn-out r2p-dk" onclick="r2pAcessos()"><i class="ti ti-key"></i> Acessos</button>'+
     '<button class="r2p-btn sm r2p-btn-out r2p-dk" onclick="r2pPDF()"><i class="ti ti-file-type-pdf"></i> Baixar PDF</button>'+
     '<button class="r2p-btn sm r2p-atz" onclick="r2pCarregar()" title="Atualizar"><i class="ti ti-refresh"></i><span class="r2p-dk"> Atualizar</span></button></div>';
-  var abas=[['geral','Visão geral','ti-layout-dashboard'],['ranking','Ranking','ti-trophy'],['palavras','Termômetro de palavras','ti-temperature'],['graficos','Gráficos','ti-chart-bar'],['banco','Banco de dados','ti-database'],['aparelhos','Aparelhos','ti-device-mobile'],['app','App Prumo','ti-qrcode'],['relatorio','Relatório PDF','ti-report']];
+  var abas=[['geral','Visão geral','ti-layout-dashboard'],['ranking','Ranking','ti-trophy'],['palavras','Termômetro de palavras','ti-temperature'],['graficos','Gráficos','ti-chart-bar'],['fotos','Fotos','ti-photo'],['banco','Banco de dados','ti-database'],['aparelhos','Aparelhos','ti-device-mobile'],['app','App Prumo','ti-qrcode'],['relatorio','Relatório PDF','ti-report']];
   var abasH='<div class="r2p-abas r2p-noprint">'+abas.map(function(a){return '<button class="'+(R2P.aba===a[0]?'on':'')+'" onclick="r2pSetAba(\''+a[0]+'\')"><i class="ti '+a[2]+'"></i> '+a[1]+'</button>';}).join('')+'</div>';
-  var maisAbas={palavras:1,banco:1,aparelhos:1,app:1,relatorio:1};
+  var maisAbas={palavras:1,fotos:1,banco:1,aparelhos:1,app:1,relatorio:1};
   var bnav='<nav class="r2p-bnav r2p-noprint">'+[['geral','Visão geral','ti-layout-dashboard'],['ranking','Ranking','ti-trophy'],['graficos','Gráficos','ti-chart-bar']].map(function(a){
       return '<button class="'+(R2P.aba===a[0]?'on':'')+'" onclick="r2pSetAba(\''+a[0]+'\');window.scrollTo(0,0)"><i class="ti '+a[2]+'"></i><span>'+a[1]+'</span></button>';}).join('')+
     '<button class="'+(maisAbas[R2P.aba]?'on':'')+'" onclick="r2pMais()"><i class="ti ti-dots"></i><span>Mais</span></button></nav>';
@@ -7752,7 +8108,7 @@ function r2pRenderDash(){
   if(R2P.erro){ el.innerHTML=cab+titulo+filtros+'<div class="r2p-card" style="border-color:#c0392b"><h3 style="color:#c0392b"><i class="ti ti-alert-triangle"></i> Não foi possível carregar</h3><div style="font-size:13px;color:#4A5568">'+r2pEsc(R2P.erro)+'</div></div>'+bnav; return; }
   if(!R2P.dados){ el.innerHTML=cab+titulo+filtros+abasH+'<div class="r2p-card"><div class="r2p-empty">Carregando indicadores...</div></div>'+bnav; return; }
   if(R2P.aba==='relatorio'){ el.innerHTML=titulo+filtros+abasH+r2pSecRelatorio()+bnav; r2pRelPosRender(); return; }
-  var sec={geral:r2pSecGeral(),ranking:r2pSecRanking(),palavras:r2pSecPalavras(),graficos:r2pSecGraficos(),banco:r2pSecBanco(),aparelhos:r2pSecAparelhos(),app:r2pSecApp()};
+  var sec={geral:r2pSecGeral(),ranking:r2pSecRanking(),palavras:r2pSecPalavras(),graficos:r2pSecGraficos(),fotos:r2pSecFotos(),banco:r2pSecBanco(),aparelhos:r2pSecAparelhos(),app:r2pSecApp()};
   el.innerHTML=cab+titulo+filtros+abasH+abas.filter(function(a){return a[0]!=='relatorio';}).map(function(a){return '<div class="r2p-sec'+(R2P.aba===a[0]?' on':'')+'" data-titulo="'+r2pEsc(a[1])+'">'+sec[a[0]]+'</div>';}).join('')+bnav;
 }
 
@@ -7764,10 +8120,10 @@ function r2pSecGeral(){
   var h='<div class="r2p-kpis">'+
     kpi('ti-alert-circle','Em aberto agora',tot.ab+tot.an,tot.an+' em andamento')+
     kpi('ti-urgent','Urgentes',tot.u,'abertos agora',tot.u?'red':'')+
-    kpi('ti-clipboard-plus','Abertos no período',tot.cr,tot.pg+' programados')+
-    kpi('ti-circle-check','Concluídos no período',tot.c,tot.cr?Math.round(tot.c*100/Math.max(tot.cr,1))+'% do que foi aberto':'—')+
-    kpi('ti-clock','Tempo médio',r2pFmtH(r2pMedia(tot.t)),'da abertura à conclusão')+
-    kpi('ti-cash','Gastos',r2pFmtR(tot.g),pctG==null?'sem orçamento lançado':pctG+'% do orçamento',pctG!=null&&pctG>100?'red':'')+
+    kpi('ti-clipboard-plus','Abertos no período',tot.cr,tot.pg+' programados'+r2pCompLinha('cr',tot.cr,null))+
+    kpi('ti-circle-check','Concluídos no período',tot.c,(tot.cr?Math.round(tot.c*100/Math.max(tot.cr,1))+'% do que foi aberto':'—')+r2pCompLinha('c',tot.c,true))+
+    kpi('ti-clock','Tempo médio',r2pFmtH(r2pMedia(tot.t)),'da abertura à conclusão'+r2pCompLinha('tm',r2pMedia(tot.t),false))+
+    kpi('ti-cash','Gastos',r2pFmtR(tot.g),(pctG==null?'sem orçamento lançado':pctG+'% do orçamento')+r2pCompLinha('g',tot.g,false),pctG!=null&&pctG>100?'red':'')+
   '</div>';
   var est=L.reduce(function(s,p){s.ap+=p.aptos;s.ar+=p.areas;s.us+=p.usr;if(p.aptos)s.hc++;return s;},{ap:0,ar:0,us:0,hc:0});
   h+='<div class="r2p-kpis r2p-est" style="grid-template-columns:repeat(3,1fr)">'+
@@ -7780,7 +8136,7 @@ function r2pSecGeral(){
   h+='<div class="r2p-card"><h3><i class="ti ti-table"></i> Situação por hotel</h3>'+
     '<div class="r2p-hcards">'+L.map(function(p){
       return '<div class="r2p-hcard" onclick="r2pAbrirHotel(\''+p.h.slug+'\')"><div class="hc-top"><b>'+r2pEsc(p.h.nome.replace('Vale Verde ',''))+'</b>'+
-        (p.urg?'<span class="r2p-pill bad">'+p.urg+' urgente'+(p.urg>1?'s':'')+'</span>':'')+(r2pParadoH(p.h.slug)!=null?'<span class="r2p-pill warn">parado</span>':'')+'<i class="ti ti-chevron-right"></i></div>'+
+        (p.urg?'<span class="r2p-pill bad">'+p.urg+' urgente'+(p.urg>1?'s':'')+'</span>':'')+(r2pParadoH(p.h.slug)!=null?'<span class="r2p-pill warn">parado</span>':'')+'<button class="r2p-btn sm r2p-btn-out r2p-noprint" style="padding:3px 8px;font-size:11px" onclick="event.stopPropagation();r2pBoletim(\''+p.h.slug+'\')" title="Boletim de uma página deste hotel"><i class="ti ti-file-text"></i> Boletim</button><i class="ti ti-chevron-right"></i></div>'+
         '<div class="hc-num"><div><b>'+(p.abertos+p.andamento)+'</b><span>em aberto</span></div><div><b>'+p.criados+'</b><span>abertos</span></div>'+
         '<div><b>'+p.concMes+'</b><span>concluídos</span></div><div><b>'+r2pFmtH(r2pMedia(p.tempos))+'</b><span>tempo médio</span></div></div>'+
         '<div style="font-size:12px;color:#4A5568;margin-top:8px"><i class="ti ti-building"></i> '+(p.aptos?p.aptos+' aptos':'aptos não cadastrados')+' · '+p.areas+' áreas comuns</div></div>';
@@ -7818,7 +8174,7 @@ function r2pSecRanking(){
       '<div class="mi">'+x.concl+' concluídos · '+x.ativ+' atividades</div></div>';
   }).join('');
   var tab='<table class="r2p-tbl"><thead><tr><th>#</th><th>Usuário</th><th>Hotel</th><th class="n">Pontos</th><th class="n">Abertos</th><th class="n">Concluídos</th><th class="n hm">Urgentes concl.</th><th class="n">Tempo médio</th><th class="n hm">Reaberturas</th><th class="n">Atividades</th></tr></thead><tbody>'+
-    R.map(function(x,i){return '<tr><td>'+(i+1)+'</td><td><b>'+r2pEsc(x.nome)+'</b></td><td>'+r2pEsc(r2pHotelNome(x.hotel))+'</td><td class="n"><b>'+x.pts+'</b></td><td class="n">'+x.abertos+'</td><td class="n">'+x.concl+'</td><td class="n hm">'+x.urg+'</td><td class="n">'+r2pFmtH(x.tm)+'</td><td class="n hm">'+(x.reab?'<span class="r2p-pill warn">'+x.reab+'</span>':'0')+'</td><td class="n">'+x.ativ+'</td></tr>';}).join('')+
+    R.map(function(x,i){return '<tr><td>'+(i+1)+'</td><td><a href="#" onclick="r2pTecnico(this.getAttribute(\'data-n\'),this.getAttribute(\'data-h\'));return false;" data-n="'+r2pEsc(x.nome)+'" data-h="'+r2pEsc(x.hotel)+'" title="Relatório do técnico" style="color:inherit"><b>'+r2pEsc(x.nome)+'</b> <i class="ti ti-file-text" style="font-size:13px;color:#4A5568"></i></a></td><td>'+r2pEsc(r2pHotelNome(x.hotel))+'</td><td class="n"><b>'+x.pts+'</b></td><td class="n">'+x.abertos+'</td><td class="n">'+x.concl+'</td><td class="n hm">'+x.urg+'</td><td class="n">'+r2pFmtH(x.tm)+'</td><td class="n hm">'+(x.reab?'<span class="r2p-pill warn">'+x.reab+'</span>':'0')+'</td><td class="n">'+x.ativ+'</td></tr>';}).join('')+
     '</tbody></table>';
   var conc=R.filter(function(x){return x.concl;}).sort(function(a,b){return b.concl-a.concl;}).slice(0,10)
     .map(function(x){return {rot:x.nome+' ('+r2pHotelNome(x.hotel)+')',val:x.concl,cor:R2P_COR.concl};});
@@ -7892,7 +8248,7 @@ function r2pSecGraficos(){
     card('ti-calendar-week','Chamados por dia da semana',r2pBarras(ds.map(function(d,i){return {rot:d,val:semana[i]};}),{rot:60,val:40}))+
     card('ti-clock-hour-8','Chamados por horário de abertura',r2pBarras(fx.map(function(f,i){return {rot:f,val:hora[i]};}),{rot:70,val:40}))+
     card('ti-cash','Gastos por hotel (vs. orçamento)',r2pBarras(gH,{rot:130,val:130}))+
-    '</div>';
+    '</div>'+r2pGraficosNovos(dent,chs);
 }
 
 /* ---------- banco: uso + limpeza ---------- */
@@ -8236,7 +8592,7 @@ function r2pPDF(){
    RELATORIO PDF - documento montado (capa, resumo, numeros, graficos,
    valores, equipe, preventivas, destaques, fotos e observacoes)
    ===================================================================== */
-var R2P_REL_SEC=[['capa','Capa'],['resumo','Resumo executivo'],['hoteis','Situação por hotel'],['graficos','Gráficos'],['valores','Gastos e valores'],['equipe','Equipe e ranking'],['prev','Preventivas'],['destaques','Destaques e pendências'],['fotos','Fotos'],['obs','Observações do gestor']];
+var R2P_REL_SEC=[['capa','Capa'],['resumo','Resumo executivo'],['hoteis','Situação por hotel'],['graficos','Gráficos'],['valores','Gastos e valores'],['equipe','Equipe e ranking'],['prev','Preventivas'],['destaques','Destaques e pendências'],['comparativo','Comparativo com períodos anteriores'],['analises','Pareto e mapa de calor'],['prazo','Prazo cumprido e fila'],['antesdepois','Antes e depois'],['fotos','Fotos'],['obs','Observações do gestor']];
 R2P.rel = R2P.rel || (function(){ var r={sec:{},fotos:null,titulo:'',obs:'',origem:''}; try{ var g=JSON.parse(localStorage.getItem('r2p_rel')||'{}'); r.sec=g.sec||{}; r.obs=g.obs||''; r.titulo=g.titulo||''; }catch(e){} R2P_REL_SEC.forEach(function(x){ if(r.sec[x[0]]===undefined) r.sec[x[0]]=true; }); return r; })();
 function r2pRelSalvar(){ try{ localStorage.setItem('r2p_rel',JSON.stringify({sec:R2P.rel.sec,obs:R2P.rel.obs,titulo:R2P.rel.titulo})); }catch(e){} }
 function r2pRelPerTexto(){
@@ -8265,7 +8621,7 @@ function r2pDrvPost(nome,mes){
     .then(function(j){ if(!j||!j.ok) throw new Error((j&&j.erro)||'resposta inválida'); return j; });
 }
 function r2pDrvGuarda(slug,j){ if(j.mes) R2P.drv.cache[slug+'|'+j.mes]=j.locais||[]; }
-function r2pDrvFim(){ R2P.drv.pend--; if(R2P.drv.pend<=0&&R2P.aba==='relatorio'&&R2P.view==='dashboard') r2pRenderDash(); }
+function r2pDrvFim(){ R2P.drv.pend--; if(R2P.drv.pend<=0&&(R2P.aba==='relatorio'||R2P.aba==='fotos')&&R2P.view==='dashboard') r2pRenderDash(); }
 function r2pDrvCarregar(){
   if(!window.R2_DRIVE_URL||String(R2_DRIVE_URL).indexOf('https://')!==0||!R2P.dados) return;
   var iniM=R2P.dados.ini?String(R2P.dados.ini).slice(0,7):'', fimM=R2P.dados.fim?String(R2P.dados.fim).slice(0,7):'';
@@ -8338,7 +8694,7 @@ function r2pSecRelatorio(){
         '<input type="checkbox"'+(R2P.rel.fotos[x.url]?' checked':'')+' data-u="'+r2pEsc(x.url)+'" onchange="this.parentNode.classList.toggle(\'on\',this.checked);r2pRelTogFoto(this.getAttribute(\'data-u\'),this.checked)">'+
         '<span>'+r2pEsc(r2pHotelNome(x.ch.hotel)+' · '+(x.ch.local||'-')+(x.ch.avulsa?' · FOTOS':''))+'</span></label>';
     }).join('')+'</div>':'<div class="r2p-empty" style="padding:14px">'+(R2P.drv.pend>0?'Buscando fotos...':'Nenhuma foto no período.')+'</div>')+
-    '<div class="r2p-relacoes"><button class="r2p-btn" onclick="r2pRelPDF()"><i class="ti ti-file-type-pdf"></i> Gerar PDF do relatório</button>'+
+    '<div class="r2p-relacoes"><button class="r2p-btn" onclick="r2pRelPDF()"><i class="ti ti-file-type-pdf"></i> Gerar PDF do relatório</button><button class="r2p-btn r2p-btn-out" onclick="r2pApresentar()"><i class="ti ti-presentation"></i> Apresentar em tela cheia</button>'+
       '<span>Na janela que abrir, escolha <b>Salvar como PDF</b>. A prévia abaixo é exatamente o que vai para o arquivo.</span></div>'+
   '</div>';
   return painel+'<div class="r2p-relprev-h r2p-noprint"><i class="ti ti-eye"></i> Prévia do relatório</div><div id="r2p-rel-doc">'+r2pRelDoc()+'</div>';
@@ -8439,6 +8795,27 @@ function r2pRelDoc(){
     slide('Destaques e pendências','<div class="r2s-g2 alto">'+
       card('Pendências prioritárias ('+chs.filter(function(c){return c.status==='Aberto'||c.status==='Andamento';}).length+')',pend.length?'<table class="r2s-tbl sm"><thead><tr><th>Local</th><th>Descrição</th><th>Aberto há</th></tr></thead><tbody>'+pend.map(function(c){return lin(c,(c.prioridade==='Urgente'?'<span class="r2s-bad">Urgente</span><br>':'')+r2pDesde(Date.parse(c.criadoEm)));}).join('')+'</tbody></table>':vazio('Nenhuma pendência.'))+
       card('Os que mais demoraram para concluir',dem.length?'<table class="r2s-tbl sm"><thead><tr><th>Local</th><th>Descrição</th><th>Duração</th></tr></thead><tbody>'+dem.map(function(x){return lin(x.c,r2pFmtH(x.h));}).join('')+'</tbody></table>':vazio('Sem chamados concluídos no período.'))+'</div>');
+  }
+  if(S.comparativo&&R2P.comp){
+    var CA=r2pCompSoma(R2P.comp.ant), CB=r2pCompSoma(R2P.comp.aa), concP=chs.filter(function(c){return c.status==='Concluido'&&c.concluidoEm&&r2pDentro(c.concluidoEm);}), npA=concP.filter(function(c){return r2pNoPrazo(c);}).length;
+    var pA=concP.length?Math.round(npA*100/concP.length):null, pB=CA.nt?Math.round(CA.np*100/CA.nt):null, pC=CB.nt?Math.round(CB.np*100/CB.nt):null;
+    var linhasC=[['Chamados abertos',tot.cr,CA.cr,CB.cr,null,String],['Chamados concluídos',tot.c,CA.c,CB.c,true,String],['Tempo médio de solução',tm,CA.tm,CB.tm,false,r2pFmtH],['Concluídos no prazo (%)',pA,pB,pC,true,function(v){return v==null?'—':v+'%';}],['Gastos',tot.g,CA.g,CB.g,false,r2pFmtR]];
+    slide('Comparativo com períodos anteriores','<table class="r2s-tbl"><thead><tr><th>Indicador</th><th class="n">Período atual</th><th class="n">'+r2pEsc(R2P.comp.rot.charAt(0).toUpperCase()+R2P.comp.rot.slice(1))+'</th><th class="n">Variação</th><th class="n">Mesmo período do ano passado</th><th class="n">Variação</th></tr></thead><tbody>'+
+      linhasC.map(function(l){return '<tr><td><b>'+l[0]+'</b></td><td class="n"><b>'+l[5](l[1])+'</b></td><td class="n">'+(l[2]==null?'—':l[5](l[2]))+'</td><td class="n">'+(r2pVar(l[1],l[2],l[4])||'—')+'</td><td class="n">'+(l[3]?l[5](l[3]):'—')+'</td><td class="n">'+(r2pVar(l[1],l[3],l[4])||'—')+'</td></tr>';}).join('')+'</tbody></table>'+
+      '<div style="font-size:13px;color:#4A5568;margin-top:14px">Verde é melhora e vermelho é piora. Quando não há dados no período de comparação, aparece um traço.</div>');
+  }
+  if(S.analises){
+    slide('Pareto: onde estão a maioria dos chamados',card('Chamados por área técnica e percentual acumulado',r2pPareto(dent)));
+    slide('Mapa de calor: quando os chamados são abertos',card('Dia da semana e horário de abertura',r2pMapaCalor(dent)));
+  }
+  if(S.prazo){
+    slide('Prazo cumprido e fila de chamados','<div class="r2s-g2">'+card('Prazo cumprido por prioridade',r2pPrazoCumprido(chs))+card('Entradas e saídas por semana',r2pEntradasSaidas(chs))+'</div>');
+  }
+  if(S.antesdepois){
+    var paresR=r2pPares(chs).slice(0,6);
+    if(paresR.length) for(var pi=0;pi<paresR.length;pi+=2){
+      slide('Antes e depois'+(paresR.length>2?' ('+(pi/2+1)+'/'+Math.ceil(paresR.length/2)+')':''),'<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">'+paresR.slice(pi,pi+2).map(function(p){return r2pParHtml(p,430);}).join('')+'</div>');
+    }
   }
   if(S.fotos){
     var sel=r2pRelCandidatas().filter(function(x){return R2P.rel.fotos&&R2P.rel.fotos[x.url];}).slice(0,24);
