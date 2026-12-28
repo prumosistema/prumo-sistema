@@ -7235,6 +7235,108 @@ async function r2pMsgHotelEnviar(slug){
   }catch(err){ r.style.color='#c0392b'; r.textContent=err.message; }
   b.disabled=false;
 }
+/* ---------- custo de manutencao por apartamento ---------- */
+function r2pCustoAptoCard(L){
+  var com=L.filter(function(p){return p.aptos>0;}), sem=L.filter(function(p){return !p.aptos;});
+  var g=com.reduce(function(s,p){return s+p.gasto;},0), a=com.reduce(function(s,p){return s+p.aptos;},0);
+  var media=a?g/a:null;
+  function rs(v){return 'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
+  var itens=com.map(function(p){var v=p.gasto/p.aptos; return {rot:p.h.nome.replace('Vale Verde ',''),val:v,txt:rs(v),cor:media&&v>media*1.3?R2P_COR.urg:R2P_COR.base,tip:p.h.nome+': '+rs(p.gasto)+' em gastos ÷ '+p.aptos+' apartamentos'};})
+    .sort(function(x,y){return y.val-x.val;});
+  return '<div class="r2p-card"><h3><i class="ti ti-building-estate"></i> Custo de manutenção por apartamento</h3>'+
+    '<div style="font-size:13px;color:#4A5568;margin-bottom:10px">Gastos lançados no período ('+r2pEsc(r2pPerNome())+') divididos pelos apartamentos cadastrados. '+
+    (media!=null?'Média da rede: <b>'+rs(media)+'</b> por apartamento. Em vermelho, quem passa 30% da média.':'')+'</div>'+
+    (com.length?r2pBarras(itens,{rot:150,val:110}):'<div class="r2p-empty">Nenhum hotel com apartamentos cadastrados.</div>')+
+    (sem.length?'<div style="font-size:12px;color:#4A5568;margin-top:8px">Sem apartamentos cadastrados (fora da conta): '+sem.map(function(p){return r2pEsc(p.h.nome);}).join(', ')+'.</div>':'')+
+  '</div>';
+}
+/* ---------- chamado: falar em vez de digitar e sugestao automatica de area ---------- */
+var R2IA_PARES={'cp-desc':'@campo','nc-ds':'nc-ar','md':'ma','pg-ds':'pg-ar','ed-desc':'ed-area','ch-ds':'ch-ar'};
+var R2IA_BASE=[
+  ['hidraul',/vaza|torneira|chuveiro|descarga|vaso|pia|ralo|entup|agua|registro|sifao|cano|infiltr|goteira|caixa acoplada|pressao|boia|esgoto|mangueira/],
+  ['eletric',/luz|lampada|tomada|disjuntor|energia|curto|fiacao|interruptor|queimou|queimada|spot|led|chave geral|eletric|chuveiro (frio|nao esquenta)|nao esquenta|resistencia|choque/],
+  ['refriger|ar cond|climat',/ar condicionado|ar-condicionado|\bsplit\b|nao gela|gelando|frigobar|geladeira|camara fria|refriger|climatiz|\bar nao\b|evaporadora|condensadora/],
+  ['equip',/\btv\b|televis|controle remoto|fechadura|cartao|secador|telefone|cofre|wifi|wi-fi|internet|elevador|maquina|equipamento|\bcontrole\b|tomada usb|campainha/],
+  ['civil',/piso|azulejo|reboco|parede|trinca|rachad|telha|teto|forro|rejunte|porcelanato|calcada|degrau|ceramica|gesso/],
+  ['marcen',/porta|armario|gaveta|dobradica|\bcama\b|madeira|puxador|\bmesa\b|cadeira|movel|moveis|rodape|cabeceira|criado/],
+  ['pintur',/pintura|pintar|\btinta\b|manchad|descascad|mofo|bolor/],
+  ['piscin',/piscina|cloro|\bhidro\b|hidromassagem|\bspa\b|sauna|ofuro/],
+  ['serralh',/portao|grade|corrimao|solda|ferrugem|enferruj/],
+  ['aquec|caldeir',/caldeira|aquecedor|boiler|lareira|calefa|agua quente|agua fria|nao esquenta/]
+];
+function r2iaNorm(t){ return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
+function r2iaAreas(){ var c=(window.ST&&ST.data&&ST.data.config)||{}; return (c.areasTecnicas||[]).map(String); }
+function r2iaModelo(){
+  var ch=(window.ST&&ST.data&&ST.data.chamados)||[], areas=r2iaAreas();
+  if(R2IA_MOD&&R2IA_MOD.n===ch.length&&R2IA_MOD.a===areas.join('|')) return R2IA_MOD;
+  var tok={}, n=0;
+  ch.forEach(function(c){ if(!c.areaTecnica||areas.indexOf(c.areaTecnica)<0) return; n++;
+    var vistos={}; r2iaNorm(c.descricao).split(/[^a-z0-9]+/).forEach(function(w){ if(w.length<4||vistos[w]) return; vistos[w]=1;
+      var t=tok[w]||(tok[w]={tot:0,por:{}}); t.tot++; t.por[c.areaTecnica]=(t.por[c.areaTecnica]||0)+1; }); });
+  return (R2IA_MOD={n:ch.length,a:areas.join('|'),tok:tok,amostra:n});
+}
+var R2IA_MOD=null;
+function r2iaSugerir(texto){
+  var areas=r2iaAreas(); if(!areas.length) return null;
+  var t=r2iaNorm(texto).trim(); if(t.length<4) return null;
+  var sc={}; areas.forEach(function(a){sc[a]=0;});
+  R2IA_BASE.forEach(function(b){ if(!b[1].test(t)) return; var stems=b[0].split('|');
+    areas.forEach(function(a){ var na=r2iaNorm(a); if(stems.some(function(s){return na.indexOf(s)>=0;})) sc[a]+=2; }); });
+  var m=r2iaModelo();
+  t.split(/[^a-z0-9]+/).forEach(function(w){ var k=m.tok[w]; if(w.length<4||!k||k.tot<2) return;
+    areas.forEach(function(a){ sc[a]+=((k.por[a]||0)/k.tot)*1.5; }); });
+  var best=null; areas.forEach(function(a){ if(!best||sc[a]>sc[best]) best=a; });
+  return best&&sc[best]>=1?best:null;
+}
+function r2iaFalar(id){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition, ta=document.getElementById(id), bt=document.getElementById('r2ia-mic-'+id);
+  function dica(m){ var d=document.getElementById('r2ia-dica-'+id); if(d){ d.textContent=m; d.style.display='block'; } }
+  if(!ta) return;
+  if(!SR){ ta.focus(); dica('Toque no microfone do teclado do celular para falar.'); return; }
+  if(R2IA_REC){ try{ R2IA_REC.stop(); }catch(e){} return; }
+  var r=new SR(); R2IA_REC=r; r.lang='pt-BR'; r.interimResults=false; r.maxAlternatives=1;
+  var antes=ta.value;
+  r.onresult=function(e){ var txt=''; for(var i=0;i<e.results.length;i++) txt+=e.results[i][0].transcript;
+    txt=txt.trim(); if(!txt) return; txt=txt.charAt(0).toUpperCase()+txt.slice(1);
+    ta.value=(antes?antes.replace(/\s*$/,' '):'')+txt; ta.dispatchEvent(new Event('input',{bubbles:true})); };
+  r.onerror=function(e){ dica(/not-allowed|service-not-allowed|audio-capture/.test(e.error)?'O microfone não está liberado aqui. Toque no microfone do teclado do celular para falar.':e.error==='no-speech'?'Não ouvi nada. Toque em Falar e fale perto do celular.':'Não foi possível ouvir agora. Use o microfone do teclado.'); };
+  r.onend=function(){ R2IA_REC=null; if(bt){ bt.innerHTML='<i class="ti ti-microphone"></i> Falar'; bt.style.background=''; bt.style.color=''; } };
+  try{ r.start(); if(bt){ bt.innerHTML='<i class="ti ti-player-stop-filled"></i> Ouvindo... toque para parar'; bt.style.background='#c0392b'; bt.style.color='#fff'; } }
+  catch(e){ R2IA_REC=null; dica('Toque no microfone do teclado do celular para falar.'); }
+}
+var R2IA_REC=null;
+function r2iaUsar(id,area){
+  var alvo=R2IA_PARES[id];
+  if(alvo==='@campo'){ if(window.CAMPO&&CAMPO.novo){ var ta=document.getElementById(id); if(ta) CAMPO.novo.desc=ta.value; CAMPO.novo.area=area; campoRender(); } return; }
+  var s=document.getElementById(alvo); if(s){ s.value=area; s.dispatchEvent(new Event('change',{bubbles:true})); }
+  r2iaAtualizar(id);
+}
+function r2iaAreaAtual(id){
+  var alvo=R2IA_PARES[id];
+  if(alvo==='@campo') return (window.CAMPO&&CAMPO.novo&&CAMPO.novo.area)||'';
+  var s=document.getElementById(alvo); return s?s.value:'';
+}
+function r2iaAtualizar(id){
+  var ta=document.getElementById(id), box=document.getElementById('r2ia-sug-'+id); if(!ta||!box) return;
+  var a=r2iaSugerir(ta.value), atual=r2iaAreaAtual(id);
+  if(!a||a===atual){ box.innerHTML=a?'<span style="color:#1B7A4E"><i class="ti ti-circle-check"></i> Área técnica: '+esc(a)+'</span>':''; return; }
+  box.innerHTML='<span>Parece ser <b>'+esc(a)+'</b>.</span> <button type="button" onclick="r2iaUsar(\''+id+'\',\''+String(a).replace(/'/g,"\\'")+'\')" style="border:1px solid #2F5BE0;background:#fff;color:#2F5BE0;border-radius:999px;padding:3px 10px;font-size:12px;cursor:pointer;width:auto">Usar '+esc(a)+'</button>';
+}
+function r2iaMontar(){
+  Object.keys(R2IA_PARES).forEach(function(id){
+    var ta=document.getElementById(id); if(!ta||ta.getAttribute('data-r2ia')) return;
+    ta.setAttribute('data-r2ia','1');
+    var bar=document.createElement('div');
+    bar.style.cssText='display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 2px;font-size:13px';
+    bar.innerHTML='<button type="button" id="r2ia-mic-'+id+'" onclick="r2iaFalar(\''+id+'\')" style="width:auto;border:1px solid #C9CED6;background:#fff;color:#161E2E;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px"><i class="ti ti-microphone"></i> Falar</button>'+
+      '<span id="r2ia-sug-'+id+'" style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;color:#4A5568"></span>';
+    var dica=document.createElement('div'); dica.id='r2ia-dica-'+id; dica.style.cssText='display:none;font-size:12px;color:#8a4b12;margin-top:4px';
+    ta.parentNode.insertBefore(bar,ta.nextSibling); bar.parentNode.insertBefore(dica,bar.nextSibling);
+    var tm=null; ta.addEventListener('input',function(){ clearTimeout(tm); tm=setTimeout(function(){ r2iaAtualizar(id); },350); });
+    r2iaAtualizar(id);
+  });
+}
+(function(){ try{ new MutationObserver(function(){ r2iaMontar(); }).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){} })();
 function r2pFecharModal(){document.getElementById('r2p-mroot').innerHTML='';R2P.depoisLogin=null;}
 
 async function r2pEntrar(){
@@ -7594,6 +7696,7 @@ function r2pSecGeral(){
     kpi('ti-users','Usuários',est.us.toLocaleString('pt-BR'),'equipe com acesso ao sistema')+
   '</div>';
   h+=r2pParadosCard();
+  h+=r2pCustoAptoCard(L);
   h+='<div class="r2p-card"><h3><i class="ti ti-table"></i> Situação por hotel</h3>'+
     '<div class="r2p-hcards">'+L.map(function(p){
       return '<div class="r2p-hcard" onclick="r2pAbrirHotel(\''+p.h.slug+'\')"><div class="hc-top"><b>'+r2pEsc(p.h.nome.replace('Vale Verde ',''))+'</b>'+
