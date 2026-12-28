@@ -6907,6 +6907,7 @@ var R2P_ICO = {
 function r2pSvg(k){return '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+R2P_ICO[k]+'</svg>';}
 function r2pEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 async function r2pGet(path){
+  if(R2P.leitura) return r2pLeituraGet(path);
   var r=await fetch(SUPA_URL+'/rest/v1/'+path,{headers:{apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,Accept:'application/json','x-r2-sessao':r2pTk()}});
   var t=await r.text();
   if(!r.ok) throw new Error('['+r.status+'] '+t.slice(0,160));
@@ -6929,6 +6930,8 @@ function r2PortalInit(){
       return;
     }
   }catch(e){}
+  var lkTk=(new URLSearchParams(location.search)).get('leitura');
+  if(lkTk){ r2pLeituraIniciar(lkTk); return; }
   R2P.sessao=r2pLerSessao();
   r2pRenderUser();
   r2pRenderHoteis();
@@ -6939,6 +6942,7 @@ function r2PortalInit(){
 
 /* ---------- Navegacao: home | dashboard | <hotel> ---------- */
 function r2pIr(v, semHistorico){
+  if(R2P.leitura){ v='dashboard'; semHistorico=true; }
   var hotel=R2_HOTEIS.find(function(h){return h.slug===v;});
   if(v!=='dashboard' && !hotel) v='home';
   R2P.view=v;
@@ -6966,6 +6970,7 @@ function r2pIr(v, semHistorico){
 }
 function r2pRenderNav(hotel){
   var nav=document.getElementById('r2p-nav');
+  if(R2P.leitura){ nav.innerHTML='<span class="r2p-atual">Prumo Controle · somente leitura</span>'; return; }
   if(R2P.view==='home'){nav.innerHTML='';return;}
   var nome=hotel?hotel.nome:'Prumo Controle';
   nav.innerHTML='<button class="r2p-voltar" onclick="r2pIr(\'home\')" title="Voltar ao menu de hotéis">'+
@@ -6978,6 +6983,7 @@ function r2pAbrirHotel(slug){ r2pIr(slug); }
 
 function r2pRenderUser(){
   var el=document.getElementById('r2p-user');
+  if(R2P.leitura){ el.innerHTML='<span class="r2p-chip"><i class="ti ti-eye"></i> <span class="r2p-link-txt">Somente leitura</span></span>'; return; }
   if(R2P.sessao){
     el.innerHTML='<span class="r2p-chip" style="cursor:pointer" title="Minha conta: e-mail e senha" onclick="r2pMinhaConta()"><i class="ti ti-user-shield"></i> <span class="r2p-link-txt">'+r2pEsc(R2P.sessao.nome||R2P.sessao.login)+'</span></span>'+
       '<button class="r2p-btn ghost sm" onclick="r2pSair()"><i class="ti ti-logout"></i><span class="r2p-link-txt"> Sair</span></button>';
@@ -7542,10 +7548,11 @@ function r2pJanelas(){
   if(!fimS) b=new Date(r2pDataIso(b)+'T00:00:00');
   function mes(d,n){ var x=new Date(d); x.setMonth(x.getMonth()+n); return x; }
   var ant;
-  if(per==='mes'||per==='mespassado') ant=[mes(a,-1),mes(b,-1)];
+  var porMes=per==='mes'||per==='mespassado'||String(per).indexOf('m:')===0;
+  if(porMes) ant=[mes(a,-1),mes(b,-1)];
   else if(per==='ano') ant=[mes(a,-12),mes(b,-12)];
   else { var dur=b-a; ant=[new Date(a-dur),a]; }
-  return {ant:[r2pDataIso(ant[0]),r2pDataIso(ant[1])], aa:[r2pDataIso(mes(a,-12)),r2pDataIso(mes(b,-12))], rotAnt:per==='mes'||per==='mespassado'?'mês anterior':per==='ano'?'ano anterior':'período anterior'};
+  return {ant:[r2pDataIso(ant[0]),r2pDataIso(ant[1])], aa:[r2pDataIso(mes(a,-12)),r2pDataIso(mes(b,-12))], rotAnt:porMes?'mês anterior':per==='ano'?'ano anterior':'período anterior'};
 }
 async function r2pResumoJanela(a,b){
   var f='&or=(and(criadoEm.gte.'+a+',criadoEm.lt.'+b+'),and(concluidoEm.gte.'+a+',concluidoEm.lt.'+b+'))';
@@ -7577,6 +7584,141 @@ function r2pCompLinha(campo,atual,melhorSobe){
   var x=r2pVar(atual,v(A),melhorSobe), y=r2pVar(atual,v(B),melhorSobe);
   if(!x&&!y) return '';
   return '<div style="font-size:11px;margin-top:4px;line-height:1.5">'+(x?x+' <span style="color:#9AA3AF">vs '+R2P.comp.rot+'</span>':'')+(y?'<br>'+y+' <span style="color:#9AA3AF">vs ano passado</span>':'')+'</div>';
+}
+/* ---------- Link de leitura (diretoria, sem login) ---------- */
+R2P.lk = R2P.lk || {lista:null, cfg:null, novo:null, msg:'', rmMsg:''};
+async function r2pLeituraIniciar(tk){
+  R2P.leitura=tk; document.body.classList.add('r2p-ro');
+  var st=document.createElement('style');
+  st.textContent='.r2p-ro [onclick*="r2pHoteisGerir"],.r2p-ro [onclick*="r2pAcessos"],.r2p-ro [onclick*="r2pMsgHotelAbrir"],.r2p-ro [onclick*="r2pMinhaConta"],.r2p-ro [onclick*="r2pSair"],.r2p-ro [onclick*="r2pInstalar"],'+
+    '.r2p-ro #r2p-sheet button[onclick*="\'banco\'"],.r2p-ro #r2p-sheet button[onclick*="\'aparelhos\'"],.r2p-ro #r2p-sheet button[onclick*="\'app\'"]{display:none!important}';
+  document.head.appendChild(st);
+  R2P.view='dashboard';
+  document.getElementById('r2p-homev').style.display='none';
+  document.getElementById('r2p-dashv').style.display='block';
+  document.getElementById('r2p-user').innerHTML='';
+  var el=document.getElementById('r2p-dash');
+  el.innerHTML='<div class="r2p-card"><div class="r2p-empty">Abrindo o painel...</div></div>';
+  var info=null; try{ info=await r2pRpc('r2_link_info',{p_token:tk}); }catch(e){ info={ok:false,erro:e.message}; }
+  if(!info||!info.ok){
+    el.innerHTML='<div class="r2p-card" style="max-width:520px;margin:40px auto;text-align:center;padding:28px"><h3 style="justify-content:center"><i class="ti ti-link-off"></i> Este link não está mais valendo</h3>'+
+      '<div style="font-size:14px;color:#4A5568">O link expirou ou foi cancelado. Peça um novo a quem enviou.</div></div>';
+    return;
+  }
+  R2P.lkInfo=info;
+  if(info.hotel){ var h=R2_HOTEIS.filter(function(x){return x.slug===info.hotel;}); if(h.length){ R2_HOTEIS.length=0; R2_HOTEIS.push(h[0]); } }
+  R2P.f.hotel=info.hotel||''; R2P.f.per=info.periodo||'mes';
+  R2P.sessao={token:'', login:'LEITURA', nome:'Somente leitura', leitura:true, expira:Date.parse(info.expira)||0};
+  r2pRenderUser(); r2pRenderNav(null);
+  document.title='Prumo Controle · Grupo Vale Verde';
+  r2pRenderDash(); r2pCarregar();
+}
+async function r2pLeituraGet(path){
+  var tab=path.split('?')[0], q=path.slice(tab.length); try{ q=decodeURIComponent(q); }catch(e){}
+  var ok={r2_chamados:1,r2_registros_atividades:1,r2_gastos:1,r2_lancamentos_gastos:1,r2_config:1,r2_usuarios:1,r2_pontos:1,r2_preventivas:1};
+  if(!ok[tab]) return [];
+  var d=(q.match(/[.=]gte\.([0-9][0-9T:.\-]*)/)||[])[1]||null, a=(q.match(/[.=]lt\.([0-9][0-9T:.\-]*)/)||[])[1]||null;
+  var r=await r2pRpc('r2_link_ler',{p_token:R2P.leitura,p_tabela:tab,p_desde:d,p_ate:a,p_aberto:/status\.in\./.test(q)});
+  return Array.isArray(r)?r:[];
+}
+function r2pLeituraAviso(){
+  if(!R2P.leitura||!R2P.lkInfo) return '';
+  var exp=R2P.lkInfo.expira?new Date(R2P.lkInfo.expira).toLocaleDateString('pt-BR'):'';
+  return '<div class="r2p-card r2p-noprint" style="padding:10px 14px;font-size:13px;color:#4A5568;display:flex;gap:8px;align-items:center"><i class="ti ti-eye"></i><span>Link somente leitura'+
+    (R2P.lkInfo.nome?' · <b>'+r2pEsc(R2P.lkInfo.nome)+'</b>':'')+(exp?' · válido até '+exp:'')+'. Nada pode ser alterado por aqui.</span></div>';
+}
+function r2pPerRotulo(p){
+  if(String(p).indexOf('m:')===0){ var x=p.slice(2).split('-'); var s=new Date(+x[0],+x[1]-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'}); return s.charAt(0).toUpperCase()+s.slice(1); }
+  var f=R2P_PER.find(function(z){return z[0]===p;}); return f?f[1]:p;
+}
+
+/* ---------- Painel: compartilhar com a diretoria e relatório mensal por e-mail ---------- */
+function r2pSecCompartilhar(){
+  if(R2P.lk.lista===null){ R2P.lk.lista=false; r2pLkCarregar(); }
+  return '<div id="r2lk">'+r2pLkHtml()+'</div>';
+}
+async function r2pLkCarregar(){
+  try{ var a=await r2pRpc('r2_link_listar',{}); R2P.lk.lista=(a&&a.ok)?(a.links||[]):[]; }catch(e){ R2P.lk.lista=[]; }
+  try{ var c=await r2pRpc('r2_relatorio_cfg_ler',{}); R2P.lk.cfg=(c&&c.ok)?c:null; }catch(e){ R2P.lk.cfg=null; }
+  r2pLkRender();
+}
+function r2pLkRender(){ var el=document.getElementById('r2lk'); if(el) el.innerHTML=r2pLkHtml(); }
+function r2pLkUrl(tk){ return location.origin+location.pathname+'?leitura='+encodeURIComponent(tk)+'#dashboard'; }
+function r2pLkData(s){ return s?new Date(s).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'}):'—'; }
+function r2pLkHtml(){
+  var L=R2P.lk.lista||[], C=R2P.lk.cfg, N=R2P.lk.novo;
+  var alvo=(R2P.f.hotel?r2pHotelNome(R2P.f.hotel):'Todos os hotéis')+' · '+r2pPerRotulo(R2P.f.per);
+  var h='<div class="r2p-card r2p-noprint"><h3><i class="ti ti-share"></i> Link de leitura para a diretoria</h3>'+
+    '<div style="font-size:13px;color:#4A5568;margin-bottom:10px">Quem recebe o link vê o Prumo Controle sem login e sem poder alterar nada. Hotel e período seguem os filtros acima: <b>'+r2pEsc(alvo)+'</b>.'+
+    (R2P.f.per==='mes'?' Com "Este mês", o link sempre mostra o mês corrente.':'')+'</div>'+
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">'+
+      '<label style="flex:1;min-width:200px;font-size:12px;color:#4A5568">Nome do link<input id="r2lk-nome" placeholder="Ex.: Diretoria - dezembro" style="margin-top:4px"></label>'+
+      '<label style="font-size:12px;color:#4A5568">Validade<select id="r2lk-dias" style="margin-top:4px;width:auto"><option value="7">7 dias</option><option value="30" selected>30 dias</option><option value="90">90 dias</option></select></label>'+
+      '<button class="r2p-btn" onclick="r2pLkCriar()"><i class="ti ti-link-plus"></i> Criar link</button></div>'+
+    (R2P.lk.msg?'<div style="font-size:13px;color:#c0392b;margin-top:8px">'+r2pEsc(R2P.lk.msg)+'</div>':'')+
+    (N?'<div style="margin-top:12px;background:#EEF4FF;border:1px solid #C9D8F5;border-radius:10px;padding:12px">'+
+      '<div style="font-size:13px;margin-bottom:6px"><b>Link criado.</b> Copie agora: por segurança ele só aparece desta vez. Válido até '+r2pLkData(N.expira)+'.</div>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><input id="r2lk-url" readonly value="'+r2pEsc(N.url)+'" style="flex:1;min-width:220px;font-size:12px" onclick="this.select()">'+
+      '<button class="r2p-btn sm" onclick="r2pLkCopiar()"><i class="ti ti-copy"></i> Copiar</button>'+
+      '<a class="r2p-btn sm r2p-btn-out" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent('Painel da manutenção ('+alvo+'): '+N.url)+'"><i class="ti ti-brand-whatsapp"></i> WhatsApp</a></div></div>':'')+
+    (R2P.lk.lista===false?'<div class="r2p-empty" style="padding:10px">Carregando links...</div>':
+     L.length?'<div style="overflow-x:auto;margin-top:12px"><table class="r2p-tbl"><thead><tr><th>Nome</th><th>Hotel</th><th>Período</th><th class="hm">Criado por</th><th>Válido até</th><th class="n">Aberturas</th><th></th></tr></thead><tbody>'+
+       L.map(function(x){return '<tr><td><b>'+r2pEsc(x.nome||'Sem nome')+'</b>'+(x.origem==='email'?' <span class="r2p-pill ok">e-mail</span>':'')+'</td><td>'+r2pEsc(x.hotel?r2pHotelNome(x.hotel):'Todos')+'</td><td>'+r2pEsc(r2pPerRotulo(x.periodo))+'</td>'+
+         '<td class="hm">'+r2pEsc(x.criado_por||'')+'</td><td>'+r2pLkData(x.expira_em)+'</td><td class="n">'+(x.usos||0)+'</td>'+
+         '<td><button class="r2p-btn sm r2p-btn-out" onclick="r2pLkCancelar(\''+x.id+'\')">Cancelar</button></td></tr>';}).join('')+'</tbody></table></div>'
+     :'<div style="font-size:13px;color:#9AA3AF;margin-top:10px">Nenhum link ativo.</div>')+
+  '</div>';
+  h+='<div class="r2p-card r2p-noprint"><h3><i class="ti ti-mail"></i> Relatório mensal por e-mail</h3>';
+  if(!C){ h+='<div class="r2p-empty" style="padding:10px">'+(R2P.lk.lista===false?'Carregando...':'Não foi possível ler a configuração.')+'</div></div>'; return h; }
+  var contato=C.robo_contato?Math.round((Date.now()-Date.parse(C.robo_contato))/60000):null;
+  h+='<div style="font-size:13px;color:#4A5568;margin-bottom:10px">Todo dia 1º, o resumo do mês anterior de cada hotel vai por e-mail, com um link de leitura do mês válido por 45 dias.</div>'+
+    '<label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:10px"><input type="checkbox" id="r2rm-at" style="width:auto"'+(C.ativo?' checked':'')+'> Enviar todo mês</label>'+
+    '<div style="font-size:13px;margin-bottom:6px"><b>Recebem automaticamente</b> (contas do Prumo Controle com e-mail): '+
+      ((C.contas||[]).length?(C.contas||[]).map(function(x){return r2pEsc(x.nome)+' <span style="color:#9AA3AF">'+r2pEsc(x.email)+'</span>';}).join(' · '):'<span style="color:#c0392b">nenhuma conta com e-mail. Cadastre em Acessos ou Minha conta.</span>')+'</div>'+
+    '<label style="font-size:12px;color:#4A5568">Outros destinatários (separe por vírgula)<input id="r2rm-ext" value="'+r2pEsc(C.extras||'')+'" placeholder="diretoria@empresa.com.br, socio@empresa.com.br" style="margin-top:4px"></label>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="r2p-btn" onclick="r2pRmSalvar()"><i class="ti ti-device-floppy"></i> Salvar</button>'+
+      '<button class="r2p-btn r2p-btn-out" onclick="r2pRmTeste()"><i class="ti ti-send"></i> Enviar um teste para meu e-mail</button></div>'+
+    (R2P.lk.rmMsg?'<div style="font-size:13px;margin-top:8px">'+R2P.lk.rmMsg+'</div>':'')+
+    '<div style="font-size:12px;color:#9AA3AF;margin-top:10px">Último mês enviado: '+r2pEsc(C.ultimo_mes?r2pPerRotulo('m:'+C.ultimo_mes):'nenhum')+
+      ' · Robô de e-mail: '+(!C.pareado?'<span style="color:#c0392b">não conectado</span>':contato==null?'sem contato ainda':contato<=5?'funcionando':'<span style="color:#c0392b">sem contato há '+(contato<120?contato+' min':Math.round(contato/60)+' h')+'</span>')+
+      (C.teste_pendente?' · teste na fila':'')+'</div></div>';
+  return h;
+}
+async function r2pLkCriar(){
+  var nome=(document.getElementById('r2lk-nome')||{}).value||'', dias=+((document.getElementById('r2lk-dias')||{}).value||30);
+  R2P.lk.msg='';
+  try{
+    var r=await r2pRpc('r2_link_criar',{p_nome:nome.trim()||('Diretoria - '+r2pPerRotulo(R2P.f.per)),p_hotel:R2P.f.hotel||null,p_periodo:R2P.f.per,p_dias:dias});
+    if(!r||!r.ok){ R2P.lk.msg=({sem_permissao:'Sua sessão expirou. Entre de novo.',limite:'Limite de 60 links ativos. Cancele alguns antes.',periodo:'Período inválido.',hotel:'Hotel inválido.'})[r&&r.erro]||'Não foi possível criar o link.'; r2pLkRender(); return; }
+    R2P.lk.novo={url:r2pLkUrl(r.token), expira:r.expira};
+  }catch(e){ R2P.lk.msg='Erro: '+e.message; }
+  r2pLkCarregar();
+}
+function r2pLkCopiar(){
+  var i=document.getElementById('r2lk-url'); if(!i) return;
+  var ok=function(){ var b=i.nextSibling; if(b){ b.innerHTML='<i class="ti ti-check"></i> Copiado'; } };
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(i.value).then(ok,function(){ i.select(); document.execCommand('copy'); ok(); });
+  else { i.select(); document.execCommand('copy'); ok(); }
+}
+async function r2pLkCancelar(id){
+  if(!confirm('Cancelar este link? Quem tiver o link perde o acesso na hora.')) return;
+  try{ await r2pRpc('r2_link_revogar',{p_id:id}); }catch(e){ alert('Erro: '+e.message); }
+  r2pLkCarregar();
+}
+async function r2pRmSalvar(){
+  var at=document.getElementById('r2rm-at').checked, ex=document.getElementById('r2rm-ext').value;
+  try{
+    var r=await r2pRpc('r2_relatorio_cfg_salvar',{p_ativo:at,p_extras:ex});
+    R2P.lk.rmMsg=r&&r.ok?'<span style="color:#1B7A4E">Salvo.</span>':'<span style="color:#c0392b">'+r2pEsc(({email:'E-mail inválido: '+(r&&r.valor||''),muitos:'No máximo 15 destinatários extras.',sem_permissao:'Sua sessão expirou. Entre de novo.'})[r&&r.erro]||'Não foi possível salvar.')+'</span>';
+  }catch(e){ R2P.lk.rmMsg='<span style="color:#c0392b">Erro: '+r2pEsc(e.message)+'</span>'; }
+  r2pLkCarregar();
+}
+async function r2pRmTeste(){
+  try{
+    var r=await r2pRpc('r2_relatorio_teste',{});
+    R2P.lk.rmMsg=r&&r.ok?'<span style="color:#1B7A4E">Pedido feito. O e-mail chega em até 5 minutos em '+r2pEsc(r.email)+'.</span>':'<span style="color:#c0392b">'+r2pEsc(({sem_email:'Sua conta não tem e-mail. Cadastre em Minha conta.',aguarde:'Aguarde 5 minutos entre um teste e outro.',sem_permissao:'Sua sessão expirou. Entre de novo.'})[r&&r.erro]||'Não foi possível pedir o teste.')+'</span>';
+  }catch(e){ R2P.lk.rmMsg='<span style="color:#c0392b">Erro: '+r2pEsc(e.message)+'</span>'; }
+  r2pLkCarregar();
 }
 /* ---------- fotos: utilitarios, antes e depois, mural, ampliacao ---------- */
 function r2pFotosDe(c){ var l=[]; try{ l=JSON.parse(c.fotos||'[]'); }catch(e){} return Array.isArray(l)?l.filter(Boolean):[]; }
@@ -7819,6 +7961,7 @@ var R2P_COR = {concl:'#23345C', aberto:'#D18A1F', urg:'#c0392b', alta:'#D18A1F',
 function r2pIsoMes(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
 function r2pIni(per){
   var d=new Date(); function iso(x){return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');}
+  if(String(per).indexOf('m:')===0) return per.slice(2)+'-01';
   if(per==='mes') return r2pIsoMes()+'-01';
   if(per==='mespassado'){ var a=new Date(d.getFullYear(),d.getMonth()-1,1); return a.getFullYear()+'-'+String(a.getMonth()+1).padStart(2,'0')+'-01'; }
   if(per==='30') return iso(new Date(Date.now()-30*864e5));
@@ -7827,13 +7970,14 @@ function r2pIni(per){
   return '';
 }
 /* fim do periodo (exclusivo): so o mes passado tem fim */
-function r2pFim(per){ return per==='mespassado'?r2pIsoMes()+'-01':''; }
-function r2pPerNome(){var p=R2P_PER.find(function(x){return x[0]===R2P.f.per;});return p?p[1]:'';}
+function r2pFim(per){ if(String(per).indexOf('m:')===0){ var x=per.slice(2).split('-'), d=new Date(+x[0],+x[1],1); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-01'; } return per==='mespassado'?r2pIsoMes()+'-01':''; }
+function r2pPerNome(){if(String(R2P.f.per).indexOf('m:')===0) return r2pPerRotulo(R2P.f.per);var p=R2P_PER.find(function(x){return x[0]===R2P.f.per;});return p?p[1]:'';}
 function r2pHotelNome(s){var h=R2_HOTEIS.find(function(x){return x.slug===s;});return h?h.nome.replace('Vale Verde ',''):s;}
 function r2pHoteisSel(){return R2P.f.hotel?R2_HOTEIS.filter(function(h){return h.slug===R2P.f.hotel;}):R2_HOTEIS;}
 
 /* busca paginada (o Supabase devolve no maximo 1000 linhas por vez) */
 async function r2pGetAll(path){
+  if(R2P.leitura) return r2pLeituraGet(path);
   var out=[], off=0, lote=1000;
   while(true){
     var r=await fetch(SUPA_URL+'/rest/v1/'+path,{headers:{apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,Accept:'application/json','Range-Unit':'items',Range:off+'-'+(off+lote-1),'x-r2-sessao':r2pTk()}});
@@ -8088,7 +8232,7 @@ function r2pRenderDash(){
   if(!R2P.sessao){ r2pRenderLoginDash(); return; }
   var filtros='<div class="r2p-filtros r2p-noprint">'+
     '<label><span class="r2p-dk">Hotel</span><i class="ti ti-building r2p-mo"></i> <select onchange="r2pSetFiltro(\'hotel\',this.value)"><option value="">Todos os hotéis</option>'+R2_HOTEIS.map(function(h){return '<option value="'+h.slug+'"'+(R2P.f.hotel===h.slug?' selected':'')+'>'+r2pEsc(h.nome.replace('Vale Verde ',''))+'</option>';}).join('')+'</select></label>'+
-    '<label><span class="r2p-dk">Período</span><i class="ti ti-calendar r2p-mo"></i> <select onchange="r2pSetFiltro(\'per\',this.value)">'+R2P_PER.map(function(p){return '<option value="'+p[0]+'"'+(R2P.f.per===p[0]?' selected':'')+'>'+p[1]+'</option>';}).join('')+'</select></label>'+
+    '<label><span class="r2p-dk">Período</span><i class="ti ti-calendar r2p-mo"></i> <select onchange="r2pSetFiltro(\'per\',this.value)">'+(String(R2P.f.per).indexOf('m:')===0?'<option value="'+r2pEsc(R2P.f.per)+'" selected>'+r2pEsc(r2pPerRotulo(R2P.f.per))+'</option>':'')+R2P_PER.map(function(p){return '<option value="'+p[0]+'"'+(R2P.f.per===p[0]?' selected':'')+'>'+p[1]+'</option>';}).join('')+'</select></label>'+
     '<span style="flex:1"></span>'+
     (R2P.dados?'<span class="r2p-upd">Atualizado às '+R2P.dados.em.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</span>':'')+
     '<button class="r2p-btn sm r2p-btn-out" onclick="r2pApresentar()" title="Slides do período em tela cheia"><i class="ti ti-presentation"></i><span class="r2p-dk"> Apresentar</span></button>'+
@@ -8098,12 +8242,15 @@ function r2pRenderDash(){
     '<button class="r2p-btn sm r2p-btn-out r2p-dk" onclick="r2pPDF()"><i class="ti ti-file-type-pdf"></i> Baixar PDF</button>'+
     '<button class="r2p-btn sm r2p-atz" onclick="r2pCarregar()" title="Atualizar"><i class="ti ti-refresh"></i><span class="r2p-dk"> Atualizar</span></button></div>';
   var abas=[['geral','Visão geral','ti-layout-dashboard'],['ranking','Ranking','ti-trophy'],['palavras','Termômetro de palavras','ti-temperature'],['graficos','Gráficos','ti-chart-bar'],['fotos','Fotos','ti-photo'],['banco','Banco de dados','ti-database'],['aparelhos','Aparelhos','ti-device-mobile'],['app','App Prumo','ti-qrcode'],['relatorio','Relatório PDF','ti-report']];
+  if(R2P.leitura) abas=abas.filter(function(a){return ['banco','aparelhos','app'].indexOf(a[0])<0;});
+  if(R2P.leitura&&['banco','aparelhos','app'].indexOf(R2P.aba)>=0) R2P.aba='geral';
   var abasH='<div class="r2p-abas r2p-noprint">'+abas.map(function(a){return '<button class="'+(R2P.aba===a[0]?'on':'')+'" onclick="r2pSetAba(\''+a[0]+'\')"><i class="ti '+a[2]+'"></i> '+a[1]+'</button>';}).join('')+'</div>';
   var maisAbas={palavras:1,fotos:1,banco:1,aparelhos:1,app:1,relatorio:1};
   var bnav='<nav class="r2p-bnav r2p-noprint">'+[['geral','Visão geral','ti-layout-dashboard'],['ranking','Ranking','ti-trophy'],['graficos','Gráficos','ti-chart-bar']].map(function(a){
       return '<button class="'+(R2P.aba===a[0]?'on':'')+'" onclick="r2pSetAba(\''+a[0]+'\');window.scrollTo(0,0)"><i class="ti '+a[2]+'"></i><span>'+a[1]+'</span></button>';}).join('')+
     '<button class="'+(maisAbas[R2P.aba]?'on':'')+'" onclick="r2pMais()"><i class="ti ti-dots"></i><span>Mais</span></button></nav>';
   var titulo='<div class="r2p-h"><h2><i class="ti ti-layout-dashboard"></i> Prumo Controle · Grupo Vale Verde</h2><small>'+r2pEsc((R2P.f.hotel?r2pHotelNome(R2P.f.hotel):'Todos os hotéis')+' · '+r2pPerNome())+'</small></div>';
+  titulo+=r2pLeituraAviso();
   var cab='<div class="r2p-printhead">Manutenção · Grupo Vale Verde — '+r2pEsc((R2P.f.hotel?r2pHotelNome(R2P.f.hotel):'Todos os hotéis')+' · '+r2pPerNome())+' — gerado em '+new Date().toLocaleString('pt-BR')+'</div>';
   if(R2P.erro){ el.innerHTML=cab+titulo+filtros+'<div class="r2p-card" style="border-color:#c0392b"><h3 style="color:#c0392b"><i class="ti ti-alert-triangle"></i> Não foi possível carregar</h3><div style="font-size:13px;color:#4A5568">'+r2pEsc(R2P.erro)+'</div></div>'+bnav; return; }
   if(!R2P.dados){ el.innerHTML=cab+titulo+filtros+abasH+'<div class="r2p-card"><div class="r2p-empty">Carregando indicadores...</div></div>'+bnav; return; }
@@ -8599,6 +8746,7 @@ function r2pRelPerTexto(){
   var D=R2P.dados, MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'], d=new Date();
   if(R2P.f.per==='mes') return MES[d.getMonth()]+' de '+d.getFullYear();
   if(R2P.f.per==='mespassado'){ var a=new Date(d.getFullYear(),d.getMonth()-1,1); return MES[a.getMonth()]+' de '+a.getFullYear(); }
+  if(String(R2P.f.per).indexOf('m:')===0){ var mm=R2P.f.per.slice(2).split('-'); return MES[+mm[1]-1]+' de '+mm[0]; }
   if(R2P.f.per==='ano') return 'ano de '+d.getFullYear();
   if(D&&D.ini){ var p=D.ini.split('-'); return p[2]+'/'+p[1]+'/'+p[0]+' a '+d.toLocaleDateString('pt-BR'); }
   return 'todo o período';
@@ -8697,7 +8845,7 @@ function r2pSecRelatorio(){
     '<div class="r2p-relacoes"><button class="r2p-btn" onclick="r2pRelPDF()"><i class="ti ti-file-type-pdf"></i> Gerar PDF do relatório</button><button class="r2p-btn r2p-btn-out" onclick="r2pApresentar()"><i class="ti ti-presentation"></i> Apresentar em tela cheia</button>'+
       '<span>Na janela que abrir, escolha <b>Salvar como PDF</b>. A prévia abaixo é exatamente o que vai para o arquivo.</span></div>'+
   '</div>';
-  return painel+'<div class="r2p-relprev-h r2p-noprint"><i class="ti ti-eye"></i> Prévia do relatório</div><div id="r2p-rel-doc">'+r2pRelDoc()+'</div>';
+  return (R2P.leitura?'':r2pSecCompartilhar())+painel+'<div class="r2p-relprev-h r2p-noprint"><i class="ti ti-eye"></i> Prévia do relatório</div><div id="r2p-rel-doc">'+r2pRelDoc()+'</div>';
 }
 function r2pRelEscala(){
   var d=document.getElementById('r2p-rel-doc'); if(!d) return;
@@ -8885,6 +9033,7 @@ function r2pRenderLoginDash(){
 
 /* ---------- Gestao de acessos do Prumo Controle ---------- */
 async function r2pRpc(fn,args){
+  if(R2P.leitura&&String(fn).indexOf('r2_link_')!==0) throw new Error('Indisponível no link de leitura');
   var r=await fetch(SUPA_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'Content-Type':'application/json','x-r2-sessao':r2pTk()},body:JSON.stringify(args)});
   var t=await r.text(); var j=null; try{j=t?JSON.parse(t):null;}catch(e){}
   if(!r.ok) throw new Error((j&&j.message)||t.slice(0,160));
