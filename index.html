@@ -597,6 +597,7 @@ body.campo-on #demo-faixa{bottom:78px}
       <div class="actions">
         <div class="user-pick" id="user-info"><i class="ti ti-user"></i><span id="usel" style="font-size:13px;font-weight:500"></span><span id="perfil-badge" style="font-size:10px;padding:1px 6px;border-radius:6px;margin-left:4px;font-weight:700"></span></div>
         <button class="btn sec sm" onclick="reload()" title="Atualizar dados"><i class="ti ti-refresh"></i></button>
+        <button class="btn sec sm" onclick="r2htvAbrir()" title="Modo TV: painel em tela cheia para a TV da manutenção"><i class="ti ti-device-tv"></i></button>
         <button class="btn sec sm" onclick="r2TemaCiclar()" title="Tema claro, escuro ou automático"><i class="ti ti-moon"></i></button>
         <button class="btn sec sm" onclick="r2PushPainel()" title="Notificações de chamados urgentes"><i class="ti ti-bell"></i></button>
         <button class="btn sec sm" onclick="r2TrocarSenha()" title="Trocar minha senha"><i class="ti ti-key"></i></button>
@@ -1323,6 +1324,7 @@ function fazerLoginLegado(){
 }
 
 function entrarNoSistema(){
+  if(window.parent===window&&typeof R2HTV!=='undefined'&&!R2HTV.auto&&/[?&]tv=1/.test(location.search)){ R2HTV.auto=1; setTimeout(r2htvAbrir,600); }
   document.getElementById('login-screen').style.display='none';
   document.getElementById('loading').style.display='none';
   renderUserSel();
@@ -5032,6 +5034,7 @@ function campoMais(){
         :item(r2AlertaLigado()?'ti-bell-ringing':'ti-bell-off','Alertas',(r2AlertaLigado()?'Ligados':'Desligados')+' · notificações, teste e diagnóstico','campoAlertasMenu()'))+'</div>'+
     '<div class="cp-sec">Sistema</div><div class="cp-grp">'+
       item('ti-refresh','Atualizar dados','Busca as informações mais recentes','reload()')+
+      item('ti-device-tv','Modo TV','Painel em tela cheia para a TV da manutenção','r2htvAbrir()')+
       item('ti-moon','Tema da tela',(typeof r2Tema==='function'?R2_TEMAS[r2Tema()]:'Automático')+' · toque para trocar','r2TemaCiclar()')+
       (getPerfil()!=='operador'?item('ti-brand-google-drive','Pasta de fotos no Drive','Abre as fotos deste hotel','abrirDriveHotel()'):'')+
       item('ti-layout-dashboard','Abrir sistema completo','Relatórios, configurações e cadastros','campoDesligar()')+
@@ -7337,6 +7340,83 @@ function r2iaMontar(){
   });
 }
 (function(){ try{ new MutationObserver(function(){ r2iaMontar(); }).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){} })();
+/* ---------- Modo TV do hotel ---------- */
+var R2HTV={relogio:null,dados:null,wake:null,audio:null,urg:null,auto:0};
+function r2htvAbrir(){
+  if(document.getElementById('r2htv')) return;
+  var o=document.createElement('div'); o.id='r2htv';
+  o.style.cssText='position:fixed;inset:0;z-index:99990;background:#0B0E13;color:#F3F5F8;overflow:auto;font-family:inherit';
+  document.body.appendChild(o);
+  try{ var el=document.documentElement; if(el.requestFullscreen) el.requestFullscreen().catch(function(){}); }catch(e){}
+  try{ if(navigator.wakeLock) navigator.wakeLock.request('screen').then(function(w){R2HTV.wake=w;}).catch(function(){}); }catch(e){}
+  try{ var AC=window.AudioContext||window.webkitAudioContext; if(AC&&!R2HTV.audio) R2HTV.audio=new AC(); }catch(e){}
+  R2HTV.urg=null;
+  document.addEventListener('keydown',r2htvTecla);
+  clearInterval(R2HTV.relogio); R2HTV.relogio=setInterval(function(){ var e=document.getElementById('r2htv-hora'); if(e) e.textContent=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); },15000);
+  clearInterval(R2HTV.dados); R2HTV.dados=setInterval(r2htvAtualizar,60000);
+  r2htvRender();
+}
+function r2htvFechar(){
+  var o=document.getElementById('r2htv'); if(o) o.remove();
+  clearInterval(R2HTV.relogio); clearInterval(R2HTV.dados);
+  try{ if(R2HTV.wake) R2HTV.wake.release(); }catch(e){} R2HTV.wake=null;
+  try{ if(document.fullscreenElement&&document.exitFullscreen) document.exitFullscreen(); }catch(e){}
+  document.removeEventListener('keydown',r2htvTecla);
+  try{ render(); }catch(e){}
+}
+function r2htvTecla(e){ if(e.key==='Escape') r2htvFechar(); }
+function r2htvAtualizar(){
+  if(!document.getElementById('r2htv')) return;
+  try{ call('getAll',{},function(d){ ST.data=d; r2htvRender(); }); }catch(e){}
+  try{ if(navigator.wakeLock&&(!R2HTV.wake||R2HTV.wake.released)) navigator.wakeLock.request('screen').then(function(w){R2HTV.wake=w;}).catch(function(){}); }catch(e){}
+}
+function r2htvBip(){
+  var a=R2HTV.audio; if(!a) return;
+  try{ [0,0.35].forEach(function(d){ var o=a.createOscillator(), g=a.createGain(); o.frequency.value=880; o.connect(g); g.connect(a.destination);
+    g.gain.setValueAtTime(0.0001,a.currentTime+d); g.gain.exponentialRampToValueAtTime(0.3,a.currentTime+d+0.02); g.gain.exponentialRampToValueAtTime(0.0001,a.currentTime+d+0.28);
+    o.start(a.currentTime+d); o.stop(a.currentTime+d+0.3); }); }catch(e){}
+}
+function r2htvDesde(iso){ var h=(Date.now()-new Date(iso).getTime())/36e5; if(!(h>=0)) return '—'; if(h<1) return Math.max(1,Math.round(h*60))+' min'; if(h<48) return Math.round(h)+' h'; return Math.round(h/24)+' dias'; }
+function r2htvRender(){
+  var o=document.getElementById('r2htv'); if(!o) return;
+  var ch=(ST.data&&ST.data.chamados)||[], h0=new Date(); h0.setHours(0,0,0,0); h0=h0.getTime();
+  var ab=ch.filter(function(c){return c.status==='Aberto'||c.status==='Andamento';});
+  var urg=ab.filter(function(c){return c.prioridade==='Urgente';}), atr=ab.filter(function(c){return r2Atrasado(c);});
+  var hoje=ch.filter(function(c){var t=Date.parse(c.concluidoEm);return c.status==='Concluido'&&t&&t>=h0;}).sort(function(a,b){return String(b.concluidoEm).localeCompare(String(a.concluidoEm));});
+  var prog=ch.filter(function(c){return c.status==='Programado';}).length;
+  var ids=urg.map(function(c){return c.id;});
+  if(R2HTV.urg&&ids.some(function(id){return R2HTV.urg.indexOf(id)<0;})) r2htvBip();
+  R2HTV.urg=ids;
+  var peso={Urgente:0,Alta:1,Media:2,Baixa:3};
+  var lista=ab.slice().sort(function(a,b){ return ((peso[a.prioridade]||2)-(peso[b.prioridade]||2)) || (r2Atrasado(b)-r2Atrasado(a)) || String(a.criadoEm).localeCompare(String(b.criadoEm)); }).slice(0,12);
+  function big(l,v,cor){return '<div style="background:#141A24;border:1px solid #222A36;border-radius:16px;padding:16px 20px"><div style="font-size:clamp(13px,1vw,18px);color:#8A96A8">'+l+'</div><div style="font-size:clamp(40px,4.4vw,84px);font-weight:800;line-height:1.05;color:'+(cor||'#F3F5F8')+'">'+v+'</div></div>';}
+  var corP={Urgente:'#FF6B5E',Alta:'#F5B547',Media:'#AEB8C6',Baixa:'#7C889A'};
+  var html='<div style="display:flex;align-items:center;gap:16px;padding:18px 28px;border-bottom:1px solid #222A36">'+
+      '<div style="flex:1"><div style="font-size:clamp(18px,1.6vw,30px);font-weight:700">'+esc(R2_NOME)+'</div><div style="color:#8A96A8;font-size:14px">Manutenção · Modo TV</div></div>'+
+      '<div id="r2htv-hora" style="font-size:clamp(26px,2.6vw,48px);font-weight:700">'+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</div>'+
+      '<button onclick="r2htvFechar()" title="Sair do Modo TV (Esc)" style="width:auto;background:#1A2130;color:#C9D1DD;border:1px solid #2B3544;border-radius:10px;padding:10px 14px;font-size:14px;cursor:pointer">Sair</button></div>'+
+    '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:20px 28px 0">'+
+      big('Em aberto',ab.length)+big('Urgentes',urg.length,urg.length?'#FF6B5E':'')+big('Fora do prazo',atr.length,atr.length?'#F5B547':'')+big('Concluídos hoje',hoje.length,'#5BD6A0')+'</div>'+
+    '<div style="display:grid;grid-template-columns:2fr 1fr;gap:16px;padding:20px 28px">'+
+      '<div><div style="font-size:clamp(15px,1.2vw,22px);font-weight:700;margin-bottom:10px">Chamados em aberto'+(prog?' <span style="color:#8A96A8;font-weight:500;font-size:14px">· '+prog+' programado'+(prog>1?'s':'')+'</span>':'')+'</div>'+
+        (lista.length?'<div style="background:#141A24;border:1px solid #222A36;border-radius:16px;overflow:hidden">'+lista.map(function(c,i){
+          var u=c.prioridade==='Urgente', at=r2Atrasado(c);
+          return '<div style="display:grid;grid-template-columns:1.1fr 1fr 1fr 110px;gap:12px;align-items:center;padding:12px 18px;font-size:clamp(14px,1.05vw,20px);'+(i?'border-top:1px solid #222A36;':'')+(u?'background:#2A1517;':'')+'">'+
+            '<b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc((c.tipoLocal==='apartamento'?'Apto ':'')+(c.local||''))+'</b>'+
+            '<span style="color:#AEB8C6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(c.areaTecnica||'')+(c.status==='Andamento'?' · em andamento':'')+'</span>'+
+            '<span style="color:#8A96A8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(c.tecnico||'Toda a equipe')+'</span>'+
+            '<span style="text-align:right"><span style="font-weight:700;color:'+(corP[c.prioridade]||'#AEB8C6')+'">'+esc(c.prioridade==='Media'?'Média':(c.prioridade||''))+'</span><br><span style="font-size:13px;color:'+(at?'#F5B547':'#8A96A8')+'">'+(at?'atrasado '+r2AtrasoTxt(c):'há '+r2htvDesde(c.criadoEm))+'</span></span></div>';
+        }).join('')+(ab.length>lista.length?'<div style="padding:10px 18px;color:#8A96A8;border-top:1px solid #222A36">e mais '+(ab.length-lista.length)+'</div>':'')+'</div>'
+        :'<div style="background:#141A24;border:1px solid #222A36;border-radius:16px;padding:30px;text-align:center;font-size:22px;color:#5BD6A0">Nenhum chamado em aberto</div>')+'</div>'+
+      '<div><div style="font-size:clamp(15px,1.2vw,22px);font-weight:700;margin-bottom:10px">Concluídos hoje</div>'+
+        (hoje.length?'<div style="background:#141A24;border:1px solid #222A36;border-radius:16px;overflow:hidden">'+hoje.slice(0,10).map(function(c,i){
+          return '<div style="padding:11px 16px;font-size:clamp(13px,0.95vw,18px);'+(i?'border-top:1px solid #222A36':'')+'"><div style="display:flex;justify-content:space-between;gap:8px"><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc((c.tipoLocal==='apartamento'?'Apto ':'')+(c.local||''))+'</b><span style="color:#5BD6A0">'+new Date(c.concluidoEm).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</span></div>'+
+            '<div style="color:#8A96A8;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(c.areaTecnica||'')+(c.concluidoPor?' · '+esc(c.concluidoPor):'')+'</div></div>';
+        }).join('')+'</div>':'<div style="color:#8A96A8;font-size:16px">Nenhum ainda hoje.</div>')+'</div>'+
+    '</div>'+
+    '<div style="padding:0 28px 22px;color:#5E6A7C;font-size:13px">Atualiza sozinho a cada minuto · toca um aviso quando entra um urgente novo · Esc ou Sair para fechar</div>';
+  o.innerHTML=html;
+}
 function r2pFecharModal(){document.getElementById('r2p-mroot').innerHTML='';R2P.depoisLogin=null;}
 
 async function r2pEntrar(){
