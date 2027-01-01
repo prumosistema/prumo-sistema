@@ -641,7 +641,7 @@ var R2_NOME = R2_INFO ? R2_INFO.nome : 'Grupo Vale Verde';
 function R2K(k){ return 'r2_' + R2_HOTEL + '_' + k; }
 /* Versao publicada. A cada publicacao este numero muda; quem estiver com a
    versao antiga em cache recarrega sozinho. */
-var R2_VERSAO = '2026-12-21.1';
+var R2_VERSAO = '2027-01-01.1';
 function r2VerificarVersao(){
   if(location.protocol==='file:') return;
   var url=location.href.split('#')[0];
@@ -1058,25 +1058,42 @@ async function toggleLembrete(d){
 async function deleteLembrete(d){await sbDelete('lembretes?id=eq.'+d.id);return {ok:true};}
 
 /* ---- EQUIPE ---- */
-async function saveEquipe(d){
-  var existentes=await sbGet('equipe?select=id');
-  for(var i=0;i<existentes.length;i++) await sbDelete('equipe?id=eq.'+existentes[i].id);
-  var lista=d.lista||[];
-  for(var j=0;j<lista.length;j++){
-    var m=lista[j];
-    await sbPost('equipe',{id:m.id||uid(),nome:m.nome||'',cargo:m.cargo||'',
-      turno:m.turno||'manha',diasFolga:JSON.stringify(m.diasFolga||[]),
-      domingosFolga:JSON.stringify(m.domingosFolga||[]),status:m.status||'ativo',usuario_id:m.usuario_id||null});
+/* Grava sem risco: primeiro os novos e os alterados, so depois tira os removidos.
+   Se a internet cair no meio, ninguem some. op.mudou / op.remover: ids em que mexer (sem eles, compara tudo). */
+async function r2Sincronizar(tabela,linhas,op){
+  op=op||{};
+  var so=op.mudou||(op.remover?[]:null), tirar=op.remover||null, mapa={}, ids={};
+  var atuais=await sbGet(tabela+'?select=*')||[];
+  atuais.forEach(function(a){ mapa[a.id]=a; });
+  function txt(v){ return v==null?'':String(v); }
+  for(var i=0;i<linhas.length;i++){
+    var l=linhas[i], a=mapa[l.id]; ids[l.id]=1;
+    if(so&&so.indexOf(l.id)<0) continue;
+    if(!a){ await sbPost(tabela,l); continue; }
+    var dif={}, n=0;
+    Object.keys(l).forEach(function(k){ if(k!=='id'&&txt(a[k])!==txt(l[k])){ dif[k]=l[k]; n++; } });
+    if(n) await sbPatch(tabela+'?id=eq.'+encodeURIComponent(l.id),dif);
   }
+  if(!tirar) tirar=so?[]:atuais.filter(function(x){ return !ids[x.id]; }).map(function(x){ return x.id; });
+  for(var j=0;j<tirar.length;j++) await sbDelete(tabela+'?id=eq.'+encodeURIComponent(tirar[j]));
+}
+async function saveEquipe(d){
+  await r2Sincronizar('equipe',(d.lista||[]).map(function(m){
+    return {id:m.id||uid(),nome:m.nome||'',cargo:m.cargo||'',
+      turno:m.turno||'manha',diasFolga:JSON.stringify(m.diasFolga||[]),
+      domingosFolga:JSON.stringify(m.domingosFolga||[]),status:m.status||'ativo',usuario_id:m.usuario_id||null};
+  }),{mudou:d.mudou,remover:d.remover});
   return {ok:true};
 }
 
 /* ---- CHECKLIST ---- */
 async function saveChecklistItens(d){
-  var existentes=await sbGet('checklist_itens?select=id');
-  for(var i=0;i<existentes.length;i++) await sbDelete('checklist_itens?id=eq.'+existentes[i].id);
-  var itens=d.itens||[];
-  for(var j=0;j<itens.length;j++) await sbPost('checklist_itens',{id:itens[j].id||uid(),tipo:itens[j].tipo,texto:itens[j].texto,ordem:j+1});
+  var itens=d.itens||[], ult=itens.reduce(function(m,x){ return Math.max(m,Number(x.ordem)||0); },0);
+  await r2Sincronizar('checklist_itens',itens.map(function(x){
+    if(!x.id) x.id=uid();
+    if(x.ordem==null) x.ordem=++ult;
+    return {id:x.id,tipo:x.tipo,texto:x.texto,ordem:x.ordem};
+  }),{mudou:d.mudou,remover:d.remover});
   return {ok:true};
 }
 async function saveChecklistEstado(d){
@@ -2437,9 +2454,10 @@ function addCkItem(){
   var v=document.getElementById('nck').value.trim();
   if(!v)return;
   var it=ST.data.checklistItens.slice();
-  it.push({id:Math.random().toString(36).slice(2,9),tipo:ST.ckTab,texto:v});
+  var novoCk=Math.random().toString(36).slice(2,9);
+  it.push({id:novoCk,tipo:ST.ckTab,texto:v});
   ST.data.checklistItens=it;
-  call('saveChecklistItens',{itens:it},function(){render();});
+  call('saveChecklistItens',{itens:it,mudou:[novoCk]},function(){render();});
 }
 function delCkItemEl(el){delCkItem(el.getAttribute('data-ckid'));}
 function editCkItemEl(el){editCkItem(el.getAttribute('data-ckid'));}
@@ -2458,7 +2476,7 @@ function salvarEdicaoCk(id){
   if(!v){alert('Escreva o texto do item.');return;}
   var it=(ST.data.checklistItens||[]).map(function(i){return i.id===id?Object.assign({},i,{texto:v,tipo:t}):i;});
   ST.data.checklistItens=it; closeModal();
-  call('saveChecklistItens',{itens:it},function(){render();});
+  call('saveChecklistItens',{itens:it,mudou:[id]},function(){render();});
 }
 function delCkItem(id){
   if(!confirm('Remover?'))return;
@@ -2468,7 +2486,7 @@ function delCkItem(id){
   try{localStorage.setItem(ckKey(ST.ckTab,ref),JSON.stringify(est));}catch(e){}
   var it=ST.data.checklistItens.filter(function(i){return i.id!==id;});
   ST.data.checklistItens=it;
-  call('saveChecklistItens',{itens:it},function(){render();});
+  call('saveChecklistItens',{itens:it,remover:[id]},function(){render();});
 }
 function togCkEl(el){togCk(el.getAttribute('data-ckid'),el.checked);}
 function togCk(id,chk){
@@ -2946,7 +2964,7 @@ function abrirEqForm(id){
       if(ed){lista=lista.map(function(x){return x.id===ed.id?Object.assign({},x,novo):x;});}else{lista.push(novo);}
       var ef=document.getElementById('efica');
       var e2=escCfg(); e2.membros[novoId]={regime:rg,p12inicio:rg==='12x36'?p12i:'',p12turno:rg==='12x36'?p12t:'',ficaSemDom:(rg==='fixa'&&ef&&ef.value!=='')?Number(ef.value):null};
-      call('saveEquipe',{lista:lista},function(){escSalvar(e2,function(){closeModal();reload();});});
+      call('saveEquipe',{lista:lista,mudou:[novoId]},function(){escSalvar(e2,function(){closeModal();reload();});});
     }}]);
   ST._escFica=mb.ficaSemDom;
   escFormAtualiza();
@@ -2960,7 +2978,7 @@ function escFormAtualiza(){
   var dias=[];document.querySelectorAll('[data-dia]').forEach(function(el){if(el.checked)dias.push(Number(el.getAttribute('data-dia')));});
   sel.innerHTML=dias.length?dias.map(function(d){return '<option value="'+d+'"'+(d===atual?' selected':'')+'>'+DIAS[d]+'</option>';}).join(''):'<option value="">Escolha os 2 dias</option>';
 }
-function delColab(id){if(!confirm('Excluir?'))return;call('saveEquipe',{lista:ST.data.equipe.filter(function(x){return x.id!==id;})},reload);}
+function delColab(id){if(!confirm('Excluir?'))return;call('saveEquipe',{lista:ST.data.equipe.filter(function(x){return x.id!==id;}),remover:[id]},reload);}
 
 /* ---- Tela: Escala do mes ---- */
 function renderEscConteudo() {
@@ -8679,7 +8697,7 @@ async function r2pAparExcluir(i){
 function r2pSecBanco(){
   var d=new Date(); d.setFullYear(d.getFullYear()-1);
   var def=d.toISOString().slice(0,10);
-  return r2pCardBanco()+r2pCardBackup()+
+  return r2pCardBanco()+r2pCardArquivos()+r2pCardBackup()+
   '<div class="r2p-card r2p-noprint"><h3><i class="ti ti-trash"></i> Limpeza de dados antigos</h3>'+
     '<div style="font-size:13px;color:#4A5568;margin-bottom:12px">Apaga registros antigos para liberar espaço. Apartamentos, áreas, usuários, equipe e configurações nunca são apagados por aqui. <b style="color:#c0392b">A exclusão é definitiva: o plano grátis não tem backup.</b></div>'+
     '<div class="r2p-limp">'+
@@ -9178,6 +9196,51 @@ function r2pPrevisaoHtml(tot,lim){
   }
   return '<div style="margin-top:12px;background:#F2F4F8;border-radius:8px;padding:9px 12px;font-size:13px;color:#161E2E"><i class="ti ti-trending-up"></i> '+txt+'</div>';
 }
+/* ---------- arquivos de seguranca: copias diarias e registro de alteracoes ---------- */
+function r2pCardArquivos(){
+  var A=R2P.arq||{}, cab='<h3><i class="ti ti-shield-lock"></i> Arquivos de segurança</h3>';
+  if(!A.dados&&!A.carregando&&!A.erro) r2pArqListar();
+  if(A.erro) return '<div class="r2p-card r2p-noprint">'+cab+'<div class="r2p-empty">'+r2pEsc(A.erro)+'</div></div>';
+  if(!A.dados) return '<div class="r2p-card r2p-noprint">'+cab+'<div class="r2p-empty">Carregando...</div></div>';
+  var D=A.dados, tot=D.copias.concat(D.auditoria).reduce(function(s,x){return s+(Number(x.bytes)||0);},0);
+  function dt(d){ return String(d).split('-').reverse().join('/'); }
+  function mes(m){ var x=new Date(m+'-15T12:00:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'}); return x.charAt(0).toUpperCase()+x.slice(1); }
+  function lin(t,sub,tipo,ref){ var on=A.baixando===tipo+ref;
+    return '<div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #EEF2F6;font-size:13px"><span style="flex:1">'+r2pEsc(t)+'</span><span style="color:#4A5568">'+r2pEsc(sub)+'</span>'+
+      '<button class="r2p-btn sm r2p-btn-out" '+(A.baixando?'disabled':'')+' onclick="r2pArqBaixar(\''+tipo+'\',\''+ref+'\')"><i class="ti ti-download"></i> '+(on?'Baixando...':'Baixar')+'</button></div>'; }
+  var tit='<div style="font-size:12px;font-weight:700;color:#4A5568;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">';
+  var cop=A.todas?D.copias:D.copias.slice(0,7);
+  return '<div class="r2p-card r2p-noprint">'+cab+
+    '<div style="font-size:13px;color:#4A5568;margin-bottom:12px">Toda madrugada o sistema guarda em arquivo uma cópia completa do banco e o registro de quem mudou o quê. As cópias ficam 30 dias, mais uma por mês para sempre. O registro fica para sempre e abre no Excel. Senhas e e-mails não saem no arquivo baixado. Espaço usado: <b>'+r2pTam(tot)+'</b> de 1 GB.</div>'+
+    (D.atrasado?'<div style="background:#FFF1DB;border:1px solid #e6a100;color:#9a5b00;border-radius:8px;padding:9px 12px;font-size:13px;margin-bottom:12px">Há dias sem arquivo desde '+dt(D.atrasado)+'. Nada foi perdido: eles continuam no banco até o arquivo ser gerado.</div>':'')+
+    (A.msg?'<div class="r2p-err" style="display:block;margin-bottom:12px">'+r2pEsc(A.msg)+'</div>':'')+
+    '<div class="r2p-two"><div>'+tit+'Cópia diária do banco</div>'+
+      (cop.length?cop.map(function(x){return lin(dt(x.dia),r2pTam(x.bytes)+' · '+x.registros+' reg.','copia',x.dia);}).join(''):'<div class="r2p-empty">A primeira cópia sai na próxima madrugada.</div>')+
+      (D.copias.length>7?'<button class="r2p-btn sm r2p-btn-out" style="margin-top:8px" onclick="R2P.arq.todas=!R2P.arq.todas;r2pRenderDash()">'+(A.todas?'Mostrar menos':'Ver todas ('+D.copias.length+')')+'</button>':'')+
+    '</div><div>'+tit+'Registro de alterações</div>'+
+      (D.auditoria.length?D.auditoria.map(function(x){return lin(mes(x.mes),r2pTam(x.bytes)+' · '+x.registros+' alterações','auditoria',x.mes);}).join(''):'<div class="r2p-empty">O primeiro arquivo sai na madrugada seguinte à primeira alteração.</div>')+
+    '</div></div></div>';
+}
+function r2pArqApi(corpo){
+  return fetch(SUPA_URL+'/functions/v1/r2-arquivos',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'x-r2-sessao':r2pTk()},body:JSON.stringify(corpo)});
+}
+async function r2pArqListar(){
+  R2P.arq=R2P.arq||{}; R2P.arq.carregando=true;
+  try{ var r=await r2pArqApi({acao:'listar'}), j=await r.json(); if(!j.ok) throw new Error(j.erro||r.status); R2P.arq.dados=j; }
+  catch(e){ R2P.arq.erro=/fetch|network/i.test(e.message)?'Os arquivos de segurança ainda não estão ligados neste banco, ou a internet caiu.':'Não foi possível listar os arquivos: '+e.message; }
+  R2P.arq.carregando=false; if(R2P.view==='dashboard'&&R2P.aba==='banco') r2pRenderDash();
+}
+async function r2pArqBaixar(tipo,ref){
+  R2P.arq.baixando=tipo+ref; R2P.arq.msg=''; r2pRenderDash();
+  try{
+    var r=await r2pArqApi(tipo==='copia'?{acao:'baixar',tipo:tipo,dia:ref}:{acao:'baixar',tipo:tipo,mes:ref});
+    if(!r.ok){ var j=await r.json().catch(function(){return {};}); throw new Error(j.erro||('erro '+r.status)); }
+    var u=URL.createObjectURL(await r.blob()), a=document.createElement('a');
+    a.href=u; a.download=tipo==='copia'?'copia-'+ref+'.json.gz':'auditoria-'+ref+'.csv'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(u); },60000);
+  }catch(e){ R2P.arq.msg='Não foi possível baixar: '+e.message; }
+  R2P.arq.baixando=''; r2pRenderDash();
+}
 function r2pCardBackup(){
   var B=R2P.backup||{};
   var cab='<h3><i class="ti ti-archive"></i> Backup anual por hotel</h3>'+
@@ -9261,7 +9324,7 @@ function r2pCardBanco(){
         r2pAreasHtml(barra,tot)+'</div>'+
     '</div>'+
     r2pPrevisaoHtml(tot,lim)+
-    '<div style="font-size:11px;color:#4A5568;margin-top:10px">Plano grátis do Supabase: 500 MB de banco. Proteção: cópia diária dos últimos 7 dias + uma por semana do último mês, auditoria de 60 dias e backup anual por hotel (abaixo).</div>'+
+    '<div style="font-size:11px;color:#4A5568;margin-top:10px">Plano grátis do Supabase: 500 MB de banco e 1 GB de arquivos. As cópias e o registro de alterações ficam só alguns dias no banco e depois seguem em arquivo (abaixo).</div>'+
   '</div>';
 }
 
